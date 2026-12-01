@@ -14,7 +14,7 @@ const DATA = {
   // ================================ HERO ==================================
   // The big introduction at the very top of the page.
   hero: {
-    availability: "Available for Work & Collaboration", // small pill over the profile photo. Set to "" (empty) to hide it.
+    availability: "Available for Work & Collaboration", // small pill above your name. Set to "" (empty) to hide it.
     eyebrow: "Mechatronics Engineering Undergraduate",              // small label above your name, e.g. "MECHATRONICS ENGINEER"
     line1: "Muhammod",                             // first line of your name (plain text)
     line2: "Mubin.",                            // second line of your name (shown in the gradient color)
@@ -39,7 +39,7 @@ const DATA = {
     skills: ["ROS2", "PCB Design", "C++", "Embedded System", "SolidWorks", "Arduino", "OpenCV", "Python", "Raspberry Pi", "ESP32", "MATLAB", "SimuLink"]
   },
 
-  // 4 stat tiles shown next to About (e.g. "50+ Projects Completed").
+  // 4 stat tiles shown under the introduction on the home page.
   // "icon" must be exactly one of: code, users, clock, rocket, award
   // "color" must be exactly one of: blue, pink, cyan, purple
   stats: [
@@ -51,31 +51,35 @@ const DATA = {
 
   // ============================== PROJECTS ================================
   // One object per project card. Add or delete whole lines to add/remove cards.
-  //   tag      — small category label shown on the photo, e.g. "Robotics"
+  //   tag      — category label shown on the card, e.g. "Robotics". The
+  //              Projects page builds its filter buttons from these tags,
+  //              so reuse the same spelling for projects in one category.
   //   title    — project name
   //   desc     — 1-2 sentence description
   //   stack    — small tech tags shown under the description (any number)
   //   demoUrl  — "Live Demo" button link (e.g. a YouTube video)
   //   codeUrl  — "View Code" button link (e.g. a GitHub repo)
-  //   images   — up to 3 photos for this project. Leave an entry as "" to
-  //              show a placeholder tile instead. Hovering the card cycles
-  //              through whichever images are filled in.
+  //   images   — photos for this project. Clicking opens them all in the
+  //              photo viewer; hovering the card cycles through them.
+  //              Small, fast "thumbs/" copies are used on the cards when
+  //              they exist (see thumbs/README.txt); otherwise the original
+  //              file is used, so new photos work without extra steps.
   //              PUT YOUR PROJECT PHOTOS HERE — e.g. save the files in an
   //              "images" folder next to this HTML file and reference them
   //              like: images:["images/lfr-1.jpg","images/lfr-2.jpg",""]
   projects: [
-    { tag:"", title:"6 DOF Mobile Manipulator", desc:"A wheeled robotic platform equipped with a 6-DOF robotic arm, designed to combine autonomous navigation with object manipulation. This project explores how mobile robots can perceive, navigate, and interact with real-world environments.", stack:["ESP32","MG995 Servo","C++"], demoUrl:"#", codeUrl:"https://github.com/mubinzz/Mobile-Manipulator", images:["projects/mm1.jpeg","projects/mm2.jpeg","projects/mm3.jpeg","projects/mm4.jpeg","projects/mm5.jpeg"] },
-    { tag:"", title:"Autonomous Self driving Vehicle", desc:"A small-scale autonomous vehicle designed to perceive its surroundings and navigate without direct human control. It combines sensors, computer vision, localization, and control algorithms to explore the core technologies behind autonomous driving.", stack:["Raspberry Pi 5","RpLiDAR A3M1","Python3"], demoUrl:"#", codeUrl:"https://github.com/mubinzz/ZERO_DRIFT_WRO_Future-Engineers_2026", images:["projects/wro1.jpeg","projects/wro2.jpeg","projects/wro3.jpeg","projects/wro4.jpeg","projects/wro5.jpeg"] },
-    { tag:"", title:"Competitive Line Following Robot", desc:"A high-speed autonomous robot designed to follow complex tracks using sensor-based control and PID algorithms. The project focuses on precise motion control, fast decision-making, and reliable performance under competitive conditions.", stack:["Arduino Nano","C++","PlatformIO"], demoUrl:"#", codeUrl:"https://github.com/mubinzz/Competitive-LFR", images:["projects/lfr1.jpeg","projects/lfr2.jpeg","projects/lfr3.jpeg","projects/lfr4.jpeg","projects/lfr5.jpeg"] },
-    { tag:"", title:"UAV Drone", desc:"A remotely controlled and autonomous aerial platform built to explore flight control, stabilization, and aerial robotics. The project provides hands-on experience with embedded systems, sensors, control algorithms, and real-time decision-making.", stack:["Pixhawk","KK2.1.5","Flysky fs-i6x"], demoUrl:"#", codeUrl:"#", images:["projects/drone1.jpeg","projects/drone2.jpeg","projects/drone3.jpeg","projects/drone4.jpeg","projects/drone5.jpeg","projects/drone6.jpeg","projects/drone7.jpeg"] },
-    { tag:"", title:"Fire Fighting Bot", desc:"An autonomous robot designed to detect and locate fire, navigate toward the target, and extinguish it using an onboard suppression system. The project combines sensors, embedded control, navigation, and real-time decision-making for emergency response.", stack:["ESP32","WebServer","C++"], demoUrl:"#", codeUrl:"https://github.com/mubinzz/Fire_Fighting_Bot", images:["projects/ff1.jpeg","projects/ff2.jpeg","projects/ff3.jpeg","projects/ff4.jpeg","projects/ff5.jpeg","projects/ff6.jpeg"] },
-    { tag:"", title:"Head-Operated WheelChair", desc:"A hands-free wheelchair control system that translates head movements into directional commands for mobility assistance. The project explores human-machine interaction and accessible control systems using motion sensors and motor control.", stack:["Arduino Uno R3","MPU6050","C++"], demoUrl:"#", codeUrl:"https://github.com/mubinzz/Head-Operated-Wheel-Chair", images:["projects/wc.jpeg","projects/wc1.jpeg","projects/wc2.jpeg"] },
-    { tag:"", title:"Micromouse Maze-Solver", desc:"A compact autonomous robot designed to explore and solve a maze using distance sensors, motion control, and maze-solving algorithms. The project focuses on precise navigation, localization, and autonomous decision-making in constrained environments.", stack:["ESP32","C++","Flood-Fill"], demoUrl:"#", codeUrl:"https://github.com/mubinzz/Micromouse_Maze_Solver", images:["projects/ms1.jpeg","projects/ms2.jpeg","projects/ms3.jpeg","projects/ms4.jpeg"] },
-    { tag:"", title:"Soccer Bot", desc:"An autonomous robotic platform designed to detect, approach, and interact with a soccer ball while navigating a playing field. The project combines sensing, motion control, and real-time decision-making for robotic competition.", stack:["Flysky fs-i6x","BTS7960"], demoUrl:"#", codeUrl:"https://github.com/mubinzz/Soccer-bot", images:["projects/sc1.jpeg","projects/sc2.jpeg","projects/sc3.jpeg","projects/sc4.jpeg"] },
-    { tag:"", title:"ESP32 Surveillance Camera Car", desc:"A remotely controlled mobile surveillance platform built around an ESP32-CAM, capable of live video monitoring while navigating through an environment. It provides hands-on experience with wireless communication, embedded systems, and robotic mobility.", stack:["ESP32 Camera","ASYNWebServer","C++"], demoUrl:"#", codeUrl:"https://github.com/mubinzz/ESP32-Cameara-Surveillance-Car", images:["projects/cc1.jpeg","projects/cc2.jpeg","projects/cc3.jpeg"] },
-    { tag:"", title:"Obstacle Avoiding Car", desc:"A small autonomous vehicle that detects obstacles in its path and adjusts its movement accordingly. The project demonstrates the fundamentals of sensor-based perception, motor control, and autonomous navigation.", stack:["ESP32","Servo Control"], demoUrl:"#", codeUrl:"https://github.com/mubinzz/Obstacle-Avoiding-Car", images:["projects/oa1.jpeg"] },
-    { tag:"", title:"Mini Soccer Bot", desc:"A compact robotic platform built to detect and chase a ball while performing basic soccer-playing actions. It introduces practical concepts in sensors, motor control, embedded programming, and robotic behavior.", stack:["ESP8266","Arduino IDE","C++"], demoUrl:"#", codeUrl:"https://github.com/mubinzz/Soccer-bot", images:["projects/scm1.jpeg","projects/scm2.jpeg","projects/scm3.jpeg"] },
-    { tag:"", title:"Robo-Guard", desc:"An ESP32-CAM-based security and firefighting robot capable of detecting fire, sending phone-call alerts, providing remote camera surveillance, and spraying water to extinguish flames. The project integrates IoT communication, computer vision, embedded control, and emergency response into a single mobile platform.", stack:["ESP32 Camera","C++"], demoUrl:"#", codeUrl:"https://github.com/mubinzz/ESP32-Cameara-Surveillance-Car", images:["projects/rg1.jpeg","projects/rg2.jpeg"] },
+    { tag:"Robotics", title:"6 DOF Mobile Manipulator", desc:"A wheeled robotic platform equipped with a 6-DOF robotic arm, designed to combine autonomous navigation with object manipulation. This project explores how mobile robots can perceive, navigate, and interact with real-world environments.", stack:["ESP32","MG995 Servo","C++"], demoUrl:"#", codeUrl:"https://github.com/mubinzz/Mobile-Manipulator", images:["projects/mm1.jpeg","projects/mm2.jpeg","projects/mm3.jpeg","projects/mm4.jpeg","projects/mm5.jpeg"] },
+    { tag:"Autonomous", title:"Autonomous Self driving Vehicle", desc:"A small-scale autonomous vehicle designed to perceive its surroundings and navigate without direct human control. It combines sensors, computer vision, localization, and control algorithms to explore the core technologies behind autonomous driving.", stack:["Raspberry Pi 5","RpLiDAR A3M1","Python3"], demoUrl:"#", codeUrl:"https://github.com/mubinzz/ZERO_DRIFT_WRO_Future-Engineers_2026", images:["projects/wro1.jpeg","projects/wro2.jpeg","projects/wro3.jpeg","projects/wro4.jpeg","projects/wro5.jpeg"] },
+    { tag:"Competition", title:"Competitive Line Following Robot", desc:"A high-speed autonomous robot designed to follow complex tracks using sensor-based control and PID algorithms. The project focuses on precise motion control, fast decision-making, and reliable performance under competitive conditions.", stack:["Arduino Nano","C++","PlatformIO"], demoUrl:"#", codeUrl:"https://github.com/mubinzz/Competitive-LFR", images:["projects/lfr1.jpeg","projects/lfr2.jpeg","projects/lfr3.jpeg","projects/lfr4.jpeg","projects/lfr5.jpeg"] },
+    { tag:"Aerial", title:"UAV Drone", desc:"A remotely controlled and autonomous aerial platform built to explore flight control, stabilization, and aerial robotics. The project provides hands-on experience with embedded systems, sensors, control algorithms, and real-time decision-making.", stack:["Pixhawk","KK2.1.5","Flysky fs-i6x"], demoUrl:"#", codeUrl:"#", images:["projects/drone1.jpeg","projects/drone2.jpeg","projects/drone3.jpeg","projects/drone4.jpeg","projects/drone5.jpeg","projects/drone6.jpeg","projects/drone7.jpeg"] },
+    { tag:"Robotics", title:"Fire Fighting Bot", desc:"An autonomous robot designed to detect and locate fire, navigate toward the target, and extinguish it using an onboard suppression system. The project combines sensors, embedded control, navigation, and real-time decision-making for emergency response.", stack:["ESP32","WebServer","C++"], demoUrl:"#", codeUrl:"https://github.com/mubinzz/Fire_Fighting_Bot", images:["projects/ff1.jpeg","projects/ff2.jpeg","projects/ff3.jpeg","projects/ff4.jpeg","projects/ff5.jpeg","projects/ff6.jpeg"] },
+    { tag:"Assistive", title:"Head-Operated WheelChair", desc:"A hands-free wheelchair control system that translates head movements into directional commands for mobility assistance. The project explores human-machine interaction and accessible control systems using motion sensors and motor control.", stack:["Arduino Uno R3","MPU6050","C++"], demoUrl:"#", codeUrl:"https://github.com/mubinzz/Head-Operated-Wheel-Chair", images:["projects/wc.jpeg","projects/wc1.jpeg","projects/wc2.jpeg"] },
+    { tag:"Competition", title:"Micromouse Maze-Solver", desc:"A compact autonomous robot designed to explore and solve a maze using distance sensors, motion control, and maze-solving algorithms. The project focuses on precise navigation, localization, and autonomous decision-making in constrained environments.", stack:["ESP32","C++","Flood-Fill"], demoUrl:"#", codeUrl:"https://github.com/mubinzz/Micromouse_Maze_Solver", images:["projects/ms1.jpeg","projects/ms2.jpeg","projects/ms3.jpeg","projects/ms4.jpeg"] },
+    { tag:"Competition", title:"Soccer Bot", desc:"An autonomous robotic platform designed to detect, approach, and interact with a soccer ball while navigating a playing field. The project combines sensing, motion control, and real-time decision-making for robotic competition.", stack:["Flysky fs-i6x","BTS7960"], demoUrl:"#", codeUrl:"https://github.com/mubinzz/Soccer-bot", images:["projects/sc1.jpeg","projects/sc2.jpeg","projects/sc3.jpeg","projects/sc4.jpeg"] },
+    { tag:"IoT", title:"ESP32 Surveillance Camera Car", desc:"A remotely controlled mobile surveillance platform built around an ESP32-CAM, capable of live video monitoring while navigating through an environment. It provides hands-on experience with wireless communication, embedded systems, and robotic mobility.", stack:["ESP32 Camera","ASYNWebServer","C++"], demoUrl:"#", codeUrl:"https://github.com/mubinzz/ESP32-Cameara-Surveillance-Car", images:["projects/cc1.jpeg","projects/cc2.jpeg","projects/cc3.jpeg"] },
+    { tag:"Autonomous", title:"Obstacle Avoiding Car", desc:"A small autonomous vehicle that detects obstacles in its path and adjusts its movement accordingly. The project demonstrates the fundamentals of sensor-based perception, motor control, and autonomous navigation.", stack:["ESP32","Servo Control"], demoUrl:"#", codeUrl:"https://github.com/mubinzz/Obstacle-Avoiding-Car", images:["projects/oa1.jpeg"] },
+    { tag:"Competition", title:"Mini Soccer Bot", desc:"A compact robotic platform built to detect and chase a ball while performing basic soccer-playing actions. It introduces practical concepts in sensors, motor control, embedded programming, and robotic behavior.", stack:["ESP8266","Arduino IDE","C++"], demoUrl:"#", codeUrl:"https://github.com/mubinzz/Soccer-bot", images:["projects/scm1.jpeg","projects/scm2.jpeg","projects/scm3.jpeg"] },
+    { tag:"IoT", title:"Robo-Guard", desc:"An ESP32-CAM-based security and firefighting robot capable of detecting fire, sending phone-call alerts, providing remote camera surveillance, and spraying water to extinguish flames. The project integrates IoT communication, computer vision, embedded control, and emergency response into a single mobile platform.", stack:["ESP32 Camera","C++"], demoUrl:"#", codeUrl:"https://github.com/mubinzz/ESP32-Cameara-Surveillance-Car", images:["projects/rg1.jpeg","projects/rg2.jpeg"] },
     { tag:"PCB Design", title:"Ir Sensor Array", desc:"A custom IR sensor array PCB designed and assembled for high-speed line-following applications. The project involved circuit design, PCB layout, component selection, soldering, and hardware testing to develop a reliable sensing system.", stack:["EasyEDA","Soldering","C++"], demoUrl:"#", codeUrl:"https://github.com/mubinzz/Ir-sensor-array", images:["projects/pcb1.jpeg","projects/pcb2.jpeg","projects/pcb3.jpeg","projects/pcb4.jpeg","projects/pcb5.jpeg"] }
   ],
 
@@ -106,9 +110,10 @@ const DATA = {
 
   // ================================ RESEARCH ==============================
   // One object per paper/publication. "link" points at the paper (PDF, DOI, etc.).
+  // Leave the list empty ( research: [] ) to show a "work in progress" note.
+  // Example entry:
+  //   { title:"Paper title", meta:"Conference or journal · 2026", link:"https://doi.org/..." },
   research: [
-    { title:"Not yet", meta:"", link:"#" },
-    
   ],
 
   // ============================== BUSINESS ================================
