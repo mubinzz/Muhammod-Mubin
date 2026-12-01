@@ -169,12 +169,14 @@ function render(){
 
   // ---- competitions & certificates ----
   if($('compGrid')){
-    $('compGrid').innerHTML = DATA.competitions.map(compCard).join('');
+    const lim = parseInt($('compGrid').dataset.limit || '0', 10);
+    $('compGrid').innerHTML = (lim ? DATA.competitions.slice(0, lim) : DATA.competitions).map(compCard).join('');
     initSlideshows('.comp-media');
   }
 
   // ---- research ----
-  setHTML('paperList', DATA.research.map((r,i)=>`
+  const paperLimit = $('paperList') ? parseInt($('paperList').dataset.limit || '0', 10) : 0;
+  setHTML('paperList', (paperLimit ? DATA.research.slice(0, paperLimit) : DATA.research).map((r,i)=>`
     <div class="paper">
       <span class="idx">[${i+1}]</span>
       <div>
