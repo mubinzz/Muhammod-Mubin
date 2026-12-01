@@ -1,5 +1,10 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Portfolio Template</title>
+<title>Muhammod Mubin | Mechatronics &amp; Robotics Portfolio</title>
+<meta name="description" content="Portfolio of Muhammod Mubin, a Mechatronics Engineering undergraduate building robots, embedded systems and automation projects.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@400;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap">
 <style>
   :root{
@@ -50,6 +55,7 @@
   p{margin:0;}
   a{color:inherit;text-decoration:none;}
   img{max-width:100%;}
+  button{font:inherit;}
   ::selection{background:var(--purple-soft);}
   :focus-visible{outline:2px solid var(--purple);outline-offset:3px;border-radius:4px;}
   .gtext{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent;}
@@ -105,6 +111,7 @@
   .wrap{max-width:1600px;margin:0 auto;padding-inline:clamp(24px,4vw,64px);}
   section{padding:96px 0;border-bottom:1px solid var(--line);position:relative;}
   section:last-of-type{border-bottom:none;}
+  section[id]{scroll-margin-top:var(--topbar-h);}
   .section-head{margin-bottom:44px;}
   .section-head h2{font-size:clamp(1.7rem,3.2vw,2.3rem);}
 
@@ -129,10 +136,10 @@
   .glow-2{width:260px;height:260px;background:var(--cyan);bottom:20px;right:-40px;}
 
   .avail-pill{
-    position:absolute;top:12px;left:12px;right:12px;display:inline-flex;align-items:center;justify-content:center;gap:8px;
+    display:inline-flex;align-items:center;justify-content:center;gap:8px;align-self:center;
     font-family:var(--font-mono);font-size:clamp(.59rem,3vw,.76rem);white-space:nowrap;
     border:1px solid var(--line);background:color-mix(in srgb,var(--surface) 90%,transparent);
-    padding:8px 10px;border-radius:99px;color:var(--muted);z-index:3;
+    padding:8px 10px;border-radius:99px;color:var(--muted);
   }
   .avail-pill .led{width:7px;height:7px;border-radius:50%;background:#2ecc71;box-shadow:0 0 0 3px rgba(46,204,113,.2);}
   .mobile-quick-links{display:none;}
@@ -154,6 +161,7 @@
     background:linear-gradient(160deg,var(--purple-soft),var(--cyan-soft));
     border:1px solid var(--line);display:flex;align-items:center;justify-content:center;overflow:visible;
   }
+  .photo-column{display:flex;flex-direction:column;gap:14px;align-items:stretch;}
   .photo-wrap::before,.photo-wrap::after{content:"";position:absolute;width:34px;height:34px;border-color:var(--purple);border-style:solid;opacity:.7;}
   .photo-wrap::before{top:-10px;left:-10px;border-width:2px 0 0 2px;border-radius:8px 0 0 0;}
   .photo-wrap::after{bottom:-10px;right:-10px;border-width:0 2px 2px 0;border-radius:0 0 8px 0;}
@@ -287,6 +295,7 @@
   @media (max-width:900px){
     .sidebar{display:none;}
     main{margin-left:0;margin-top:0;}
+    section[id]{scroll-margin-top:var(--mobilebar-h,68px);}
     .dot-nav{display:none;}
     .project-grid{grid-template-columns:repeat(2,minmax(0,1fr));}
     .mobile-bar{
@@ -307,7 +316,7 @@
     .menu-btn{display:flex;background:none;border:1px solid var(--line);border-radius:8px;padding:8px;color:var(--text);cursor:pointer;align-items:center;justify-content:center;}
     .menu-btn svg{width:19px;height:19px;display:block;}
     .mobile-menu{
-      position:fixed;inset:0;top:68px;background:var(--bg);z-index:59;padding:20px clamp(20px,5vw,48px);
+      position:fixed;inset:0;top:var(--mobilebar-h,68px);background:var(--bg);z-index:59;padding:20px clamp(20px,5vw,48px);
       display:flex;flex-direction:column;gap:2px;transform:translateY(-12px);opacity:0;pointer-events:none;
       transition:opacity .2s ease,transform .2s ease;
     }
@@ -331,7 +340,7 @@
     .mobile-bar{padding:14px 18px;}
     .mobile-header-links{gap:5px;}
     .mobile-header-links a{font-size:clamp(.48rem,2.2vw,.66rem);}
-    .mobile-menu{padding:16px 18px;top:57px;}
+    .mobile-menu{padding:16px 18px;}
     .mobile-menu a{padding:12px 0;}
     .hero{padding-top:30px;}
     #heroEyebrow{font-size:clamp(.5rem,2.6vw,.72rem);letter-spacing:.08em;gap:.4em;white-space:nowrap;}
@@ -366,6 +375,8 @@
     .project-grid{grid-template-columns:1fr;}
   }
 </style>
+</head>
+<body>
 
 <div class="sidebar" id="sidebar">
   <div class="logo"><span id="logoText">YN</span><span class="dot">.</span></div>
@@ -433,8 +444,9 @@
           <a href="#contact" class="btn btn-ghost" id="ctaSecondary"></a>
         </div>
       </div>
-      <div class="photo-wrap">
+      <div class="photo-column">
         <div class="avail-pill"><span class="led"></span><span id="availText">Available for Work &amp; Collaboration</span></div>
+        <div class="photo-wrap">
         <!-- YOUR PROFILE PHOTO GOES HERE.
              Delete the <svg class="avatar">...</svg> placeholder below and
              replace it with your own image tag, for example:
@@ -442,10 +454,11 @@
              Put the photo file in an "images" folder next to this HTML file
              (or adjust the path above to wherever you save it). -->
         <!-- <svg class="avatar" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4.2"></circle><path d="M4.5 21c1.8-4.6 5.6-6.8 7.5-6.8s5.7 2.2 7.5 6.8"></path></svg> -->
-        <img class="avatar" src="mm.png" alt="mm">
+        <img class="avatar" src="mm.png" alt="Muhammod Mubin">
         <div class="exp-badge">
           <div class="num"><span class="accent" id="badgeNum"></span></div>
           <div class="lbl" id="badgeLbl"></div>
+        </div>
         </div>
       </div>
     </div>
@@ -534,7 +547,7 @@ const DATA = {
   // The big introduction at the very top of the page.
   hero: {
     availability: "Available for Work & Collaboration", // small pill over the profile photo. Set to "" (empty) to hide it.
-    eyebrow: "Mechatronics Engineering Undergraduate ",              // small label above your name, e.g. "MECHATRONICS ENGINEER"
+    eyebrow: "Mechatronics Engineering Undergraduate",              // small label above your name, e.g. "MECHATRONICS ENGINEER"
     line1: "Muhammod",                             // first line of your name (plain text)
     line2: "Mubin.",                            // second line of your name (shown in the gradient color)
     tagline: "I design and build robots, embedded systems, and automation solutions for people solving real-world problems.",
@@ -555,7 +568,7 @@ const DATA = {
       { k: "Open to",     v: "Designing any robotics projects" }
     ],
     // Skill/tool chips shown under the facts table — add or remove entries freely.
-    skills: ["ROS2", "PCB Design", "C++", "Embedded System", "SolidWorks", "Arduino", "OpenCV", "Python", "Raspbery Pi", "ESP32", "MATLAB", "SimuLink"]
+    skills: ["ROS2", "PCB Design", "C++", "Embedded System", "SolidWorks", "Arduino", "OpenCV", "Python", "Raspberry Pi", "ESP32", "MATLAB", "SimuLink"]
   },
 
   // 4 stat tiles shown next to About (e.g. "50+ Projects Completed").
@@ -587,7 +600,7 @@ const DATA = {
     { tag:"", title:"Autonomous Self driving Vehicle", desc:"A small-scale autonomous vehicle designed to perceive its surroundings and navigate without direct human control. It combines sensors, computer vision, localization, and control algorithms to explore the core technologies behind autonomous driving.", stack:["Raspberry Pi 5","RpLiDAR A3M1","Python3"], demoUrl:"#", codeUrl:"https://github.com/mubinzz/ZERO_DRIFT_WRO_Future-Engineers_2026", images:["projects/wro1.jpeg","projects/wro2.jpeg","projects/wro3.jpeg","projects/wro4.jpeg","projects/wro5.jpeg"] },
     { tag:"", title:"Competitive Line Following Robot", desc:"A high-speed autonomous robot designed to follow complex tracks using sensor-based control and PID algorithms. The project focuses on precise motion control, fast decision-making, and reliable performance under competitive conditions.", stack:["Arduino Nano","C++","PlatformIO"], demoUrl:"#", codeUrl:"https://github.com/mubinzz/Competitive-LFR", images:["projects/lfr1.jpeg","projects/lfr2.jpeg","projects/lfr3.jpeg","projects/lfr4.jpeg","projects/lfr5.jpeg"] },
     { tag:"", title:"UAV Drone", desc:"A remotely controlled and autonomous aerial platform built to explore flight control, stabilization, and aerial robotics. The project provides hands-on experience with embedded systems, sensors, control algorithms, and real-time decision-making.", stack:["Pixhawk","KK2.1.5","Flysky fs-i6x"], demoUrl:"#", codeUrl:"#", images:["projects/drone1.jpeg","projects/drone2.jpeg","projects/drone3.jpeg","projects/drone4.jpeg","projects/drone5.jpeg","projects/drone6.jpeg","projects/drone7.jpeg"] },
-    { tag:"", title:"Fire Fighting Bot ", desc:"An autonomous robot designed to detect and locate fire, navigate toward the target, and extinguish it using an onboard suppression system. The project combines sensors, embedded control, navigation, and real-time decision-making for emergency response.", stack:["ESP32","WebServer","C++"], demoUrl:"#", codeUrl:"https://github.com/mubinzz/Fire_Fighting_Bot", images:["projects/ff1.jpeg","projects/ff2.jpeg","projects/ff3.jpeg","projects/ff4.jpeg","projects/ff5.jpeg","projects/ff6.jpeg"] },
+    { tag:"", title:"Fire Fighting Bot", desc:"An autonomous robot designed to detect and locate fire, navigate toward the target, and extinguish it using an onboard suppression system. The project combines sensors, embedded control, navigation, and real-time decision-making for emergency response.", stack:["ESP32","WebServer","C++"], demoUrl:"#", codeUrl:"https://github.com/mubinzz/Fire_Fighting_Bot", images:["projects/ff1.jpeg","projects/ff2.jpeg","projects/ff3.jpeg","projects/ff4.jpeg","projects/ff5.jpeg","projects/ff6.jpeg"] },
     { tag:"", title:"Head-Operated WheelChair", desc:"A hands-free wheelchair control system that translates head movements into directional commands for mobility assistance. The project explores human-machine interaction and accessible control systems using motion sensors and motor control.", stack:["Arduino Uno R3","MPU6050","C++"], demoUrl:"#", codeUrl:"https://github.com/mubinzz/Head-Operated-Wheel-Chair", images:["projects/wc.jpeg","projects/wc1.jpeg","projects/wc2.jpeg"] },
     { tag:"", title:"Micromouse Maze-Solver", desc:"A compact autonomous robot designed to explore and solve a maze using distance sensors, motion control, and maze-solving algorithms. The project focuses on precise navigation, localization, and autonomous decision-making in constrained environments.", stack:["ESP32","C++","Flood-Fill"], demoUrl:"#", codeUrl:"https://github.com/mubinzz/Micromouse_Maze_Solver", images:["projects/ms1.jpeg","projects/ms2.jpeg","projects/ms3.jpeg","projects/ms4.jpeg"] },
     { tag:"", title:"Soccer Bot", desc:"An autonomous robotic platform designed to detect, approach, and interact with a soccer ball while navigating a playing field. The project combines sensing, motion control, and real-time decision-making for robotic competition.", stack:["Flysky fs-i6x","BTS7960"], demoUrl:"#", codeUrl:"https://github.com/mubinzz/Soccer-bot", images:["projects/sc1.jpeg","projects/sc2.jpeg","projects/sc3.jpeg","projects/sc4.jpeg"] },
@@ -611,15 +624,15 @@ const DATA = {
     { title:"MicroMouse Maze-Solver", org:"Dept. of Mechatronics Engineering, KUET", place:"2nd Runner-up", year:"2026", cert:"#", images:["Certificates/ms.jpeg"] },
     { title:"Project Display", org:"St. Joseph Higher Secondary School", place:"1st Place", year:"2022", cert:"#", images:["Certificates/ps.png","Certificates/ps1.png","Certificates/ps2.jpg","Certificates/ps3.jpg","Certificates/ps4.png"] },
     { title:"Creative Talent Hunt", org:"Government of Bangladesh", place:"Finalist",  year:"2023", cert:"#", images:["Certificates/cth.jpeg","Certificates/cth1.jpg","Certificates/cth2.jpg"] },
-    { title:"Student of the Year", org:"Dhaka Collegiate School", place:"Best  Student",  year:"2018", cert:"#", images:["Certificates/soy.png"] },
+    { title:"Student of the Year", org:"Dhaka Collegiate School", place:"Best Student",  year:"2018", cert:"#", images:["Certificates/soy.png"] },
     { title:"IT Olympiad", org:"BNMPC National Science Carnival", place:"1st Place",  year:"2022", cert:"#", images:["Certificates/it.png"] },
     { title:"Extempore Speech", org:"BNMPC National Science Carnival", place:"2nd Place",  year:"2022", cert:"#", images:["Certificates/xp.png"] },
     { title:"Science Olympiad", org:"Bangladesh Science Academy", place:"8th",  year:"2023", cert:"#", images:["Certificates/so.jpeg"] },
     { title:"Table tennis", org:"Dept. of Mechatronics Engineering, KUET", place:"1st Runner-up",  year:"2025", cert:"#", images:["Certificates/tt s.jpeg"] },
-    { title:"Future Engineers", org:"World Robot Olympiad, BD", place:"Participent",  year:"2026", cert:"#", images:["Certificates/wro.jpeg"] },
-    { title:"Line Following Robot", org:"Robotics and Mechatronics Engineering Club of Dhaka University, BD", place:"Participent",  year:"2025", cert:"#", images:["Certificates/lfrdu.png"] },
-    { title:"Soccer Bot", org:"World Robot Olympiad, BD", place:"Participent",  year:"2026", cert:"#", images:["Certificates/sc.png"] },
-    { title:"Fire Fighting Bot Competition", org:"BUET Robotics Society", place:"Participent",  year:"2026", cert:"#", images:["Certificates/ff.jpeg"] },
+    { title:"Future Engineers", org:"World Robot Olympiad, BD", place:"Participant",  year:"2026", cert:"#", images:["Certificates/wro.jpeg"] },
+    { title:"Line Following Robot", org:"Robotics and Mechatronics Engineering Club of Dhaka University, BD", place:"Participant",  year:"2025", cert:"#", images:["Certificates/lfrdu.png"] },
+    { title:"Soccer Bot", org:"World Robot Olympiad, BD", place:"Participant",  year:"2026", cert:"#", images:["Certificates/sc.png"] },
+    { title:"Fire Fighting Bot Competition", org:"BUET Robotics Society", place:"Participant",  year:"2026", cert:"#", images:["Certificates/ff.jpeg"] },
     { title:"Class Representative", org:"Dept. of Mechatronics Engineering, KUET", place:"",  year:"2026", cert:"#", images:["Certificates/cr.jpeg"] }
   ],
 
@@ -719,6 +732,9 @@ function initSlideshows(selector){
   });
 }
 
+// A link is only shown when it points somewhere real (not "" or "#").
+function hasLink(url){ return !!url && url !== '#'; }
+
 function render(){
   document.getElementById('logoText').textContent = DATA.brand.initials;
   document.getElementById('cvBtn').href = DATA.resumeUrl;
@@ -757,14 +773,14 @@ function render(){
         ${slidesHTML}
         <div class="scrim"></div>
         ${dotsHTML}
-        <div class="cap"><span class="tag">${p.tag}</span><h3>${p.title}</h3></div>
+        <div class="cap">${p.tag ? `<span class="tag">${p.tag}</span>` : ''}<h3>${p.title}</h3></div>
       </div>
       <div class="project-card-body">
         <p class="desc">${p.desc}</p>
         <div class="stack">${p.stack.map(s=>`<span>${s}</span>`).join('')}</div>
         <div class="links">
-          <a href="${p.demoUrl}" target="_blank" rel="noopener">${ICONS.play} Live Demo</a>
-          <a href="${p.codeUrl}" target="_blank" rel="noopener">${ICONS.external} View Code</a>
+          ${hasLink(p.demoUrl) ? `<a href="${p.demoUrl}" target="_blank" rel="noopener">${ICONS.play} Live Demo</a>` : ''}
+          ${hasLink(p.codeUrl) ? `<a href="${p.codeUrl}" target="_blank" rel="noopener">${ICONS.external} View Code</a>` : ''}
         </div>
       </div>
     </div>`;
@@ -782,9 +798,9 @@ function render(){
       <div class="comp-media">${mediaHTML}${dotsHTML}</div>
       <div class="comp-body">
         <div class="top"><h3>${c.title}</h3><span class="year">${c.year}</span></div>
-        <span class="place">${c.place}</span>
+        ${c.place ? `<span class="place">${c.place}</span>` : ''}
         <div class="org">${c.org}</div>
-        <a class="cert" href="${c.cert}" target="_blank" rel="noopener">${ICONS.award} View certificate</a>
+        ${hasLink(c.cert) ? `<a class="cert" href="${c.cert}" target="_blank" rel="noopener">${ICONS.award} View certificate</a>` : ''}
       </div>
     </div>`;
   }).join('');
@@ -796,7 +812,7 @@ function render(){
       <div>
         <h3>${r.title}</h3>
         <div class="meta">${r.meta}</div>
-        <a class="plink" href="${r.link}" target="_blank" rel="noopener">${ICONS.external} Read more</a>
+        ${hasLink(r.link) ? `<a class="plink" href="${r.link}" target="_blank" rel="noopener">${ICONS.external} Read more</a>` : ''}
       </div>
     </div>`).join('');
 
@@ -850,6 +866,8 @@ render();
 function syncTopbarHeight(){
   const sb = document.getElementById('sidebar');
   if(sb) document.documentElement.style.setProperty('--topbar-h', sb.offsetHeight + 'px');
+  const mb = document.querySelector('.mobile-bar');
+  if(mb && mb.offsetHeight) document.documentElement.style.setProperty('--mobilebar-h', mb.offsetHeight + 'px');
 }
 syncTopbarHeight();
 window.addEventListener('resize', syncTopbarHeight);
@@ -916,3 +934,5 @@ dotEls.forEach(d=> d.addEventListener('click', ()=>{
 document.addEventListener('scroll', syncActive, { passive:true });
 syncActive();
 </script>
+</body>
+</html>
