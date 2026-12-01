@@ -8,20 +8,20 @@ const DATA = {
 
   // ============================ BRAND / LOGO =============================
   brand: {
-    initials: "MM"                            // (not shown; the header shows your full name)
+    initials: "MM"                            // 2-3 letters shown top-left of the sidebar (e.g. "TR")
   },
 
   // ================================ HERO ==================================
   // The big introduction at the very top of the page.
   hero: {
-    availability: "Available for Work & Collaboration", // short status line under the buttons. Set to "" (empty) to hide it.
-    eyebrow: "Mechatronics Engineering Undergraduate",              // your role, shown above your name
+    availability: "Available for Work & Collaboration", // small pill over the profile photo. Set to "" (empty) to hide it.
+    eyebrow: "Mechatronics Engineering Undergraduate",              // small label above your name, e.g. "MECHATRONICS ENGINEER"
     line1: "Muhammod",                             // first line of your name (plain text)
     line2: "Mubin.",                            // second line of your name (shown in the gradient color)
     tagline: "I design and build robots, embedded systems, and automation solutions for people solving real-world problems.",
-    ctaSecondary: "Get in touch",              // text on the second button; the first always says "View projects"
-    badgeNum: "5+",                            // (not shown in the current design)
-    badgeLbl: "Years Experience"               // (not shown in the current design)
+    ctaSecondary: "Get In Touch",              // text on the second (outline) button — the first button always says "View Projects"
+    badgeNum: "5+",                            // big number in the floating card over your photo, e.g. "7+"
+    badgeLbl: "Years Experience"               // label under that number, e.g. "Robots Built"
   },
 
   // ================================ ABOUT =================================

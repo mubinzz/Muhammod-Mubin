@@ -3,152 +3,167 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Muhammod Mubin | Mechatronics and robotics portfolio</title>
-<meta name="description" content="Portfolio of Muhammod Mubin, a Mechatronics Engineering undergraduate at KUET building robots, embedded systems and automation projects.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&display=swap">
+<title>Muhammod Mubin | Mechatronics &amp; Robotics Portfolio</title>
+<meta name="description" content="Portfolio of Muhammod Mubin, a Mechatronics Engineering undergraduate building robots, embedded systems and automation projects.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@400;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap">
 <link rel="stylesheet" href="assets/style.css">
 <script>try{var t=localStorage.getItem('portfolio-theme');if(t)document.documentElement.setAttribute('data-theme',t);}catch(e){}</script>
 </head>
 <body>
-<a class="skip-link" href="#content">Skip to content</a>
 
-<header class="site-head">
-  <div class="wrap head-inner">
-    <a class="brand" href="index.html"><span class="brand-name">Muhammod Mubin</span></a>
-    <nav class="main-nav" aria-label="Main">
-      <a href="index.html" aria-current="page">Home</a>
-      <a href="projects.html">Projects</a>
-      <a href="achievements.html">Achievements</a>
-      <a href="research.html">Research</a>
-      <a href="business.html">Business</a>
-      <a href="contact.html">Contact</a>
-    </nav>
-    <div class="head-actions">
-      <a class="btn btn-small cv-link" data-cv href="cv.pdf" target="_blank" rel="noopener">Download CV</a>
-      <button class="icon-btn" id="themeToggle" type="button" aria-label="Switch theme"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"></svg></button>
-      <button class="menu-btn" id="menuBtn" type="button" aria-expanded="false" aria-controls="mobileMenu">Menu</button>
-    </div>
-  </div>
-  <nav class="mobile-menu" id="mobileMenu" aria-label="Main">
-    <div class="wrap">
-      <a href="index.html" aria-current="page">Home</a>
-      <a href="projects.html">Projects</a>
-      <a href="achievements.html">Achievements</a>
-      <a href="research.html">Research</a>
-      <a href="business.html">Business</a>
-      <a href="contact.html">Contact</a>
-      <a data-cv href="cv.pdf" target="_blank" rel="noopener">Download CV</a>
-    </div>
+<div class="sidebar" id="sidebar">
+  <a class="logo" href="index.html" aria-label="Home"><span id="logoText">MM</span><span class="dot">.</span></a>
+  <nav class="side-nav" id="sideNav">
+    <a href="index.html" data-icon="home" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-8 9 8"></path><path d="M5 10v10a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V10"></path></svg><span>Home</span></a>
+    <a href="projects.html" data-icon="projects"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"></rect><rect x="14" y="3" width="7" height="7" rx="1.5"></rect><rect x="3" y="14" width="7" height="7" rx="1.5"></rect><rect x="14" y="14" width="7" height="7" rx="1.5"></rect></svg><span>Projects</span></a>
+    <a href="achievements.html" data-icon="achievements"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="5"></circle><path d="M8.5 12.5L7 22l5-3 5 3-1.5-9.5"></path></svg><span>Achievements</span></a>
+    <a href="research.html" data-icon="research"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><path d="M14 2v6h6M9 13h6M9 17h6"></path></svg><span>Research</span></a>
+    <a href="business.html" data-icon="business"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="14" rx="2"></rect><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"></path></svg><span>Business</span></a>
+    <a href="contact.html" data-icon="contact"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"></rect><path d="M3 7l9 6 9-6"></path></svg><span>Contact</span></a>
   </nav>
-</header>
+  <div class="side-bottom">
+    <button class="theme-switch" id="themeToggle" type="button" aria-label="Toggle theme">
+      <span class="thumb"><svg id="thumbIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"></svg></span>
+    </button>
+    <a class="cv-btn" id="cvBtn" href="#" target="_blank" rel="noopener">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0l-4-4m4 4l4-4M4 19h16"></path></svg>
+      Download CV
+    </a>
+    <div class="side-socials" id="sideSocials"></div>
+  </div>
+</div>
 
-<main id="content">
-  <section class="hero">
+<div class="mobile-bar">
+  <nav class="mobile-header-links" aria-label="Quick links">
+    <a href="projects.html">
+      <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"></rect><rect x="14" y="3" width="7" height="7" rx="1.5"></rect><rect x="3" y="14" width="7" height="7" rx="1.5"></rect><rect x="14" y="14" width="7" height="7" rx="1.5"></rect></svg>
+      <span>Projects</span>
+    </a>
+    <a href="achievements.html">
+      <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="5"></circle><path d="M8.5 12.5L7 22l5-3 5 3-1.5-9.5"></path></svg>
+      <span>Achievements</span>
+    </a>
+    <a href="contact.html">
+      <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"></rect><path d="M3 7l9 6 9-6"></path></svg>
+      <span>Contact</span>
+    </a>
+  </nav>
+  <div class="actions">
+    <button class="menu-btn" id="menuBtn" aria-label="Open menu" type="button">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 6h18M3 12h18M3 18h18"></path></svg>
+    </button>
+  </div>
+</div>
+<nav class="mobile-menu" id="mobileMenu"></nav>
+
+<main>
+  <section class="hero" id="home">
+    <div class="starfield"></div>
+    <div class="glow glow-1"></div>
+    <div class="glow glow-2"></div>
     <div class="wrap hero-grid">
-      <div class="hero-text">
-        <p class="role" id="heroRole"></p>
-        <h1 id="heroName"></h1>
-        <p class="lead" id="heroTagline"></p>
-        <div class="actions">
-          <a class="btn btn-primary" href="projects.html">View projects</a>
-          <a class="btn" href="contact.html" id="ctaSecondary">Get in touch</a>
+      <div>
+        <div class="eyebrow" id="heroEyebrow"></div>
+        <h1><span id="heroLine1"></span><br><span class="gtext" id="heroLine2"></span></h1>
+        <p class="tagline" id="heroTagline"></p>
+        <div class="cta-row">
+          <a href="projects.html" class="btn btn-primary" id="ctaPrimary">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"></path></svg>
+          </a>
+          <a href="contact.html" class="btn btn-ghost" id="ctaSecondary"></a>
         </div>
-        <p class="status" id="heroStatus"><span></span></p>
       </div>
-      <figure class="portrait-wrap">
-        <div class="portrait" id="portrait"><img src="profile.webp" alt="" width="1200" height="1600" decoding="async" fetchpriority="high"></div>
-        <figcaption id="portraitCaption"></figcaption>
-      </figure>
-    </div>
-  </section>
-
-  <section class="block" id="about" aria-labelledby="about-h">
-    <div class="wrap about-grid">
-      <div class="about-text">
-        <h2 id="about-h">About</h2>
-        <p class="bio" id="bioText"></p>
-        <h3 class="minor">Tools I work with</h3>
-        <ul class="tags tags-lg" id="chipRow"></ul>
-      </div>
-      <div class="about-side">
-        <dl class="stats" id="statGrid"></dl>
-        <dl class="facts" id="factTable"></dl>
+      <div class="photo-column">
+        <div class="avail-pill"><span class="led"></span><span id="availText">Available for Work &amp; Collaboration</span></div>
+        <div class="photo-wrap">
+        <img class="avatar" src="mm.png" alt="Muhammod Mubin">
+        <div class="exp-badge">
+          <div class="num"><span class="accent" id="badgeNum"></span></div>
+          <div class="lbl" id="badgeLbl"></div>
+        </div>
+        </div>
       </div>
     </div>
   </section>
 
-  <section class="block" id="projects-preview" aria-labelledby="projects-preview-h">
-    <div class="wrap">
-      <div class="block-head">
+  <section id="about">
+    <div class="wrap reveal">
+      <div class="section-head"><div class="eyebrow">WHO I AM</div><h2>About</h2></div>
+      <div class="about-grid">
         <div>
-          <h2 id="projects-preview-h">Projects</h2>
-          <p class="sub">Robots, vehicles and circuit boards I have designed and built.</p>
+          <p class="bio" id="bioText"></p>
+          <div class="fact-table" id="factTable"></div>
+          <div class="chip-row" id="chipRow"></div>
         </div>
-        <a class="see-more" href="projects.html">See more projects</a>
+        <div class="stat-grid" id="statGrid"></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="featured" class="preview">
+    <div class="wrap reveal">
+      <div class="section-head preview-head">
+        <div><div class="eyebrow">SELECTED WORK</div><h2>Projects</h2></div>
+        <a class="see-more" href="projects.html">See more <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></a>
       </div>
       <div class="project-grid" id="projectGrid" data-limit="3"></div>
+      <div class="section-more"><a class="btn btn-ghost" href="projects.html">See all projects <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></a></div>
     </div>
   </section>
 
-  <section class="block" id="achievements-preview" aria-labelledby="achievements-preview-h">
-    <div class="wrap">
-      <div class="block-head">
-        <div>
-          <h2 id="achievements-preview-h">Competitions and certificates</h2>
-          <p class="sub">Recent results. Click a certificate to see it full size.</p>
-        </div>
-        <a class="see-more" href="achievements.html">See more achievements</a>
+  <section id="achievements-preview" class="preview">
+    <div class="wrap reveal">
+      <div class="section-head preview-head">
+        <div><div class="eyebrow">TRACK RECORD</div><h2>Competitions &amp; Certificates</h2></div>
+        <a class="see-more" href="achievements.html">See more <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></a>
       </div>
-      <ol class="award-list" id="compGrid" data-limit="4"></ol>
+      <div class="comp-grid" id="compGrid" data-limit="4"></div>
+      <div class="section-more"><a class="btn btn-ghost" href="achievements.html">See all achievements <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></a></div>
     </div>
   </section>
 
-  <section class="block" id="research-preview" aria-labelledby="research-preview-h">
-    <div class="wrap">
-      <div class="block-head">
-        <div>
-          <h2 id="research-preview-h">Research</h2>
-          <p class="sub">Papers and research work.</p>
-        </div>
-        <a class="see-more" href="research.html">See more research</a>
+  <section id="research-preview" class="preview">
+    <div class="wrap reveal">
+      <div class="section-head preview-head">
+        <div><div class="eyebrow">PUBLICATIONS</div><h2>Research</h2></div>
+        <a class="see-more" href="research.html">See more <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></a>
       </div>
-      <ul class="paper-list" id="paperList" data-limit="3"></ul>
+      <div class="paper-list" id="paperList" data-limit="3"></div>
+      <div class="section-more"><a class="btn btn-ghost" href="research.html">See all research <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></a></div>
     </div>
   </section>
 
-  <section class="block" id="business-preview" aria-labelledby="business-preview-h">
-    <div class="wrap">
-      <div class="block-head">
-        <div>
-          <h2 id="business-preview-h">Business and YouTube</h2>
-          <p class="sub">The robotics store I run and the channel where I teach robotics.</p>
-        </div>
-        <a class="see-more" href="business.html">See more about my business</a>
+  <section id="business-preview" class="preview">
+    <div class="wrap reveal">
+      <div class="section-head preview-head">
+        <div><div class="eyebrow">BEYOND THE WORK</div><h2>Business &amp; Channel</h2></div>
+        <a class="see-more" href="business.html">See more <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></a>
       </div>
-      <div class="venture-grid">
-        <article class="venture" id="businessCard"></article>
-        <article class="venture" id="youtubeCard"></article>
+      <div class="feature-grid">
+        <div class="feature-card" id="businessCard"></div>
+        <div class="feature-card" id="youtubeCard"></div>
       </div>
+      <div class="section-more"><a class="btn btn-ghost" href="business.html">See more on business <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></a></div>
     </div>
   </section>
 
-  <section class="block cta-block" aria-labelledby="cta-h">
-    <div class="wrap cta-inner">
-      <div>
-        <h2 id="cta-h">Working on something in robotics?</h2>
-        <p class="sub" id="contactPitch"></p>
+  <section id="contact-preview" class="preview">
+    <div class="wrap reveal">
+      <div class="contact-box">
+        <div class="eyebrow" style="justify-content:center;">GET IN TOUCH</div>
+        <h2 id="contactHeading"></h2>
+        <p id="contactPitch"></p>
+        <a class="btn btn-primary" href="contact.html">Contact me <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></a>
       </div>
-      <a class="btn btn-primary" href="contact.html">Contact me</a>
     </div>
   </section>
 </main>
 
 <footer class="site-foot">
-  <div class="wrap foot-inner">
-    <p><span id="footName"></span><br><span id="footLoc"></span></p>
-    <nav class="foot-links" id="footLinks" aria-label="Elsewhere"></nav>
+  <div class="wrap">
+    <span id="footLoc"></span>
+    <div class="foot-socials" id="footSocials"></div>
+    <span id="footYear"></span>
   </div>
 </footer>
 
