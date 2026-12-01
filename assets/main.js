@@ -22,26 +22,30 @@ const ICONS = {
 };
 
 /* =========================================================================
-   Everything below builds the pages from DATA. Each page only contains the
+   Builds every page from DATA (assets/data.js). Each page only contains the
    containers it needs, so every block checks that its element exists.
    ========================================================================= */
 const $ = id => document.getElementById(id);
 const setText = (id, v) => { const el = $(id); if(el) el.textContent = v; };
 const setHTML = (id, v) => { const el = $(id); if(el) el.innerHTML = v; };
+const fullName = () => `${DATA.hero.line1} ${DATA.hero.line2.replace(/\.$/,'')}`;
+const limitOf = el => el ? parseInt(el.dataset.limit || '0', 10) : 0;
+const take = (list, el) => { const n = limitOf(el); return n ? list.slice(0, n) : list; };
 
 // A link is only shown when it points somewhere real (not "" or "#").
 function hasLink(url){ return !!url && url !== '#'; }
 
-/* ---------- photo galleries (used by the lightbox) ----------
-   Every clickable photo group is registered here; its media element
-   carries data-gallery="<index>" so a click knows which set to open. */
+/* ---------- photo galleries (opened by the photo viewer) ---------- */
 const GALLERIES = [];
 function registerGallery(images, title){
   GALLERIES.push({ images: images.filter(Boolean), title });
   return GALLERIES.length - 1;
 }
+function galleryAttrs(g, label){
+  return g === null ? '' : ` data-gallery="${g}" role="button" tabindex="0" aria-label="${label}"`;
+}
 
-// Hover-to-cycle slideshow for project and certificate cards.
+// Hover a project photo to flip through its other photos.
 function initSlideshows(selector){
   document.querySelectorAll(selector).forEach(media=>{
     const slides = Array.from(media.querySelectorAll('.slide'));
@@ -51,202 +55,170 @@ function initSlideshows(selector){
     function show(i){
       slides.forEach((s,j)=> s.classList.toggle('active', j===i));
       dots.forEach((d,j)=> d.classList.toggle('active', j===i));
-      const deferredImage = slides[i].querySelector('img[data-src]');
-      if(deferredImage){
-        deferredImage.src = deferredImage.dataset.src;
-        deferredImage.removeAttribute('data-src');
-      }
+      const deferred = slides[i].querySelector('img[data-src]');
+      if(deferred){ deferred.src = deferred.dataset.src; deferred.removeAttribute('data-src'); }
       media.dataset.current = i;
     }
     media.addEventListener('mouseenter', ()=>{
-      timer = setInterval(()=>{ idx = (idx+1) % slides.length; show(idx); }, 1100);
+      if(window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      timer = setInterval(()=>{ idx = (idx+1) % slides.length; show(idx); }, 1200);
     });
-    media.addEventListener('mouseleave', ()=>{
-      clearInterval(timer); idx = 0; show(0);
-    });
+    media.addEventListener('mouseleave', ()=>{ clearInterval(timer); idx = 0; show(0); });
   });
-}
-
-function slidesFor(imgs, title){
-  return imgs.map((src,j)=> `<div class="slide${j===0?' active':''}"><img ${j===0?`src="${src}"`:`data-src="${src}"`} alt="${title} — photo ${j+1}" loading="lazy" decoding="async"></div>`).join('');
-}
-function dotsFor(imgs){
-  return imgs.length > 1 ? `<div class="dots">${imgs.map((_,j)=>`<span${j===0?' class="active"':''}></span>`).join('')}</div>` : '';
-}
-function zoomHint(count){
-  return `<span class="zoom-hint">${ICONS.expand}${count > 1 ? `${count} photos` : 'View'}</span>`;
 }
 
 function projectCard(p){
   const imgs = (p.images || []).filter(Boolean);
   const g = imgs.length ? registerGallery(imgs, p.title) : null;
-  const media = imgs.length
-    ? slidesFor(imgs, p.title)
-    : `<div class="slide active"><div class="ph">${ICONS.image}<span>Photos coming soon</span></div></div>`;
+  const slides = imgs.length
+    ? imgs.map((src,j)=> `<div class="slide${j===0?' active':''}"><img ${j===0?`src="${src}"`:`data-src="${src}"`} alt="${p.title}, photo ${j+1}" loading="lazy" decoding="async"></div>`).join('')
+    : `<div class="slide active"><div class="ph">Photos coming soon</div></div>`;
+  const dots = imgs.length > 1 ? `<div class="dots" aria-hidden="true">${imgs.map((_,j)=>`<span${j===0?' class="active"':''}></span>`).join('')}</div>` : '';
+  const count = imgs.length ? `<span class="count">${imgs.length > 1 ? `${imgs.length} photos` : '1 photo'}</span>` : '';
+  const links = [
+    hasLink(p.codeUrl) ? `<a href="${p.codeUrl}" target="_blank" rel="noopener">${ICONS.github} Source code</a>` : '',
+    hasLink(p.demoUrl) ? `<a href="${p.demoUrl}" target="_blank" rel="noopener">${ICONS.play} Watch demo</a>` : ''
+  ].join('');
   return `
-    <div class="project-card">
-      <div class="project-media"${g!==null?` data-gallery="${g}" role="button" tabindex="0" aria-label="Open photos of ${p.title}"`:''}>
-        ${media}
-        <div class="scrim"></div>
-        ${dotsFor(imgs)}
-        ${imgs.length ? zoomHint(imgs.length) : ''}
-        <div class="cap">${p.tag ? `<span class="tag">${p.tag}</span>` : ''}<h3>${p.title}</h3></div>
-      </div>
-      <div class="project-card-body">
+    <article class="project">
+      <div class="project-media"${galleryAttrs(g, `View photos of ${p.title}`)}>${slides}${dots}${count}</div>
+      <div class="project-body">
+        ${p.tag ? `<p class="kind">${p.tag}</p>` : ''}
+        <h3>${p.title.trim()}</h3>
         <p class="desc">${p.desc}</p>
-        <div class="stack">${p.stack.map(s=>`<span>${s}</span>`).join('')}</div>
-        <div class="links">
-          ${hasLink(p.demoUrl) ? `<a href="${p.demoUrl}" target="_blank" rel="noopener">${ICONS.play} Live Demo</a>` : ''}
-          ${hasLink(p.codeUrl) ? `<a href="${p.codeUrl}" target="_blank" rel="noopener">${ICONS.external} View Code</a>` : ''}
-        </div>
+        <ul class="tags" aria-label="Built with">${p.stack.map(s=>`<li>${s}</li>`).join('')}</ul>
+        ${links ? `<div class="links">${links}</div>` : ''}
       </div>
-    </div>`;
+    </article>`;
 }
 
-function compCard(c){
+function awardRow(c){
   const imgs = (c.images || []).filter(Boolean);
   const g = imgs.length ? registerGallery(imgs, c.title) : null;
   return `
-    <div class="comp-card">
-      <div class="comp-media"${g!==null?` data-gallery="${g}" role="button" tabindex="0" aria-label="Open certificate photos for ${c.title}"`:''}>
-        ${imgs.length ? slidesFor(imgs, c.title) : `<div class="ph">${ICONS.award}</div>`}
-        ${dotsFor(imgs)}
-        ${imgs.length ? zoomHint(imgs.length) : ''}
+    <li class="award">
+      <div class="award-thumb"${galleryAttrs(g, `View certificate photos for ${c.title}`)}>
+        ${imgs.length ? `<img src="${imgs[0]}" alt="${c.title} certificate" loading="lazy" decoding="async">` : ICONS.award}
+        ${imgs.length > 1 ? `<span class="count">${imgs.length}</span>` : ''}
       </div>
-      <div class="comp-body">
-        <div class="top"><h3>${c.title}</h3><span class="year">${c.year}</span></div>
+      <div class="award-main">
+        <h3>${c.title}</h3>
+        <p class="org">${c.org}</p>
+        ${hasLink(c.cert) ? `<a class="text-link" href="${c.cert}" target="_blank" rel="noopener">View certificate</a>` : ''}
+      </div>
+      <div class="award-meta">
         ${c.place ? `<span class="place">${c.place}</span>` : ''}
-        <div class="org">${c.org}</div>
-        ${hasLink(c.cert) ? `<a class="cert" href="${c.cert}" target="_blank" rel="noopener">${ICONS.award} View certificate</a>` : ''}
+        <span class="year">${c.year}</span>
       </div>
-    </div>`;
+    </li>`;
 }
 
 function render(){
-  setText('logoText', DATA.brand.initials);
-  if($('cvBtn')) $('cvBtn').href = DATA.resumeUrl;
+  document.querySelectorAll('.brand-name').forEach(el=> el.textContent = fullName());
+  document.querySelectorAll('[data-cv]').forEach(a=> a.href = DATA.resumeUrl);
 
-  // ---- hero (home page) ----
-  if($('heroLine1')){
-    setText('availText', DATA.hero.availability);
-    document.querySelector('.avail-pill').style.display = DATA.hero.availability ? 'inline-flex' : 'none';
-    setText('heroEyebrow', DATA.hero.eyebrow);
-    setText('heroLine1', DATA.hero.line1);
-    setText('heroLine2', DATA.hero.line2);
+  // ---- hero ----
+  if($('heroName')){
+    $('heroName').innerHTML = `${DATA.hero.line1}<br>${DATA.hero.line2.replace(/\.$/,'')}`;
+    setText('heroRole', DATA.hero.eyebrow);
     setText('heroTagline', DATA.hero.tagline);
-    setHTML('ctaPrimary', 'View Projects ' + ICONS.arrow);
     setText('ctaSecondary', DATA.hero.ctaSecondary);
-    setText('badgeNum', DATA.hero.badgeNum);
-    setText('badgeLbl', DATA.hero.badgeLbl);
-    const photo = document.querySelector('.photo-wrap');
-    const avatar = photo && photo.querySelector('img.avatar');
-    if(avatar){
-      photo.dataset.gallery = registerGallery([avatar.getAttribute('src')], `${DATA.hero.line1} ${DATA.hero.line2.replace('.','')}`);
-      photo.setAttribute('role','button'); photo.tabIndex = 0;
-      photo.setAttribute('aria-label','Open profile photo');
+    const status = $('heroStatus');
+    if(status){ if(DATA.hero.availability){ status.querySelector('span').textContent = DATA.hero.availability; } else { status.remove(); } }
+    setText('portraitCaption', `${fullName()} in ${DATA.contact.location.split(',')[0]}`);
+    const portrait = $('portrait');
+    const img = portrait && portrait.querySelector('img');
+    if(img){
+      img.alt = fullName();
+      portrait.dataset.gallery = registerGallery([img.getAttribute('src')], fullName());
+      portrait.setAttribute('role','button'); portrait.tabIndex = 0;
+      portrait.setAttribute('aria-label','View profile photo');
     }
   }
 
-  // ---- about (home page) ----
+  // ---- about ----
   setText('bioText', DATA.about.bio);
-  setHTML('factTable', DATA.about.facts.map(f=>`<div class="fact-row"><span class="k">${f.k}</span><span class="v">${f.v}</span></div>`).join(''));
-  setHTML('chipRow', DATA.about.skills.map(s=>`<span class="chip">${s}</span>`).join(''));
-  setHTML('statGrid', DATA.stats.map(s=>`
-    <div class="stat-card c-${s.color}">
-      <div class="ic">${ICONS[s.icon]||ICONS.code}</div>
-      <div class="val">${s.value}</div>
-      <div class="lbl">${s.label}</div>
-    </div>`).join(''));
+  setHTML('factTable', DATA.about.facts.map(f=>`<div><dt>${f.k}</dt><dd>${f.v}</dd></div>`).join(''));
+  setHTML('chipRow', DATA.about.skills.map(s=>`<li>${s}</li>`).join(''));
+  setHTML('statGrid', DATA.stats.map(s=>`<div><dt>${s.label}</dt><dd>${s.value}</dd></div>`).join(''));
 
-  // ---- projects (all on projects.html, first few on the home page) ----
+  // ---- projects ----
   const projectGrid = $('projectGrid');
   if(projectGrid){
-    const limit = parseInt(projectGrid.dataset.limit || '0', 10);
-    const list = limit ? DATA.projects.slice(0, limit) : DATA.projects;
-    projectGrid.innerHTML = list.map(projectCard).join('');
+    projectGrid.innerHTML = take(DATA.projects, projectGrid).map(projectCard).join('');
     initSlideshows('.project-media');
   }
+  setText('projectCount', DATA.projects.length);
 
   // ---- competitions & certificates ----
-  if($('compGrid')){
-    const lim = parseInt($('compGrid').dataset.limit || '0', 10);
-    $('compGrid').innerHTML = (lim ? DATA.competitions.slice(0, lim) : DATA.competitions).map(compCard).join('');
-    initSlideshows('.comp-media');
-  }
+  const compGrid = $('compGrid');
+  if(compGrid) compGrid.innerHTML = take(DATA.competitions, compGrid).map(awardRow).join('');
+  setText('awardCount', DATA.competitions.length);
 
   // ---- research ----
-  const paperLimit = $('paperList') ? parseInt($('paperList').dataset.limit || '0', 10) : 0;
-  setHTML('paperList', (paperLimit ? DATA.research.slice(0, paperLimit) : DATA.research).map((r,i)=>`
-    <div class="paper">
-      <span class="idx">[${i+1}]</span>
-      <div>
-        <h3>${r.title}</h3>
-        ${r.meta ? `<div class="meta">${r.meta}</div>` : ''}
-        ${hasLink(r.link) ? `<a class="plink" href="${r.link}" target="_blank" rel="noopener">${ICONS.external} Read more</a>` : ''}
-      </div>
-    </div>`).join(''));
+  const paperList = $('paperList');
+  if(paperList){
+    const papers = DATA.research.filter(r => r.title && !/^not yet$/i.test(r.title.trim()));
+    paperList.innerHTML = papers.length
+      ? take(papers, paperList).map(r=>`
+        <li class="paper">
+          <h3>${hasLink(r.link) ? `<a href="${r.link}" target="_blank" rel="noopener">${r.title}</a>` : r.title}</h3>
+          ${r.meta ? `<p class="meta">${r.meta}</p>` : ''}
+        </li>`).join('')
+      : `<li class="empty">No publications yet. I'm working on my first research project, and papers will be listed here once they're published.</li>`;
+  }
 
   // ---- business & youtube ----
   if($('businessCard')){
     const b = DATA.business;
     const g = b.image ? registerGallery([b.image], b.name) : null;
     $('businessCard').innerHTML = `
-      ${b.image ? `<div class="feature-media" data-gallery="${g}" role="button" tabindex="0" aria-label="Open ${b.name} photo"><img src="${b.image}" alt="${b.name}" loading="lazy" decoding="async"></div>` : ''}
-      <div class="icon-wrap">${ICONS.box}</div>
+      ${b.image ? `<div class="venture-media"${galleryAttrs(g, `View ${b.name} logo`)}><img src="${b.image}" alt="${b.name} logo" loading="lazy" decoding="async"></div>` : ''}
+      <p class="kind">Online store</p>
       <h3>${b.name}</h3>
-      <div class="stat">${b.stat}</div>
       <p class="desc">${b.tagline}</p>
-      <a class="btn btn-ghost" style="align-self:flex-start;" href="${b.ctaUrl}" target="_blank" rel="noopener">${b.ctaLabel} ${ICONS.external}</a>`;
+      <p class="fact">${b.stat}</p>
+      <a class="btn" href="${b.ctaUrl}" target="_blank" rel="noopener">${b.ctaLabel}</a>`;
   }
   if($('youtubeCard')){
     const y = DATA.youtube;
     $('youtubeCard').innerHTML = `
-      <div class="icon-wrap">${ICONS.youtube}</div>
-      <h3>${y.name}</h3>
-      <div class="stat">${y.stat}</div>
-      <p class="desc">${y.tagline}</p>
-      <a class="channel-preview" href="https://www.youtube.com/watch?v=${y.previewVideoId}" target="_blank" rel="noopener" aria-label="Watch a video from ${y.name} on YouTube">
-        <img src="youtube-preview.jpg" alt="${y.name} video preview" decoding="async">
-        <span class="play-icon">${ICONS.play}</span>
+      <a class="venture-media video" href="https://www.youtube.com/watch?v=${y.previewVideoId}" target="_blank" rel="noopener" aria-label="Watch a video from ${y.name} on YouTube">
+        <img src="youtube-preview.jpg" alt="${y.name} video thumbnail" loading="lazy" decoding="async">
+        <span class="play">${ICONS.play}</span>
       </a>
-      <a class="btn btn-ghost" style="align-self:flex-start;" href="${y.ctaUrl}" target="_blank" rel="noopener">${y.ctaLabel} ${ICONS.external}</a>`;
+      <p class="kind">YouTube channel</p>
+      <h3>${y.name}</h3>
+      <p class="desc">${y.tagline}</p>
+      <p class="fact">${y.stat}</p>
+      <a class="btn" href="${y.ctaUrl}" target="_blank" rel="noopener">${y.ctaLabel}</a>`;
   }
 
-  // ---- contact + footer ----
+  // ---- contact ----
   setText('contactHeading', DATA.contact.heading);
   setText('contactPitch', DATA.contact.pitch);
-  if($('emailBtn')) $('emailBtn').href = `mailto:${DATA.contact.email}`;
+  if($('emailBtn')){ $('emailBtn').href = `mailto:${DATA.contact.email}`; }
   setText('emailLabel', DATA.contact.email);
+  setHTML('contactList', [
+    ['Email', `mailto:${DATA.contact.email}`, DATA.contact.email],
+    ['LinkedIn', DATA.contact.linkedin, 'in/muhammod-mubin'],
+    ['GitHub', DATA.contact.github, DATA.contact.github.replace(/^https?:\/\/(www\.)?/,'')],
+    ['YouTube', DATA.contact.youtube, DATA.contact.youtube.replace(/^https?:\/\/(www\.)?youtube\.com\//,'')],
+    ['CV', DATA.resumeUrl, 'Download PDF']
+  ].filter(r=>hasLink(r[1])).map(([k,href,label])=>`<div><dt>${k}</dt><dd><a href="${href}"${/^mailto:/.test(href)?'':' target="_blank" rel="noopener"'}>${label}</a></dd></div>`).join('')
+    + `<div><dt>Location</dt><dd>${DATA.contact.location}</dd></div>`);
+
+  // ---- footer ----
+  setText('footName', `© ${new Date().getFullYear()} ${fullName()}`);
   setText('footLoc', DATA.contact.location);
-  setText('footYear', `© ${new Date().getFullYear()} ${DATA.hero.line1} ${DATA.hero.line2.replace('.','')}`);
-
-  const socialsHTML = `
-    <a href="mailto:${DATA.contact.email}" aria-label="Email">${ICONS.mail}</a>
-    <a href="${DATA.contact.linkedin}" target="_blank" rel="noopener" aria-label="LinkedIn">${ICONS.linkedin}</a>
-    <a href="${DATA.contact.github}" target="_blank" rel="noopener" aria-label="GitHub">${ICONS.github}</a>
-    <a href="${DATA.contact.youtube}" target="_blank" rel="noopener" aria-label="YouTube">${ICONS.youtube}</a>`;
-  setHTML('socialRow', socialsHTML);
-  setHTML('sideSocials', socialsHTML);
-  setHTML('footSocials', socialsHTML);
-
-  // mobile menu = the same page links as the top bar + a theme switch
-  setHTML('mobileMenu', Array.from(document.querySelectorAll('.side-nav a')).map(a=>a.outerHTML).join('') +
-    '<button class="theme-switch mobile-menu-theme" id="themeToggleM" type="button" aria-label="Toggle theme"><span class="thumb"><svg id="thumbIconM" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"></svg></span><span>Toggle theme</span></button>');
+  setHTML('footLinks', [
+    ['Email', `mailto:${DATA.contact.email}`], ['LinkedIn', DATA.contact.linkedin],
+    ['GitHub', DATA.contact.github], ['YouTube', DATA.contact.youtube]
+  ].filter(r=>hasLink(r[1])).map(([k,h])=>`<a href="${h}"${/^mailto:/.test(h)?'':' target="_blank" rel="noopener"'}>${k}</a>`).join(''));
 }
 render();
 
-/* ---------- keep --topbar-h / --mobilebar-h matched to the real bar heights ---------- */
-function syncTopbarHeight(){
-  const sb = $('sidebar');
-  if(sb) document.documentElement.style.setProperty('--topbar-h', sb.offsetHeight + 'px');
-  const mb = document.querySelector('.mobile-bar');
-  if(mb && mb.offsetHeight) document.documentElement.style.setProperty('--mobilebar-h', mb.offsetHeight + 'px');
-}
-syncTopbarHeight();
-window.addEventListener('resize', syncTopbarHeight);
-if(document.fonts && document.fonts.ready){ document.fonts.ready.then(syncTopbarHeight); }
-
-/* ---------- theme toggle ---------- */
+/* ---------- theme ---------- */
 const root = document.documentElement;
 const SUN = '<circle cx="12" cy="12" r="4.5"></circle><path d="M12 2v2M12 20v2M4.2 4.2l1.4 1.4M18.4 18.4l1.4 1.4M2 12h2M20 12h2M4.2 19.8l1.4-1.4M18.4 5.6l1.4-1.4"></path>';
 const MOON = '<path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"></path>';
@@ -255,45 +227,37 @@ function currentIsDark(){
   if(explicit) return explicit === 'dark';
   return window.matchMedia('(prefers-color-scheme: dark)').matches;
 }
-function syncThumbIcons(){
-  const icon = currentIsDark() ? MOON : SUN;
-  if($('thumbIcon')) $('thumbIcon').innerHTML = icon;
-  if($('thumbIconM')) $('thumbIconM').innerHTML = icon;
+function syncThemeButton(){
+  const btn = $('themeToggle'); if(!btn) return;
+  const dark = currentIsDark();
+  btn.querySelector('svg').innerHTML = dark ? SUN : MOON;
+  btn.setAttribute('aria-label', dark ? 'Switch to light theme' : 'Switch to dark theme');
+  btn.title = btn.getAttribute('aria-label');
 }
 function applyTheme(t){
-  if(t){ root.setAttribute('data-theme', t); } else { root.removeAttribute('data-theme'); }
-  try{ localStorage.setItem('portfolio-theme', t || ''); }catch(e){}
-  syncThumbIcons();
+  root.setAttribute('data-theme', t);
+  try{ localStorage.setItem('portfolio-theme', t); }catch(e){}
+  syncThemeButton();
 }
-(function initTheme(){
-  syncThumbIcons();
-  window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', ()=>{ if(!root.getAttribute('data-theme')) syncThumbIcons(); });
-})();
-function toggleTheme(){ applyTheme(currentIsDark() ? 'light' : 'dark'); }
-if($('themeToggle')) $('themeToggle').addEventListener('click', toggleTheme);
-if($('themeToggleM')) $('themeToggleM').addEventListener('click', toggleTheme);
+syncThemeButton();
+window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', ()=>{ if(!root.getAttribute('data-theme')) syncThemeButton(); });
+if($('themeToggle')) $('themeToggle').addEventListener('click', ()=> applyTheme(currentIsDark() ? 'light' : 'dark'));
 
 /* ---------- mobile menu ---------- */
-const menuBtn = $('menuBtn');
-const mobileMenu = $('mobileMenu');
+const menuBtn = $('menuBtn'), mobileMenu = $('mobileMenu');
 if(menuBtn && mobileMenu){
-  menuBtn.addEventListener('click', ()=>{
-    const open = mobileMenu.classList.toggle('open');
+  const setOpen = open => {
+    mobileMenu.classList.toggle('open', open);
     menuBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
-  });
-  mobileMenu.addEventListener('click', (e)=>{ if(e.target.closest('a')) mobileMenu.classList.remove('open'); });
+    menuBtn.textContent = open ? 'Close' : 'Menu';
+  };
+  menuBtn.addEventListener('click', ()=> setOpen(!mobileMenu.classList.contains('open')));
+  mobileMenu.addEventListener('click', e=>{ if(e.target.closest('a')) setOpen(false); });
+  document.addEventListener('keydown', e=>{ if(e.key === 'Escape' && mobileMenu.classList.contains('open')){ setOpen(false); menuBtn.focus(); } });
+  window.addEventListener('resize', ()=>{ if(window.innerWidth > 900) setOpen(false); });
 }
 
-/* ---------- scroll reveal ---------- */
-const revealEls = document.querySelectorAll('.reveal');
-if('IntersectionObserver' in window){
-  const io = new IntersectionObserver((entries)=>{
-    entries.forEach(e=>{ if(e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target); } });
-  }, { threshold: 0.05 });
-  revealEls.forEach(el=> io.observe(el));
-} else { revealEls.forEach(el=> el.classList.add('in')); }
-
-/* ---------- lightbox: click any photo or certificate to see it full size ---------- */
+/* ---------- photo viewer: click any photo or certificate to see it full size ---------- */
 (function initLightbox(){
   const lb = document.createElement('div');
   lb.className = 'lightbox';
@@ -316,8 +280,8 @@ if('IntersectionObserver' in window){
   function show(n){
     i = (n + gal.images.length) % gal.images.length;
     img.src = gal.images[i];
-    img.alt = `${gal.title} — photo ${i+1}`;
-    count.textContent = gal.images.length > 1 ? `${i+1} / ${gal.images.length}` : '';
+    img.alt = `${gal.title}, photo ${i+1}`;
+    count.textContent = gal.images.length > 1 ? `${i+1} of ${gal.images.length}` : '';
     thumbs.querySelectorAll('button').forEach((t,j)=> t.classList.toggle('active', j===i));
   }
   function open(gi, start){
@@ -362,7 +326,6 @@ if('IntersectionObserver' in window){
     const t = e.target.closest('button'); if(!t) return;
     show(Array.from(thumbs.children).indexOf(t));
   });
-  // swipe left/right on phones
   let sx = null;
   lb.addEventListener('touchstart', e=>{ sx = e.touches[0].clientX; }, { passive:true });
   lb.addEventListener('touchend', e=>{
