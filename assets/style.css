@@ -848,3 +848,6 @@ body{background:transparent;}
 .hero-orbit .hero-name .eyebrow{margin-bottom:0;position:relative;top:6px;}
 /* softer red on Get in touch */
 .header-cta{background:linear-gradient(100deg,#a8303d 0%,#b8414a 55%,#c25a43 100%);box-shadow:0 8px 20px -12px rgba(168,48,61,.55);}
+/* pixel trail over the hero photo */
+.orbit-pixels{position:absolute;left:0;top:0;pointer-events:none;transform:translateZ(1px);-webkit-mask-image:linear-gradient(to bottom,#000 62%,transparent 92%);mask-image:linear-gradient(to bottom,#000 62%,transparent 92%);image-rendering:pixelated;}
+@media (prefers-reduced-motion: reduce){ .orbit-pixels{display:none;} }

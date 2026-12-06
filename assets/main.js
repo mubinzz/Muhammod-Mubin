@@ -860,4 +860,112 @@ if ($('copyEmail')) {
     strip.innerHTML = one + one;
     strip.style.setProperty('--hs-dur', Math.max(24, skills.length * 3.2) + 's');
   }
+
+  // the mouse wheel scrolls the list while the pointer is over it; the slow
+  // drift picks up again from the same spot when the pointer leaves
+  const col = track.closest('.hero-skills');
+  if (!col) return;
+  const dur = Math.max(24, skills.length * 3.2);
+  let manual = false, pos = 0, target = 0, raf = 0;
+  const span = () => track.offsetHeight / 2 + 5;          // one full copy of the list
+  const wrap = v => { const d = span(); return ((v % d) - d) % d; }; // keep inside (-d, 0]
+  function step() {
+    raf = 0;
+    pos += (target - pos) * 0.18;
+    if (Math.abs(target - pos) < 0.3) pos = target;
+    track.style.transform = `translateY(${wrap(pos)}px)`;
+    if (pos !== target) raf = requestAnimationFrame(step);
+  }
+  col.addEventListener('wheel', e => {
+    e.preventDefault();
+    if (!manual) {
+      manual = true;
+      pos = target = new DOMMatrixReadOnly(getComputedStyle(track).transform).m42;
+      track.style.animation = 'none';
+    }
+    target -= (e.deltaMode === 1 ? e.deltaY * 32 : e.deltaY) * 0.6;
+    if (!raf) raf = requestAnimationFrame(step);
+  }, { passive: false });
+  col.addEventListener('pointerleave', () => {
+    if (!manual) return;
+    manual = false; cancelAnimationFrame(raf); raf = 0;
+    const at = wrap(pos), d = span();
+    track.style.transform = '';
+    track.style.animation = '';
+    track.style.animationDelay = `${(at / d) * dur}s`;   // negative delay resumes mid-loop
+  });
+})();
+
+
+/* ---------- hero photo: pixel trail under the mouse ---------- */
+// Around the cursor the portrait breaks into square pixels that fade back
+// to the sharp photo a moment later. Only on devices with a mouse, and not
+// at all when reduced motion is on.
+(function initPixelPortrait() {
+  const box = $('orbit3d'), img = document.querySelector('.orbit-me');
+  if (!box || !img || reduceMotion() || !matchMedia('(hover: hover) and (pointer: fine)').matches) return;
+  const cv = document.createElement('canvas');
+  cv.className = 'orbit-pixels'; cv.setAttribute('aria-hidden', 'true');
+  img.after(cv);
+  const ctx = cv.getContext('2d');
+  const CELL = 16, RADIUS = 90;
+  let cols = 0, rows = 0, src = null, heat = null, cw = 0, ch = 0, dpr = 1, raf = 0, last = 0;
+
+  function build() {
+    const w = img.offsetWidth, h = img.offsetHeight;
+    if (!w || !h || !img.naturalWidth) return;
+    dpr = Math.min(2, devicePixelRatio || 1);
+    cw = w; ch = h;
+    cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr);
+    cv.style.width = w + 'px'; cv.style.height = h + 'px';
+    cols = Math.ceil(w / CELL); rows = Math.ceil(h / CELL);
+    const s = document.createElement('canvas'); s.width = cols; s.height = rows;
+    const sx = s.getContext('2d', { willReadFrequently: true });
+    sx.imageSmoothingQuality = 'high';
+    sx.drawImage(img, 0, 0, cols, rows);
+    src = sx.getImageData(0, 0, cols, rows).data;
+    heat = new Float32Array(cols * rows);
+  }
+  if (img.complete) build(); else img.addEventListener('load', build, { once: true });
+  addEventListener('resize', () => { clearTimeout(build.t); build.t = setTimeout(build, 200); });
+
+  function frame(t) {
+    raf = 0;
+    const dt = Math.min(50, t - (last || t)); last = t;
+    const decay = Math.pow(0.94, dt / 16.7);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, cw, ch);
+    let alive = false;
+    for (let y = 0; y < rows; y++) for (let x = 0; x < cols; x++) {
+      const k = y * cols + x;
+      let hv = heat[k]; if (hv < 0.02) { heat[k] = 0; continue; }
+      alive = true; heat[k] = hv * decay;
+      const o = k * 4, a = src[o + 3]; if (a < 50) continue;
+      // posterise each block and pull it toward the site's crimson
+      const q = v => Math.round(v / 40) * 40;
+      const r = q(src[o]) * 0.7 + 255 * 0.3, g = q(src[o + 1]) * 0.62 + 40 * 0.38, b = q(src[o + 2]) * 0.62 + 60 * 0.38;
+      const al = Math.min(1, hv * 1.5) * (a / 255);
+      ctx.globalAlpha = al;
+      ctx.fillStyle = '#0b0507';
+      ctx.fillRect(x * CELL, y * CELL, CELL, CELL);
+      ctx.fillStyle = `rgb(${Math.min(255, r) | 0},${g | 0},${b | 0})`;
+      ctx.fillRect(x * CELL + 1.5, y * CELL + 1.5, CELL - 3, CELL - 3);
+    }
+    ctx.globalAlpha = 1;
+    if (alive) raf = requestAnimationFrame(frame); else last = 0;
+  }
+
+  box.addEventListener('pointermove', e => {
+    if (e.pointerType !== 'mouse' || !heat) return;
+    const r = img.getBoundingClientRect();
+    if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) return;
+    const px = (e.clientX - r.left) * (cw / r.width), py = (e.clientY - r.top) * (ch / r.height);
+    const cx = px / CELL, cy = py / CELL, rad = RADIUS / CELL;
+    for (let y = Math.max(0, Math.floor(cy - rad)); y < Math.min(rows, Math.ceil(cy + rad)); y++)
+      for (let x = Math.max(0, Math.floor(cx - rad)); x < Math.min(cols, Math.ceil(cx + rad)); x++) {
+        const d = Math.hypot(x + 0.5 - cx, y + 0.5 - cy) / rad;
+        if (d < 1) { const k = y * cols + x; heat[k] = Math.max(heat[k], (1 - d * d) * (0.75 + Math.random() * 0.35)); }
+      }
+    if (!raf) raf = requestAnimationFrame(frame);
+  }, { passive: true });
 })();
