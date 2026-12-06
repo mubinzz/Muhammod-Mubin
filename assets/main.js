@@ -179,7 +179,9 @@ function render() {
     setText('ctaSecondary', DATA.hero.ctaSecondary);
     setText('badgeNum', DATA.hero.badgeNum);
     setText('badgeLbl', DATA.hero.badgeLbl);
-    setHTML('heroStats', DATA.stats.map(s => `<li class="hero-stat"><span class="val">${esc(s.value)}</span><span class="lbl">${esc(s.label)}</span></li>`).join(''));
+    const statsHTML = DATA.stats.map(s => `<li class="hero-stat"><span class="val">${esc(s.value)}</span><span class="lbl">${esc(s.label)}</span></li>`).join('');
+    setHTML('heroStats', statsHTML);      // left column beside the orbit (wide screens)
+    setHTML('heroStatsBelow', statsHTML); // under the intro (tablets and phones)
     const photo = $('photoWrap');
     const avatar = photo && photo.querySelector('img.avatar');
     if (avatar) {
