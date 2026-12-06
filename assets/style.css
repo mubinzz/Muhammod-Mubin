@@ -499,8 +499,6 @@ body.lb-lock{overflow:hidden;}
 .icon-btn:active,.social-links a:active,.filter-btn:active,.card-links a:active,.chip:active{transform:scale(.95);}
 .chip{transition:color .15s ease,border-color .15s ease,transform .2s var(--ease-out);}
 .filter-btn{transition:color .15s ease,border-color .15s ease,background-color .2s ease,transform .15s var(--ease-out);}
-.theme-icon{transition:transform .5s var(--ease-out);}
-.theme-toggle:hover .theme-icon{transform:rotate(-25deg);}
 
 /* --- cards: spotlight border that follows the pointer --- */
 .card{position:relative;}
@@ -562,10 +560,6 @@ body.lb-lock{overflow:hidden;}
 ::view-transition-old(root){animation:.18s ease both m-out;}
 ::view-transition-new(root){animation:.28s var(--ease-out) both m-fade;}
 @keyframes m-out{to{opacity:0;}}
-/* theme switch: the new theme grows out of the toggle button */
-.theme-vt::view-transition-old(root),.theme-vt::view-transition-new(root){animation:none;mix-blend-mode:normal;}
-.theme-vt::view-transition-old(site-header),.theme-vt::view-transition-new(site-header){animation:none;}
-.theme-vt .site-header{view-transition-name:none;}
 
 @media (prefers-reduced-motion: reduce){
   html{scroll-behavior:auto;}

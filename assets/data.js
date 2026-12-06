@@ -19,7 +19,7 @@ const DATA = {
     line1: "Muhammod",                             // first line of your name (plain text)
     line2: "Mubin.",                            // second line of your name (shown in the gradient color)
     tagline: "I design and build robots, embedded systems, and automation solutions for people solving real-world problems.",
-    ctaSecondary: "Get In Touch",              // text on the second (outline) button — the first button always says "View Projects"
+    ctaSecondary: "Get In Touch",              // (not shown: the hero has a single "View projects" button)
     badgeNum: "5+",                            // big number in the floating card over your photo, e.g. "7+"
     badgeLbl: "Years Experience"               // label under that number, e.g. "Robots Built"
   },
@@ -36,7 +36,7 @@ const DATA = {
       { k: "Open to",     v: "Designing any robotics projects" }
     ],
     // Skill/tool chips shown under the facts table — add or remove entries freely.
-    skills: ["ROS2", "PCB Design", "C++", "Embedded System", "SolidWorks", "Arduino", "OpenCV", "Python", "Raspberry Pi", "ESP32", "MATLAB", "SimuLink"]
+    skills: ["ROS2", "PCB Design", "C++", "Embedded System", "SolidWorks", "Arduino", "OpenCV", "Python", "Raspberry Pi", "ESP32", "MATLAB", "SimuLink", "Control Systems", "Autonomous Driving"]
   },
 
   // 4 stat tiles shown under the introduction on the home page.
@@ -147,6 +147,6 @@ const DATA = {
     location: "Khulna, Bangladesh"              // shown bottom-left of the footer
   },
 
-  resumeUrl: "cv.pdf" // Link to your CV/resume PDF — powers the "Download CV" button in the top bar
+  resumeUrl: "cv.pdf" // Link to your CV/resume PDF — powers the "View CV" buttons (opens in a new tab) in the top bar
 };
 /* ===================== END OF EDITABLE CONTENT ===================== */

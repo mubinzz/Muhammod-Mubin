@@ -348,40 +348,7 @@ if ($('copyEmail')) {
   });
 }
 
-/* ---------- theme toggle ---------- */
-const root = document.documentElement;
-const darkMQ = window.matchMedia('(prefers-color-scheme: dark)');
-const isDark = () => (root.getAttribute('data-theme') || (darkMQ.matches ? 'dark' : 'light')) === 'dark';
-function syncThemeButtons() {
-  const dark = isDark();
-  $$('.theme-toggle').forEach(b => {
-    b.setAttribute('aria-label', dark ? 'Switch to light theme' : 'Switch to dark theme');
-    b.querySelector('.theme-icon').innerHTML = dark ? ICONS.sun : ICONS.moon;
-  });
-}
-$$('.theme-toggle').forEach(b => b.addEventListener('click', () => {
-  const t = isDark() ? 'light' : 'dark';
-  const apply = () => {
-    root.setAttribute('data-theme', t);
-    try { localStorage.setItem('portfolio-theme', t); } catch (e) {}
-    syncThemeButtons();
-  };
-  // The new theme spreads out in a circle from the button, where supported.
-  if (!document.startViewTransition || reduceMotion()) { apply(); return; }
-  const r = b.getBoundingClientRect();
-  const x = r.left + r.width / 2, y = r.top + r.height / 2;
-  const end = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
-  root.classList.add('theme-vt');
-  const vt = document.startViewTransition(apply);
-  vt.ready.then(() => {
-    document.documentElement.animate(
-      { clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${end}px at ${x}px ${y}px)`] },
-      { duration: 550, easing: EASE_OUT, pseudoElement: '::view-transition-new(root)' });
-  }).catch(() => {});
-  vt.finished.finally(() => root.classList.remove('theme-vt'));
-}));
-darkMQ.addEventListener && darkMQ.addEventListener('change', syncThemeButtons);
-syncThemeButtons();
+/* ---------- theme: the site is dark only (set on <html data-theme="dark">) ---------- */
 
 /* ---------- mobile menu ---------- */
 (function initMenu() {
