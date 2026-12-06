@@ -572,7 +572,9 @@ body.lb-lock{overflow:hidden;}
 .orbit.dragging{cursor:grabbing;}
 .orbit-stage{position:absolute;inset:0;z-index:1;perspective:1200px;perspective-origin:50% 40%;}
 .orbit-ring{position:absolute;left:50%;top:50%;width:0;height:0;transform-style:preserve-3d;}
-.orbit-core{position:absolute;left:0;top:0;pointer-events:none;}
+.orbit-core{position:absolute;left:0;top:0;pointer-events:none;transform:translate(-50%,-46%);}
+/* the photo waits until the script has sized and centred it, then rises in place */
+.js .orbit-core:not(.placed) .orbit-me{opacity:0;animation:none;}
 .orbit-me{display:block;height:100%;width:auto;max-width:none;-webkit-user-drag:none;-webkit-mask-image:linear-gradient(to bottom,#000 62%,transparent 92%);mask-image:linear-gradient(to bottom,#000 62%,transparent 92%);}
 .orbit-core::before{content:"";position:absolute;left:10%;right:10%;top:18%;bottom:12%;z-index:-1;border-radius:50%;background:var(--grad-btn);filter:blur(70px);opacity:.45;}
 /* floor ellipse the posters travel along */

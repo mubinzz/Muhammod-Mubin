@@ -676,6 +676,7 @@ if ($('copyEmail')) {
     }
     core.style.transform = `translate(-50%,-46%) translateZ(${-R}px)`;
   }
+  drawWrapped(); core.classList.add('placed'); // place the photo (and the cards) before the first paint, so nothing slides in
 
   let visible = false, raf = 0, last = 0;
   function frame(now) {
