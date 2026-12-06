@@ -91,15 +91,22 @@
     </div>
   </section>
 
-  <section id="business-preview" class="section-alt" aria-labelledby="bizTitle">
-    <div class="wrap reveal">
-      <div class="section-head">
-        <div><div class="eyebrow">Beyond the lab</div><h2 id="bizTitle">Business &amp; channel</h2></div>
-        <a class="link-arrow" href="business.html">More about these<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></a>
+  <section id="business-preview" class="beyond" aria-label="Beyond the lab">
+    <div class="wrap">
+      <div class="beyond-toggle-row">
+        <button type="button" class="beyond-toggle" id="beyondToggle" aria-expanded="false" aria-controls="beyondPanel">
+          <span class="bt-dot" aria-hidden="true"></span>Beyond the lab<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"></path></svg>
+        </button>
       </div>
-      <div class="feature-grid">
-        <article class="card feature-card" id="businessCard"></article>
-        <article class="card feature-card" id="youtubeCard"></article>
+      <div class="beyond-panel" id="beyondPanel" hidden>
+        <div class="section-head">
+          <div><h2 id="bizTitle">Business &amp; channel</h2></div>
+          <a class="link-arrow" href="business.html">More about these<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></a>
+        </div>
+        <div class="feature-grid">
+          <article class="card feature-card" id="businessCard"></article>
+          <article class="card feature-card" id="youtubeCard"></article>
+        </div>
       </div>
     </div>
   </section>

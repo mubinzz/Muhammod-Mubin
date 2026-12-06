@@ -1135,3 +1135,16 @@ void main(){
   canvas.addEventListener('click', () => { if (hover >= 0) location.href = 'achievements.html'; });
   resize(); loop();
 })();
+
+
+/* ---------- home: "Beyond the lab" opens from a small button ---------- */
+(function initBeyond() {
+  const btn = $('beyondToggle'), panel = $('beyondPanel');
+  if (!btn || !panel) return;
+  btn.addEventListener('click', () => {
+    const open = btn.getAttribute('aria-expanded') !== 'true';
+    btn.setAttribute('aria-expanded', String(open));
+    if (open) { panel.hidden = false; requestAnimationFrame(() => panel.classList.add('open')); }
+    else { panel.classList.remove('open'); setTimeout(() => { if (btn.getAttribute('aria-expanded') !== 'true') panel.hidden = true; }, 260); }
+  });
+})();
