@@ -678,6 +678,21 @@ main > section.hero-orbit:first-child{padding-top:var(--header-h);}
 }
 @media (max-width:600px){ .header-avail{display:none;} }
 
+/* header is now just the MM home button in the top-left corner */
+.site-header .wrap{max-width:none;padding-inline:clamp(16px,3vw,36px);}
+.site-header .logo{font-size:1.35rem;}
+/* hero: availability + contact in the bottom-right corner, pause bottom-left */
+.hero-corner{position:absolute;right:clamp(16px,4vw,40px);bottom:clamp(14px,2.4vw,28px);z-index:4;display:flex;align-items:center;gap:10px;}
+.hero-corner .avail-pill{margin:0;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);}
+.hero-corner .btn{background:color-mix(in srgb,var(--surface) 70%,transparent);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);}
+.js .hero .hero-corner{animation:m-rise .7s var(--ease-out) .7s backwards;}
+.orbit-pause{right:auto;left:clamp(16px,4vw,40px);}
+@media (max-width:960px){
+  .orbit-pause{top:clamp(14px,2.4vw,28px);bottom:auto;}
+  .hero-corner{top:clamp(14px,2.4vw,28px);bottom:auto;flex-direction:column;align-items:flex-end;gap:8px;}
+  .hero-corner .avail-pill{font-size:.68rem;}
+}
+
 /* =========================================================================
    MOVING BACKGROUND (every page): soft colour glows drifting behind the
    page, a faint grid that flows slowly, and a light that follows the
@@ -743,3 +758,5 @@ body{background:transparent;}
   .scroll-progress{display:none !important;}
   @view-transition{navigation:none;}
 }
+/* keep the corner badge clear of the big name on wide screens */
+@media (min-width:961px){ .hero-orbit .hero-name{bottom:clamp(60px,6vw,84px);} }
