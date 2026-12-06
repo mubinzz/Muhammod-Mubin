@@ -937,23 +937,34 @@ if ($('copyEmail')) {
   const wide = matchMedia('(min-width: 961px)');
   let on = false, raf = 0, lastFade = -1;
   const clamp01 = v => Math.max(0, Math.min(1, v));
-  function update() {
+  // eased, slightly damped progress so wheel steps glide instead of jumping
+  const ease = v => v * v * (3 - 2 * v);
+  let ps = -1, lastT = 0;
+  function update(t) {
     raf = 0;
     if (!on) return;
     const top = pin.offsetTop, run = pin.offsetHeight - innerHeight;
-    const p = clamp01((scrollY - top) / Math.max(1, run));
-    // run is 280vh: hero out 0-56vh, About in 48-112vh, About out 150-190vh, awards in 180-230vh
-    const out = clamp01(p / 0.2), aboutOut = clamp01((p - 0.536) / 0.143);
-    const inn = clamp01((p - 0.171) / 0.229) * (1 - aboutOut), aw = clamp01((p - 0.643) / 0.179);
-    pin.style.setProperty('--out', out.toFixed(3));
-    pin.style.setProperty('--in', inn.toFixed(3));
-    pin.style.setProperty('--aw', aw.toFixed(3));
+    const target = clamp01((scrollY - top) / Math.max(1, run));
+    const dt = lastT && t ? Math.min(.05, (t - lastT) / 1000) : .016; lastT = t || 0;
+    ps = ps < 0 ? target : ps + (target - ps) * Math.min(1, dt * 9);
+    if (Math.abs(target - ps) < .0004) ps = target;
+    const p = ps;
+    // run is 280vh: hero out 0-56vh, About in 48-112vh, About out 150-185vh,
+    // photo out 150-172vh (quick, before the sheets), awards in 188-238vh
+    const out = ease(clamp01(p / 0.2)), aboutOut = ease(clamp01((p - 0.536) / 0.125));
+    const inn = ease(clamp01((p - 0.171) / 0.229)) * (1 - aboutOut);
+    const photo = ease(clamp01((p - 0.536) / 0.079)), aw = ease(clamp01((p - 0.671) / 0.179));
+    pin.style.setProperty('--out', out.toFixed(4));
+    pin.style.setProperty('--in', inn.toFixed(4));
+    pin.style.setProperty('--ph', photo.toFixed(4));
+    pin.style.setProperty('--aw', aw.toFixed(4));
     pin.classList.toggle('hero-out', out > 0.5);
     pin.classList.toggle('about-in', inn > 0.5);
     pin.classList.toggle('aw-in', aw > 0.5);
-    if (Math.abs(out - lastFade) > 0.002) { lastFade = out; document.dispatchEvent(new CustomEvent('hero:fade', { detail: out })); }
+    if (Math.abs(out - lastFade) > 0.001) { lastFade = out; document.dispatchEvent(new CustomEvent('hero:fade', { detail: out })); }
     // the header holds with the pinned screen, then leaves with it
     if (header) header.style.transform = `translateY(${-Math.max(0, scrollY - (top + run))}px)`;
+    if (ps !== target) req();
   }
   const req = () => { if (!raf) raf = requestAnimationFrame(update); };
   function setMode() {
@@ -962,7 +973,7 @@ if ($('copyEmail')) {
     on = want;
     document.documentElement.classList.toggle('pin-on', on);
     if (!on) {
-      pin.style.removeProperty('--out'); pin.style.removeProperty('--in'); pin.style.removeProperty('--aw');
+      pin.style.removeProperty('--out'); pin.style.removeProperty('--in'); pin.style.removeProperty('--aw'); pin.style.removeProperty('--ph'); ps = -1;
       pin.classList.remove('hero-out', 'about-in', 'aw-in');
       if (header) header.style.transform = '';
       document.dispatchEvent(new CustomEvent('hero:fade', { detail: 0 })); lastFade = 0;

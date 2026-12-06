@@ -1059,3 +1059,12 @@ body{background:transparent;}
   .aw-caption .o{font-size:.82rem;color:var(--muted);}
 }
 @media (prefers-reduced-motion: reduce){ .aw-ticker span{animation:none;} }
+/* photo leaves quickly on its own timeline, before the certificate sheets arrive */
+@media (min-width:961px){
+  .pin-on .hero-pin .orbit-core{opacity:calc(1 - var(--ph,0));filter:blur(calc(var(--ph,0) * 12px));}
+  .pin-on .hero-pin .orbit-me{transform:translateY(calc(var(--ph,0) * -24px)) scale(calc(1 - var(--ph,0) * .08));transform-origin:50% 40%;}
+  .pin-on .hero-pin .hero-name .eyebrow{opacity:calc(1 - var(--ph,0));}
+}
+/* no visible page scrollbar (scrolling still works) */
+html{scrollbar-width:none;-ms-overflow-style:none;}
+html::-webkit-scrollbar,body::-webkit-scrollbar{width:0;height:0;display:none;}
