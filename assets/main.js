@@ -920,12 +920,6 @@ if ($('copyEmail')) {
   const about = DATA.about || {};
   $('asBio').textContent = about.bio || '';
   $('heroNameTag').textContent = (DATA.hero && DATA.hero.tagline) || '';
-  const ctaLine = $('heroCtaLine');
-  if (ctaLine) {
-    const words = ((DATA.contact && DATA.contact.heading) || "Let's create something great.").trim().split(/\s+/);
-    const lastW = words.pop();
-    ctaLine.innerHTML = `${esc(words.join(' '))} <span class="gtext">${esc(lastW)}</span>`;
-  }
   $('asExp').innerHTML = (about.experience || []).map((e, i) =>
     `<li style="--i:${i}"><span class="t">${esc(e.title)}</span><span class="s">${esc(e.sub)}</span></li>`).join('');
   $('asFacts').innerHTML = (about.facts || []).map((f, i) =>
@@ -963,7 +957,7 @@ if ($('copyEmail')) {
     const inn = ease(seg(48, 112)) * (1 - aboutOut);
     const photo = ease(seg(150, 166));
     const aw = seg(156, 190), awE = 1 - Math.pow(1 - aw, 2.2);
-    const cta = ease(seg(286, 316));
+    const cta = ease(seg(268, 318));
     pin.style.setProperty('--cta', cta.toFixed(4));
     pin.style.setProperty('--out', out.toFixed(4));
     pin.style.setProperty('--in', inn.toFixed(4));
