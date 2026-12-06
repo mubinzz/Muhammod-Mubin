@@ -135,7 +135,6 @@ function projectCard(p) {
     <article class="card project-card" data-tag="${esc(p.tag || '')}">
       ${media}
       <div class="project-body">
-        ${p.tag ? `<span class="tag">${esc(p.tag)}</span>` : ''}
         <h3><a href="${projectUrl(p)}">${esc(p.title)}</a></h3>
         <p class="desc">${esc(p.desc)}</p>
         <div class="stack" aria-label="Built with">${(p.stack || []).map(s => `<span>${esc(s)}</span>`).join('')}</div>
@@ -625,7 +624,7 @@ if ($('copyEmail')) {
     const el = document.createElement('a');
     el.className = 'orbit-poster';
     el.href = projectUrl(p);
-    el.innerHTML = `<span class="op-media">${imgs.map((src, j) => imgTag(src, '', { eager: j === 0 && i < 6, deferred: j > 0 }).replace('<img ', `<img class="op-slide${j === 0 ? ' active' : ''}" `)).join('')}</span><span class="op-body">${p.tag ? `<span class="op-tag">${esc(p.tag)}</span>` : ''}<span class="op-title">${esc(p.title)}</span></span>`;
+    el.innerHTML = `<span class="op-media">${imgs.map((src, j) => imgTag(src, '', { eager: j === 0 && i < 6, deferred: j > 0 }).replace('<img ', `<img class="op-slide${j === 0 ? ' active' : ''}" `)).join('')}</span><span class="op-body"><span class="op-title">${esc(p.title)}</span></span>`;
     el.draggable = false;
     el.querySelectorAll('img').forEach(im => { im.draggable = false; });
     ring.appendChild(el);
