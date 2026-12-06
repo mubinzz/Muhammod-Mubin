@@ -655,6 +655,30 @@ body.lb-lock{overflow:hidden;}
 }
 
 /* =========================================================================
+   HEADER: no bar. Small links float at the top left, the availability badge
+   at the top right; it scrolls away with the page. On phones only a round
+   menu button stays pinned at the top right.
+   ========================================================================= */
+.site-header{position:absolute;left:0;right:0;top:0;background:none;border-bottom:0;-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:none !important;}
+main > section:first-child{padding-top:calc(var(--header-h) + clamp(40px,7vw,80px));}
+main > section.hero-orbit:first-child{padding-top:var(--header-h);}
+.site-header .wrap{gap:28px;}
+.main-nav{margin-inline:0;}
+.main-nav a{font-size:.84rem;padding:0 11px;min-height:40px;}
+.main-nav a[aria-current="page"]::after{left:11px;right:11px;}
+.header-actions{margin-left:auto;}
+.header-avail{margin:0;font-size:.72rem;padding:6px 13px 6px 11px;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);}
+.avail-pill .led{background:#ff3b4f;box-shadow:0 0 0 3px rgba(255,59,79,.25);animation:pulse-red 2.4s ease-in-out infinite;}
+@keyframes pulse-red{50%{box-shadow:0 0 0 6px rgba(255,59,79,.08);}}
+.js .site-header .header-avail{animation:m-rise .7s var(--ease-out) .2s backwards;}
+@media (max-width:960px){
+  .menu-btn{position:fixed;top:calc((var(--header-h) - 44px) / 2);right:clamp(16px,4vw,40px);z-index:calc(var(--z-menu) + 1);background:color-mix(in srgb,var(--surface) 75%,transparent);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border-radius:50%;}
+  .header-actions{padding-right:56px;}
+  .mobile-menu{inset:0;padding-top:calc(var(--header-h) + 8px);}
+}
+@media (max-width:600px){ .header-avail{display:none;} }
+
+/* =========================================================================
    MOVING BACKGROUND (every page): soft colour glows drifting behind the
    page, a faint grid that flows slowly, and a light that follows the
    pointer. Transform-only animation, so it stays smooth; still under

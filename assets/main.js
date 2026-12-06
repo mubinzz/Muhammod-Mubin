@@ -165,13 +165,13 @@ function buildFilter({ bar, grid, note, options, nouns, matches }) {
 
 /* ---------- render ---------- */
 function render() {
+  setText('availText', DATA.hero.availability);
+  if (!DATA.hero.availability && $('availPill')) $('availPill').hidden = true;
   $$('[data-initials]').forEach(el => { el.textContent = DATA.brand.initials; });
   $$('[data-cv]').forEach(a => { a.href = DATA.resumeUrl; });
 
   // hero
   if ($('heroLine1')) {
-    setText('availText', DATA.hero.availability);
-    if (!DATA.hero.availability) $('availPill').hidden = true;
     setText('heroEyebrow', DATA.hero.eyebrow);
     setText('heroLine1', DATA.hero.line1);
     setText('heroLine2', DATA.hero.line2);
