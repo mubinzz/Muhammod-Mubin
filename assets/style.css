@@ -856,3 +856,4 @@ body{background:transparent;}
 .header-cta{font-size:.74rem;font-weight:600;}
 .orbit-poster .op-title{font-weight:600;}
 @media (max-width:600px){ .header-avail{font-size:.58rem;} .header-cta{font-size:.7rem;} }
+.about-cta{margin-top:28px;}
