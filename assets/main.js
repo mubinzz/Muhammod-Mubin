@@ -897,11 +897,12 @@ if ($('copyEmail')) {
 })();
 
 
-/* ---------- hero photo: glitch-pixel trail under the mouse ---------- */
-// A fine grid over the portrait. Moving the mouse stamps its speed and
-// direction into the cells under it: those cells show the photo shifted
-// along the motion, and flicker with bright flashes for a moment before
-// settling back to the sharp photo. Mouse only; off under reduced motion.
+/* ---------- hero photo: distortion trail under the mouse ---------- */
+// Moving the mouse over the portrait pushes the picture along with it: a
+// fine field under the cursor stores the motion, each spot of the photo is
+// drawn shifted by it, and the faster it moves the more it glows red, then
+// white, with a few white flashes. It all relaxes back within a second.
+// Mouse only; off under reduced motion.
 (function initPixelPortrait() {
   const box = $('orbit3d'), img = document.querySelector('.orbit-me');
   if (!box || !img || reduceMotion() || !matchMedia('(hover: hover) and (pointer: fine)').matches) return;
@@ -909,24 +910,23 @@ if ($('copyEmail')) {
   cv.className = 'orbit-pixels'; cv.setAttribute('aria-hidden', 'true');
   img.after(cv);
   const ctx = cv.getContext('2d');
-  const CELL = 5, RADIUS = 40, DECAY = 0.88, SHIFT = 0.9;
-  const FLASH = [[255, 255, 255], [255, 66, 94], [255, 163, 0], [41, 173, 255], [255, 119, 168], [0, 228, 140]];
-  let cols = 0, rows = 0, src = null, heat, vx, vy, cw = 0, ch = 0, dpr = 1, raf = 0, prev = null;
-  let x0 = 1e9, y0 = 1e9, x1 = -1, y1 = -1;   // box of live cells
+  const CELL = 6, RADIUS = 50, DECAY = 0.9, WARP = 3;
+  let cols = 0, rows = 0, alpha = null, heat, vx, vy, cw = 0, ch = 0, dpr = 1, raf = 0, prev = null, ks = 1;
+  let x0 = 1e9, y0 = 1e9, x1 = -1, y1 = -1;
 
   function build() {
     const w = img.offsetWidth, h = img.offsetHeight;
     if (!w || !h || !img.naturalWidth) return;
     dpr = Math.min(2, devicePixelRatio || 1);
-    cw = w; ch = h;
+    cw = w; ch = h; ks = img.naturalWidth / w;
     cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr);
     cv.style.width = w + 'px'; cv.style.height = h + 'px';
     cols = Math.ceil(w / CELL); rows = Math.ceil(h / CELL);
     const s = document.createElement('canvas'); s.width = cols; s.height = rows;
     const sx = s.getContext('2d', { willReadFrequently: true });
-    sx.imageSmoothingQuality = 'high';
     sx.drawImage(img, 0, 0, cols, rows);
-    src = sx.getImageData(0, 0, cols, rows).data;
+    const d = sx.getImageData(0, 0, cols, rows).data;
+    alpha = new Uint8Array(cols * rows); for (let i = 0; i < alpha.length; i++) alpha[i] = d[i * 4 + 3];
     heat = new Float32Array(cols * rows); vx = new Float32Array(cols * rows); vy = new Float32Array(cols * rows);
   }
   if (img.complete) build(); else img.addEventListener('load', build, { once: true });
@@ -937,26 +937,31 @@ if ($('copyEmail')) {
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.clearRect(0, 0, cw, ch);
     let alive = false, nx0 = 1e9, ny0 = 1e9, nx1 = -1, ny1 = -1;
+    const glow = [];
     for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) {
       const k = y * cols + x, hv = heat[k];
-      if (hv < 0.03) { heat[k] = vx[k] = vy[k] = 0; continue; }
+      if (hv < 0.02) { heat[k] = vx[k] = vy[k] = 0; continue; }
       alive = true;
       if (x < nx0) nx0 = x; if (x > nx1) nx1 = x; if (y < ny0) ny0 = y; if (y > ny1) ny1 = y;
       heat[k] = hv * DECAY; vx[k] *= DECAY; vy[k] *= DECAY;
-      // the photo, read from a cell further back along the motion
-      const sxc = Math.min(cols - 1, Math.max(0, Math.round(x - vx[k] * SHIFT)));
-      const syc = Math.min(rows - 1, Math.max(0, Math.round(y - vy[k] * SHIFT)));
-      const o = (syc * cols + sxc) * 4, a = src[o + 3];
-      if (a < 60 && src[k * 4 + 3] < 60) continue;   // stay on the person, not the empty background
-      let r = src[o], g = src[o + 1], b = src[o + 2];
-      const roll = Math.random();
-      if (roll < 0.12 * hv) { const f = FLASH[(Math.random() * FLASH.length) | 0]; r = f[0]; g = f[1]; b = f[2]; }
-      else if (roll < 0.3) { const m = 1.35 + Math.random() * 0.6; r *= m; g *= m; b *= m; }
-      else if (roll < 0.42) { r *= 0.45; g *= 0.45; b *= 0.45; }
-      ctx.globalAlpha = Math.min(1, hv * 1.6);
-      ctx.fillStyle = `rgb(${Math.min(255, r) | 0},${Math.min(255, g) | 0},${Math.min(255, b) | 0})`;
-      ctx.fillRect(x * CELL, y * CELL, CELL, CELL);
+      if (alpha[k] < 40) continue;
+      // this spot of the photo, taken from further back along the motion
+      const sxp = x * CELL - vx[k] * WARP, syp = y * CELL - vy[k] * WARP;
+      ctx.drawImage(img, sxp * ks, syp * ks, CELL * ks, CELL * ks, x * CELL, y * CELL, CELL + 0.6, CELL + 0.6);
+      glow.push(k);
     }
+    // the light: red where it moves gently, white where it moves fast, plus a few white flashes
+    ctx.globalCompositeOperation = 'lighter';
+    for (const k of glow) {
+      const hv = heat[k], sp = Math.min(1, Math.hypot(vx[k], vy[k]) / 10);
+      const x = (k % cols) * CELL, y = ((k / cols) | 0) * CELL;
+      const flash = Math.random() < 0.05 * hv;
+      const r = 255, g = flash ? 255 : (60 + 195 * sp * sp) | 0, b = flash ? 255 : (70 + 185 * sp * sp) | 0;
+      ctx.globalAlpha = flash ? 0.75 * hv : 0.55 * hv * (0.55 + sp * 0.6) * (0.8 + Math.random() * 0.4);
+      ctx.fillStyle = `rgb(${r},${g},${b})`;
+      ctx.fillRect(x, y, CELL, CELL);
+    }
+    ctx.globalCompositeOperation = 'source-over';
     ctx.globalAlpha = 1;
     x0 = nx0; y0 = ny0; x1 = nx1; y1 = ny1;
     if (alive) raf = requestAnimationFrame(frame);
@@ -976,9 +981,10 @@ if ($('copyEmail')) {
     for (let y = ly; y <= hy; y++) for (let x = lx; x <= hx; x++) {
       const d = Math.hypot(x + 0.5 - cx, y + 0.5 - cy) / rad;
       if (d >= 1) continue;
-      const k = y * cols + x, f = 1 - d * d;
-      heat[k] = Math.min(1, Math.max(heat[k], f * (0.45 + speed * 0.75)) + f * 0.08);
-      vx[k] += (dx / CELL) * f * 0.5; vy[k] += (dy / CELL) * f * 0.5;
+      const k = y * cols + x, f = (1 - d * d) * (1 - d * d);
+      heat[k] = Math.min(1, Math.max(heat[k], f * (0.4 + speed * 0.8)));
+      vx[k] = Math.max(-40, Math.min(40, vx[k] + dx * f * 0.6));
+      vy[k] = Math.max(-40, Math.min(40, vy[k] + dy * f * 0.6));
     }
     x0 = Math.min(x0, lx); y0 = Math.min(y0, ly); x1 = Math.max(x1, hx); y1 = Math.max(y1, hy);
     if (!raf) raf = requestAnimationFrame(frame);
