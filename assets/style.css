@@ -579,7 +579,7 @@ body.lb-lock{overflow:hidden;}
 .orbit::before{content:"";position:absolute;left:50%;top:56%;width:min(1180px,96vw);height:min(300px,30vw);transform:translate(-50%,-50%);border-radius:50%;border:1px solid var(--line-strong);pointer-events:none;opacity:.6;
   -webkit-mask-image:linear-gradient(90deg,transparent,#000 18%,#000 82%,transparent);mask-image:linear-gradient(90deg,transparent,#000 18%,#000 82%,transparent);}
 /* fade at the bottom so the name always reads */
-.orbit::after{content:"";position:absolute;left:0;right:0;bottom:0;height:38%;z-index:2;pointer-events:none;background:linear-gradient(to bottom,transparent,color-mix(in srgb,var(--bg) 80%,transparent) 55%,var(--bg));}
+.orbit::after{content:"";position:absolute;left:0;right:0;bottom:0;height:38%;z-index:2;pointer-events:none;background:linear-gradient(to bottom,transparent,color-mix(in srgb,var(--bg) 72%,transparent) 50%,color-mix(in srgb,var(--bg) 72%,transparent) 78%,transparent);}
 .orbit-poster{--ps:clamp(112px,13vw,196px);position:absolute;left:calc(var(--ps) / -2);top:calc(var(--ps) * -0.66);width:var(--ps);height:calc(var(--ps) * 1.32);display:flex;flex-direction:column;border-radius:18px;overflow:hidden;cursor:pointer;
   background:var(--surface);border:1px solid var(--line-strong);box-shadow:0 24px 50px -22px rgba(0,0,0,.8);will-change:transform,opacity;backface-visibility:visible;color:var(--text);}
 .orbit-poster .op-media{display:block;flex:1;min-height:0;overflow:hidden;background:var(--surface-2);}
@@ -624,6 +624,31 @@ body.lb-lock{overflow:hidden;}
   .hero-top .avail-pill{font-size:.7rem;}
 }
 @media (prefers-reduced-motion: reduce){ .orbit-pause{display:none;} }
+
+/* =========================================================================
+   MOVING BACKGROUND (every page): soft colour glows drifting behind the
+   page, a faint grid that flows slowly, and a light that follows the
+   pointer. Transform-only animation, so it stays smooth; still under
+   reduced motion.
+   ========================================================================= */
+html{background:var(--bg);}
+body{background:transparent;}
+.section-alt{background:color-mix(in srgb,var(--bg-2) 55%,transparent);}
+.site-foot{background:color-mix(in srgb,var(--bg-2) 70%,transparent);}
+.hero-bg::before{display:none;}
+.site-bg{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden;contain:strict;}
+.sb-blob{position:absolute;width:70vmax;height:70vmax;border-radius:50%;will-change:transform;opacity:.9;}
+.sb-blob.b1{left:-25vmax;top:-30vmax;background:radial-gradient(circle,rgba(150,90,255,.22),transparent 62%);animation:sb-a 26s ease-in-out infinite alternate;}
+.sb-blob.b2{right:-30vmax;top:10vh;background:radial-gradient(circle,rgba(40,200,240,.15),transparent 62%);animation:sb-b 32s ease-in-out infinite alternate;}
+.sb-blob.b3{left:10vw;bottom:-40vmax;background:radial-gradient(circle,rgba(80,110,255,.18),transparent 62%);animation:sb-c 38s ease-in-out infinite alternate;}
+@keyframes sb-a{50%{transform:translate(28vw,18vh) scale(1.1);}100%{transform:translate(8vw,46vh) scale(.95);}}
+@keyframes sb-b{50%{transform:translate(-30vw,30vh) scale(.9);}100%{transform:translate(-10vw,-14vh) scale(1.12);}}
+@keyframes sb-c{50%{transform:translate(30vw,-26vh) scale(1.15);}100%{transform:translate(-14vw,-8vh) scale(1);}}
+.sb-grid{position:absolute;inset:-96px;background-image:linear-gradient(rgba(255,255,255,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.035) 1px,transparent 1px);background-size:48px 48px;animation:sb-grid 9s linear infinite;will-change:transform;
+  -webkit-mask-image:radial-gradient(ellipse 75% 65% at 50% 40%,#000 20%,transparent 80%);mask-image:radial-gradient(ellipse 75% 65% at 50% 40%,#000 20%,transparent 80%);}
+@keyframes sb-grid{to{transform:translate(48px,48px);}}
+.sb-glow{position:absolute;left:0;top:0;width:520px;height:520px;margin:-260px 0 0 -260px;border-radius:50%;background:radial-gradient(circle,rgba(160,120,255,.10),transparent 65%);opacity:0;transition:opacity .4s ease;will-change:transform;}
+.site-bg.pointer .sb-glow{opacity:1;}
 
 /* ================= PROJECT DETAILS PAGE ================= */
 .project-card h3 a{transition:color .15s ease;}
