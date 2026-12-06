@@ -893,3 +893,9 @@ body{background:transparent;}
 .as-fact .v{font-family:var(--font-display);font-weight:500;font-size:.86rem;line-height:1.35;color:#fff;}
 @media (prefers-reduced-motion: reduce){ .as-fact{animation:none;} }
 .pin-on .hero-pin > .hero-orbit .hero-bg{-webkit-mask-image:linear-gradient(#000 70%,transparent);mask-image:linear-gradient(#000 70%,transparent);}
+/* intro line under the name while the hero is pinned; it leaves with the cards */
+.hero-name-tag{display:none;}
+.pin-on .hero-name-tag{display:block;max-width:720px;margin:14px auto 0;color:var(--muted);font-size:clamp(.95rem,1.25vw,1.1rem);line-height:1.6;
+  opacity:calc(1 - var(--out,0));transform:translateY(calc(var(--out,0) * 16px));filter:blur(calc(var(--out,0) * 4px));}
+.pin-on .hero-pin .hero-name{bottom:clamp(14px,2.4vh,30px);}
+.js.pin-on .hero .hero-name-tag{animation:m-rise .8s var(--ease-out) .5s backwards;}

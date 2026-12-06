@@ -912,7 +912,7 @@ if ($('copyEmail')) {
   if (!pin || !stage || typeof DATA === 'undefined') return;
   const about = DATA.about || {};
   $('asBio').textContent = about.bio || '';
-  $('asLead').textContent = (DATA.hero && DATA.hero.tagline) || $('heroTagline')?.textContent || '';
+  $('heroNameTag').textContent = (DATA.hero && DATA.hero.tagline) || '';
   $('asFacts').innerHTML = (about.facts || []).map((f, i) =>
     `<div class="as-fact" style="--i:${i}"><span class="k">${esc(f.k)}</span><span class="v">${esc(f.v)}</span></div>`).join('');
   const header = document.querySelector('.site-header');
