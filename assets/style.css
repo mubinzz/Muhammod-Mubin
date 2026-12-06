@@ -911,3 +911,14 @@ body{background:transparent;}
 .as-fact:nth-child(1){left:max(16px,calc(50% - 480px));}
 .as-fact:nth-child(3){left:max(16px,calc(50% - 530px));}
 .as-fact:nth-child(4){top:58%;}
+/* lift the photo, cards, stats and skills to fill the top; gap above the name */
+@media (min-width:961px){
+  .hero-orbit .orbit-stage{inset:-9vh 0 9vh 0;}
+  .hero-orbit .hero-stats-side,.hero-orbit .hero-skills{top:43%;}
+  .as-panel{top:39%;}
+  .as-fact:nth-child(1){top:9%;}
+  .as-fact:nth-child(2){top:2%;}
+  .as-fact:nth-child(3){top:48%;}
+  .as-fact:nth-child(4){top:52%;}
+  .hero-orbit .hero-name .eyebrow{top:0;margin-bottom:6px;}
+}
