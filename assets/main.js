@@ -752,7 +752,8 @@ if ($('copyEmail')) {
   const imgs = (p.images || []).filter(Boolean);
   document.title = `${p.title} | ${fullName()}`;
   setText('pdTitle', p.title); setText('pdCrumb', p.title);
-  setText('pdTag', p.tag || 'Project'); setText('pdDesc', p.desc);
+  const d = (typeof PROJECT_DETAILS !== 'undefined' && PROJECT_DETAILS[p.title]) || {};
+  setText('pdTag', p.tag || 'Project'); setText('pdDesc', d.overview || p.desc);
 
   const g = imgs.length ? registerGallery(imgs, p.title) : null;
   $('pdCover').innerHTML = imgs.length
@@ -763,11 +764,32 @@ if ($('copyEmail')) {
     hasLink(p.demoUrl) && `<a class="btn btn-primary" href="${esc(p.demoUrl)}" target="_blank" rel="noopener">${ICONS.playCircle}Watch demo</a>`,
     hasLink(p.codeUrl) && `<a class="btn ${hasLink(p.demoUrl) ? 'btn-ghost' : 'btn-primary'}" href="${esc(p.codeUrl)}" target="_blank" rel="noopener">${ICONS.github}View code</a>`
   ].filter(Boolean).join('');
+  const ctrlRow = (d.hardware || []).find(r => /^controller|^main computer/i.test(r[0]));
+  const ctrl = ctrlRow ? ctrlRow[1].split(':')[0] : '';
   $('pdSide').innerHTML = `
     <div class="pd-row"><span class="k">Category</span><span class="v">${esc(p.tag || '—')}</span></div>
+    ${ctrl ? `<div class="pd-row"><span class="k">Controller</span><span class="v">${esc(ctrl)}</span></div>` : ''}
+    ${d.event ? `<div class="pd-row"><span class="k">Built for</span><span class="v">${esc(d.event)}</span></div>` : ''}
     <div class="pd-row"><span class="k">Photos</span><span class="v">${imgs.length}</span></div>
     ${(p.stack || []).length ? `<div class="pd-block"><span class="k">Built with</span><div class="chip-row">${p.stack.map(t => `<span class="chip">${esc(t)}</span>`).join('')}</div></div>` : ''}
     ${links ? `<div class="pd-links">${links}</div>` : ''}`;
+
+  // the richer write-up taken from the project's README
+  const sec = (title, body, cls = '') => `<div class="pd-sec ${cls} reveal"><h2 class="pd-h2">${title}</h2>${body}</div>`;
+  const related = d.related && list.find(q => q.title === d.related);
+  const parts = [];
+  if (d.summary) parts.push(sec('Overview', `<p class="pd-summary">${esc(d.summary)}</p>`, 'pd-overview'));
+  if ((d.features || []).length) parts.push(sec('Key features', `<ul class="pd-features stagger">${d.features.map((f, j) => `<li style="--i:${j}"><span class="pd-num">${String(j + 1).padStart(2, '0')}</span><span>${esc(f)}</span></li>`).join('')}</ul>`));
+  if ((d.how || []).length) parts.push(sec('How it works', `<ol class="pd-steps">${d.how.map(h => `<li>${esc(h)}</li>`).join('')}</ol>`));
+  if ((d.hardware || []).length) parts.push(sec('Hardware', `<div class="pd-table card">${d.hardware.map(r => `<div class="pd-tr"><span class="k">${esc(r[0])}</span><span class="v">${esc(r[1])}</span></div>`).join('')}</div>`));
+  if ((d.code || []).length || (d.libraries || []).length) parts.push(sec('Software &amp; code', `
+    ${(d.code || []).length ? `<div class="pd-table card">${d.code.map(r => `<div class="pd-tr"><code class="k">${esc(r[0])}</code><span class="v">${esc(r[1])}</span></div>`).join('')}</div>` : ''}
+    ${(d.libraries || []).length ? `<div class="pd-libs"><span class="k">Libraries &amp; tools</span><div class="chip-row">${d.libraries.map(l => `<span class="chip">${esc(l)}</span>`).join('')}</div></div>` : ''}`));
+  const notes = [d.next && `<p><strong>What's next.</strong> ${esc(d.next)}</p>`, d.note && `<p><strong>Note.</strong> ${esc(d.note)}</p>`,
+    related && `<p><strong>Related project.</strong> <a class="inline-link" href="${projectUrl(related)}">${esc(related.title)}</a></p>`].filter(Boolean);
+  if (notes.length) parts.push(`<div class="pd-notes card reveal">${notes.join('')}</div>`);
+  $('pdBody').innerHTML = parts.join('');
+  if (!parts.length) $('pdBody').hidden = true;
 
   if (imgs.length > 1) {
     $('pdGallery').innerHTML = imgs.map((src, j) =>
