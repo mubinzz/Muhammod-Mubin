@@ -625,6 +625,24 @@ body.lb-lock{overflow:hidden;}
 }
 @media (prefers-reduced-motion: reduce){ .orbit-pause{display:none;} }
 
+/* hero: tools & skills column, drifting slowly upward on the right */
+.hero-skills{position:absolute;right:clamp(16px,4vw,40px);top:50%;transform:translateY(-54%);z-index:3;width:200px;display:flex;flex-direction:column;gap:12px;}
+.hs-label{font-family:var(--font-mono);font-size:.72rem;letter-spacing:.16em;text-transform:uppercase;color:var(--accent);display:flex;align-items:center;gap:.7em;}
+.hs-label::before{content:"";width:22px;height:2px;border-radius:2px;background:var(--grad-btn);}
+.hs-window{height:clamp(300px,46vh,420px);overflow:hidden;-webkit-mask-image:linear-gradient(transparent,#000 16%,#000 84%,transparent);mask-image:linear-gradient(transparent,#000 16%,#000 84%,transparent);}
+.hs-track{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;align-items:flex-start;gap:10px;animation:hs-up var(--hs-dur,40s) linear infinite;will-change:transform;}
+.hs-track .chip{background:color-mix(in srgb,var(--surface) 75%,transparent);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);}
+.hero-skills:hover .hs-track{animation-play-state:paused;}
+@keyframes hs-up{to{transform:translateY(calc(-50% - 5px));}}
+.hs-strip{display:none;}
+@media (max-width:1180px){
+  .hero-skills{display:none;}
+  .hs-strip{display:block;overflow:hidden;margin:28px auto 0;max-width:720px;-webkit-mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent);mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent);}
+  .hs-strip-track{display:flex;gap:8px;width:max-content;animation:hs-left var(--hs-dur,40s) linear infinite;}
+  .hs-strip-track .chip{flex-shrink:0;}
+  @keyframes hs-left{to{transform:translateX(calc(-50% - 4px));}}
+}
+
 /* =========================================================================
    MOVING BACKGROUND (every page): soft colour glows drifting behind the
    page, a faint grid that flows slowly, and a light that follows the

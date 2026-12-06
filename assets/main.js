@@ -624,7 +624,7 @@ if ($('copyEmail')) {
   let intro = reduce ? 1 : 0, introStart = 0; // posters fly out from behind the photo on load
   let boost = 0, boostNow = 0;
   let angle = 0, vel = 0, speed = 0, paused = reduce, hovering = false, dragging = false, focusTarget = null;
-  const BASE = 0.22; // radians per second, a slow drift
+  const BASE = 0.09; // radians per second, a slow drift
 
   const wrap = a => Math.atan2(Math.sin(a), Math.cos(a));
   const live = posters.map(() => true);
@@ -652,13 +652,13 @@ if ($('copyEmail')) {
     const dt = Math.min(0.05, (now - (last || now)) / 1000); last = now;
     if (intro < 1) { introStart = introStart || now; intro = Math.min(1, (now - introStart) / 1400); }
     const target = paused || hovering || dragging ? 0 : BASE;
-    speed += (target - speed) * Math.min(1, dt * 3);
+    speed += (target - speed) * Math.min(1, dt * 2);
     if (focusTarget !== null) {
       const d = wrap(focusTarget - angle);
       angle += d * Math.min(1, dt * 8);
       if (Math.abs(d) < 0.002) focusTarget = null;
     } else if (!dragging) {
-      boostNow += (boost - boostNow) * Math.min(1, dt * 6); // ease scroll spin in
+      boostNow += (boost - boostNow) * Math.min(1, dt * 3); // ease scroll spin in
       boost *= Math.pow(0.15, dt);                           // and let it fade out
       angle += (speed + vel + boostNow) * dt;
       vel *= Math.pow(0.08, dt); // drag inertia fades out
@@ -678,7 +678,7 @@ if ($('copyEmail')) {
   addEventListener('scroll', () => {
     const dy = scrollY - lastY; lastY = scrollY;
     if (!visible || reduce) return;
-    boost = Math.max(-1.6, Math.min(1.6, boost + dy * 0.002));
+    boost = Math.max(-0.8, Math.min(0.8, boost + dy * 0.0012));
     loop();
   }, { passive: true });
 
@@ -793,4 +793,21 @@ if ($('copyEmail')) {
     if (!raf) raf = requestAnimationFrame(() => { raf = 0; glow.style.transform = `translate3d(${x}px,${y}px,0)`; bg.classList.add('pointer'); });
   }, { passive: true });
   document.addEventListener('pointerleave', () => bg.classList.remove('pointer'));
+})();
+
+
+/* ---------- hero: tools & skills drifting upward beside the orbit ---------- */
+(function initHeroSkills() {
+  const track = $('heroSkills'), strip = $('heroSkillsStrip');
+  if (!track || typeof DATA === 'undefined') return;
+  const skills = DATA.about.skills || [];
+  const items = skills.map(s => `<li class="chip">${esc(s)}</li>`).join('');
+  // the list is written twice so the loop has no seam; the copy is hidden from screen readers
+  track.innerHTML = items + skills.map(s => `<li class="chip" aria-hidden="true">${esc(s)}</li>`).join('');
+  track.style.setProperty('--hs-dur', Math.max(24, skills.length * 3.2) + 's');
+  if (strip) {
+    const one = skills.map(s => `<span class="chip">${esc(s)}</span>`).join('');
+    strip.innerHTML = one + one;
+    strip.style.setProperty('--hs-dur', Math.max(24, skills.length * 3.2) + 's');
+  }
 })();
