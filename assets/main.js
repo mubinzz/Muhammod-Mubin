@@ -923,6 +923,16 @@ if ($('copyEmail')) {
     `<li style="--i:${i}"><span class="t">${esc(e.title)}</span><span class="s">${esc(e.sub)}</span></li>`).join('');
   $('asFacts').innerHTML = (about.facts || []).map((f, i) =>
     `<div class="as-fact" style="--i:${i}"><span class="k">${esc(f.k)}</span><span class="v">${esc(f.v)}</span></div>`).join('');
+  // competitions & certificates: one looping rail that slides behind the photo
+  const awTrack = $('awTrack');
+  if (awTrack) {
+    const items = (DATA.competitions || []).filter(c => c.images && c.images.length);
+    const card = (c, dup) => `<a class="aw-card" href="achievements.html"${dup ? ' aria-hidden="true" tabindex="-1"' : ''}>
+      <span class="aw-media">${imgTag(c.images[0], dup ? '' : c.title)}</span>
+      <span class="aw-body"><span class="aw-place">${esc([c.place, c.year].filter(Boolean).join(' · '))}</span><span class="aw-title">${esc(c.title)}</span><span class="aw-org">${esc(c.org || '')}</span></span></a>`;
+    awTrack.innerHTML = items.map(c => card(c, false)).join('') + items.map(c => card(c, true)).join('');
+    awTrack.style.setProperty('--n', items.length);
+  }
   const header = document.querySelector('.site-header');
   const wide = matchMedia('(min-width: 961px)');
   let on = false, raf = 0, lastFade = -1;
@@ -932,11 +942,15 @@ if ($('copyEmail')) {
     if (!on) return;
     const top = pin.offsetTop, run = pin.offsetHeight - innerHeight;
     const p = clamp01((scrollY - top) / Math.max(1, run));
-    const out = clamp01(p / 0.35), inn = clamp01((p - 0.3) / 0.4);
+    // run is 280vh: hero out 0-56vh, About in 48-112vh, About out 150-190vh, awards in 180-230vh
+    const out = clamp01(p / 0.2), aboutOut = clamp01((p - 0.536) / 0.143);
+    const inn = clamp01((p - 0.171) / 0.229) * (1 - aboutOut), aw = clamp01((p - 0.643) / 0.179);
     pin.style.setProperty('--out', out.toFixed(3));
     pin.style.setProperty('--in', inn.toFixed(3));
+    pin.style.setProperty('--aw', aw.toFixed(3));
     pin.classList.toggle('hero-out', out > 0.5);
     pin.classList.toggle('about-in', inn > 0.5);
+    pin.classList.toggle('aw-in', aw > 0.5);
     if (Math.abs(out - lastFade) > 0.002) { lastFade = out; document.dispatchEvent(new CustomEvent('hero:fade', { detail: out })); }
     // the header holds with the pinned screen, then leaves with it
     if (header) header.style.transform = `translateY(${-Math.max(0, scrollY - (top + run))}px)`;
@@ -948,8 +962,8 @@ if ($('copyEmail')) {
     on = want;
     document.documentElement.classList.toggle('pin-on', on);
     if (!on) {
-      pin.style.removeProperty('--out'); pin.style.removeProperty('--in');
-      pin.classList.remove('hero-out', 'about-in');
+      pin.style.removeProperty('--out'); pin.style.removeProperty('--in'); pin.style.removeProperty('--aw');
+      pin.classList.remove('hero-out', 'about-in', 'aw-in');
       if (header) header.style.transform = '';
       document.dispatchEvent(new CustomEvent('hero:fade', { detail: 0 })); lastFade = 0;
     }
