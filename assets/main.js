@@ -35,6 +35,8 @@ const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&
 const setText = (id, v) => { const el = $(id); if (el) el.textContent = v; };
 const setHTML = (id, v) => { const el = $(id); if (el) el.innerHTML = v; };
 const hasLink = url => !!url && url !== '#';
+const slug = t => String(t).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+const projectUrl = p => `project.html?id=${slug(p.title)}`;
 const fullName = () => `${DATA.hero.line1} ${DATA.hero.line2.replace(/\.$/, '')}`;
 
 /* ---------- small, fast thumbnails with a safe fallback ----------
@@ -99,6 +101,7 @@ function projectCard(p) {
     ? `<div class="media"${galleryAttrs(g, `Open ${imgs.length} photo${imgs.length > 1 ? 's' : ''} of ${p.title}`)}>${slidesFor(imgs, p.title)}${dotsFor(imgs)}${photoCount(imgs.length)}</div>`
     : `<div class="media"><div class="ph">${ICONS.image}<span>Photos coming soon</span></div></div>`;
   const links = [
+    `<a href="${projectUrl(p)}" class="details-link">${ICONS.arrowUR}Details<span class="sr-only"> about ${esc(p.title)}</span></a>`,
     hasLink(p.demoUrl) ? `<a href="${esc(p.demoUrl)}" target="_blank" rel="noopener">${ICONS.playCircle}Live demo<span class="sr-only"> of ${esc(p.title)} (opens in a new tab)</span></a>` : '',
     hasLink(p.codeUrl) ? `<a href="${esc(p.codeUrl)}" target="_blank" rel="noopener">${ICONS.github}View code<span class="sr-only"> for ${esc(p.title)} (opens in a new tab)</span></a>` : ''
   ].join('');
@@ -107,7 +110,7 @@ function projectCard(p) {
       ${media}
       <div class="project-body">
         ${p.tag ? `<span class="tag">${esc(p.tag)}</span>` : ''}
-        <h3>${esc(p.title)}</h3>
+        <h3><a href="${projectUrl(p)}">${esc(p.title)}</a></h3>
         <p class="desc">${esc(p.desc)}</p>
         <div class="stack" aria-label="Built with">${(p.stack || []).map(s => `<span>${esc(s)}</span>`).join('')}</div>
         ${links ? `<div class="card-links">${links}</div>` : ''}
@@ -591,12 +594,11 @@ if ($('copyEmail')) {
 
   const posters = items.map((p, i) => {
     const imgs = p.images.filter(Boolean);
-    const g = registerGallery(imgs, p.title);
-    const el = document.createElement('div');
+    const el = document.createElement('a');
     el.className = 'orbit-poster';
-    el.innerHTML = `${imgTag(imgs[0], '', { eager: i < 6 })}<span class="op-title">${esc(p.title)}</span>`;
-    el.dataset.gallery = g; el.setAttribute('role', 'button'); el.tabIndex = 0;
-    el.setAttribute('aria-label', `Open photos of ${p.title}`);
+    el.href = projectUrl(p);
+    el.innerHTML = `<span class="op-media">${imgTag(imgs[0], '', { eager: i < 6 })}</span><span class="op-body">${p.tag ? `<span class="op-tag">${esc(p.tag)}</span>` : ''}<span class="op-title">${esc(p.title)}</span></span>`;
+    el.draggable = false;
     el.querySelector('img').draggable = false;
     ring.appendChild(el);
     return el;
@@ -715,4 +717,54 @@ if ($('copyEmail')) {
       loop();
     });
   }
+})();
+
+
+/* =========================================================================
+   PROJECT DETAILS PAGE (project.html?id=<name-in-lowercase-with-dashes>).
+   Built from the same DATA.projects list, so adding a project to data.js
+   gives it a page automatically.
+   ========================================================================= */
+(function renderProjectPage() {
+  if (!$('pdTitle') || typeof DATA === 'undefined') return;
+  const id = new URLSearchParams(location.search).get('id') || '';
+  const list = DATA.projects;
+  const idx = list.findIndex(p => slug(p.title) === id);
+  if (idx < 0) {
+    setText('pdTitle', 'Project not found');
+    setText('pdTag', 'Projects'); setText('pdCrumb', 'Not found');
+    $('pdDesc').innerHTML = 'That project link doesn’t match any project. <a class="inline-link" href="projects.html">See all projects</a>.';
+    $('project-detail').hidden = true;
+    return;
+  }
+  const p = list[idx];
+  const imgs = (p.images || []).filter(Boolean);
+  document.title = `${p.title} | ${fullName()}`;
+  setText('pdTitle', p.title); setText('pdCrumb', p.title);
+  setText('pdTag', p.tag || 'Project'); setText('pdDesc', p.desc);
+
+  const g = imgs.length ? registerGallery(imgs, p.title) : null;
+  $('pdCover').innerHTML = imgs.length
+    ? `<div class="media pd-media"${galleryAttrs(g, `Open ${imgs.length} photo${imgs.length > 1 ? 's' : ''} of ${p.title}`)}><img src="${esc(imgs[0])}" alt="${esc(p.title)}, main photo" decoding="async" fetchpriority="high">${photoCount(imgs.length)}</div>`
+    : `<div class="media pd-media"><div class="ph">${ICONS.image}<span>Photos coming soon</span></div></div>`;
+
+  const links = [
+    hasLink(p.demoUrl) && `<a class="btn btn-primary" href="${esc(p.demoUrl)}" target="_blank" rel="noopener">${ICONS.playCircle}Watch demo</a>`,
+    hasLink(p.codeUrl) && `<a class="btn ${hasLink(p.demoUrl) ? 'btn-ghost' : 'btn-primary'}" href="${esc(p.codeUrl)}" target="_blank" rel="noopener">${ICONS.github}View code</a>`
+  ].filter(Boolean).join('');
+  $('pdSide').innerHTML = `
+    <div class="pd-row"><span class="k">Category</span><span class="v">${esc(p.tag || '—')}</span></div>
+    <div class="pd-row"><span class="k">Photos</span><span class="v">${imgs.length}</span></div>
+    ${(p.stack || []).length ? `<div class="pd-block"><span class="k">Built with</span><div class="chip-row">${p.stack.map(t => `<span class="chip">${esc(t)}</span>`).join('')}</div></div>` : ''}
+    ${links ? `<div class="pd-links">${links}</div>` : ''}`;
+
+  if (imgs.length > 1) {
+    $('pdGallery').innerHTML = imgs.map((src, j) =>
+      `<div class="media pd-thumb"${galleryAttrs(g, `Open photo ${j + 1} of ${p.title}`)} data-current="${j}">${imgTag(src, `${p.title}, photo ${j + 1}`)}</div>`).join('');
+  } else { $('pdPhotosWrap').hidden = true; }
+
+  const prev = list[(idx - 1 + list.length) % list.length], next = list[(idx + 1) % list.length];
+  $('pdNav').innerHTML = `
+    <a class="pd-nav-link" href="${projectUrl(prev)}">${ICONS.chevLeft}<span><small>Previous</small>${esc(prev.title)}</span></a>
+    <a class="pd-nav-link next" href="${projectUrl(next)}"><span><small>Next</small>${esc(next.title)}</span>${ICONS.chevRight}</a>`;
 })();
