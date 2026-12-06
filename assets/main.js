@@ -785,8 +785,11 @@ if ($('copyEmail')) {
 
   const g = imgs.length ? registerGallery(imgs, p.title) : null;
   $('pdCover').innerHTML = imgs.length
-    ? `<div class="media pd-media"${galleryAttrs(g, `Open ${imgs.length} photo${imgs.length > 1 ? 's' : ''} of ${p.title}`)}><img src="${esc(imgs[0])}" alt="${esc(p.title)}, main photo" decoding="async" fetchpriority="high">${photoCount(imgs.length)}</div>`
+    ? `<div class="media pd-media"${galleryAttrs(g, `Open the photos of ${p.title}`)}>${imgs.map((src, j) => `<div class="slide${j === 0 ? ' active' : ''}"><img ${j === 0 ? 'src' : 'data-src'}="${esc(src)}" alt="${esc(p.title)}, photo ${j + 1}" decoding="async"${j === 0 ? ' fetchpriority="high"' : ''}></div>`).join('')}</div>`
     : `<div class="media pd-media"><div class="ph">${ICONS.image}<span>Photos coming soon</span></div></div>`;
+
+  const coverMedia = $('pdCover').querySelector('.media');
+  if (coverMedia) photoCycler(coverMedia, Array.from(coverMedia.querySelectorAll('.slide')), { interval: 1500, onIndex: i => { coverMedia.dataset.current = i; } });
 
   const links = [
     hasLink(p.demoUrl) && `<a class="btn btn-primary" href="${esc(p.demoUrl)}" target="_blank" rel="noopener">${ICONS.playCircle}Watch demo</a>`,
@@ -798,12 +801,11 @@ if ($('copyEmail')) {
     <div class="pd-row"><span class="k">Category</span><span class="v">${esc(p.tag || '—')}</span></div>
     ${ctrl ? `<div class="pd-row"><span class="k">Controller</span><span class="v">${esc(ctrl)}</span></div>` : ''}
     ${d.event ? `<div class="pd-row"><span class="k">Built for</span><span class="v">${esc(d.event)}</span></div>` : ''}
-    <div class="pd-row"><span class="k">Photos</span><span class="v">${imgs.length}</span></div>
     ${(p.stack || []).length ? `<div class="pd-block"><span class="k">Built with</span><div class="chip-row">${p.stack.map(t => `<span class="chip">${esc(t)}</span>`).join('')}</div></div>` : ''}
     ${links ? `<div class="pd-links">${links}</div>` : ''}`;
 
   // the richer write-up taken from the project's README
-  const sec = (title, body, cls = '') => `<div class="pd-sec ${cls} reveal"><h2 class="pd-h2">${title}</h2>${body}</div>`;
+  const sec = (title, body, cls = '') => `<div class="pd-sec ${cls}"><h2 class="pd-h2">${title}</h2>${body}</div>`;
   const related = d.related && list.find(q => q.title === d.related);
   const parts = [];
   if (d.summary) parts.push(sec('Overview', `<p class="pd-summary">${esc(d.summary)}</p>`, 'pd-overview'));
@@ -815,7 +817,7 @@ if ($('copyEmail')) {
     ${(d.libraries || []).length ? `<div class="pd-libs"><span class="k">Libraries &amp; tools</span><div class="chip-row">${d.libraries.map(l => `<span class="chip">${esc(l)}</span>`).join('')}</div></div>` : ''}`));
   const notes = [d.next && `<p><strong>What's next.</strong> ${esc(d.next)}</p>`, d.note && `<p><strong>Note.</strong> ${esc(d.note)}</p>`,
     related && `<p><strong>Related project.</strong> <a class="inline-link" href="${projectUrl(related)}">${esc(related.title)}</a></p>`].filter(Boolean);
-  if (notes.length) parts.push(`<div class="pd-notes card reveal">${notes.join('')}</div>`);
+  if (notes.length) parts.push(`<div class="pd-notes card">${notes.join('')}</div>`);
   $('pdBody').innerHTML = parts.join('');
   if (!parts.length) $('pdBody').hidden = true;
 
