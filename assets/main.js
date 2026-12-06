@@ -897,10 +897,11 @@ if ($('copyEmail')) {
 })();
 
 
-/* ---------- hero photo: pixel trail under the mouse ---------- */
-// Around the cursor the portrait breaks into square pixels that fade back
-// to the sharp photo a moment later. Only on devices with a mouse, and not
-// at all when reduced motion is on.
+/* ---------- hero photo: glitch-pixel trail under the mouse ---------- */
+// A fine grid over the portrait. Moving the mouse stamps its speed and
+// direction into the cells under it: those cells show the photo shifted
+// along the motion, and flicker with bright flashes for a moment before
+// settling back to the sharp photo. Mouse only; off under reduced motion.
 (function initPixelPortrait() {
   const box = $('orbit3d'), img = document.querySelector('.orbit-me');
   if (!box || !img || reduceMotion() || !matchMedia('(hover: hover) and (pointer: fine)').matches) return;
@@ -908,8 +909,10 @@ if ($('copyEmail')) {
   cv.className = 'orbit-pixels'; cv.setAttribute('aria-hidden', 'true');
   img.after(cv);
   const ctx = cv.getContext('2d');
-  const CELL = 16, RADIUS = 90;
-  let cols = 0, rows = 0, src = null, heat = null, cw = 0, ch = 0, dpr = 1, raf = 0, last = 0;
+  const CELL = 5, RADIUS = 40, DECAY = 0.88, SHIFT = 0.9;
+  const FLASH = [[255, 255, 255], [255, 66, 94], [255, 163, 0], [41, 173, 255], [255, 119, 168], [0, 228, 140]];
+  let cols = 0, rows = 0, src = null, heat, vx, vy, cw = 0, ch = 0, dpr = 1, raf = 0, prev = null;
+  let x0 = 1e9, y0 = 1e9, x1 = -1, y1 = -1;   // box of live cells
 
   function build() {
     const w = img.offsetWidth, h = img.offsetHeight;
@@ -924,48 +927,61 @@ if ($('copyEmail')) {
     sx.imageSmoothingQuality = 'high';
     sx.drawImage(img, 0, 0, cols, rows);
     src = sx.getImageData(0, 0, cols, rows).data;
-    heat = new Float32Array(cols * rows);
+    heat = new Float32Array(cols * rows); vx = new Float32Array(cols * rows); vy = new Float32Array(cols * rows);
   }
   if (img.complete) build(); else img.addEventListener('load', build, { once: true });
   addEventListener('resize', () => { clearTimeout(build.t); build.t = setTimeout(build, 200); });
 
-  function frame(t) {
+  function frame() {
     raf = 0;
-    const dt = Math.min(50, t - (last || t)); last = t;
-    const decay = Math.pow(0.94, dt / 16.7);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.clearRect(0, 0, cw, ch);
-    let alive = false;
-    for (let y = 0; y < rows; y++) for (let x = 0; x < cols; x++) {
-      const k = y * cols + x;
-      let hv = heat[k]; if (hv < 0.02) { heat[k] = 0; continue; }
-      alive = true; heat[k] = hv * decay;
-      const o = k * 4, a = src[o + 3]; if (a < 50) continue;
-      // posterise each block and pull it toward the site's crimson
-      const q = v => Math.round(v / 40) * 40;
-      const r = q(src[o]) * 0.7 + 255 * 0.3, g = q(src[o + 1]) * 0.62 + 40 * 0.38, b = q(src[o + 2]) * 0.62 + 60 * 0.38;
-      const al = Math.min(1, hv * 1.5) * (a / 255);
-      ctx.globalAlpha = al;
-      ctx.fillStyle = '#0b0507';
+    let alive = false, nx0 = 1e9, ny0 = 1e9, nx1 = -1, ny1 = -1;
+    for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) {
+      const k = y * cols + x, hv = heat[k];
+      if (hv < 0.03) { heat[k] = vx[k] = vy[k] = 0; continue; }
+      alive = true;
+      if (x < nx0) nx0 = x; if (x > nx1) nx1 = x; if (y < ny0) ny0 = y; if (y > ny1) ny1 = y;
+      heat[k] = hv * DECAY; vx[k] *= DECAY; vy[k] *= DECAY;
+      // the photo, read from a cell further back along the motion
+      const sxc = Math.min(cols - 1, Math.max(0, Math.round(x - vx[k] * SHIFT)));
+      const syc = Math.min(rows - 1, Math.max(0, Math.round(y - vy[k] * SHIFT)));
+      const o = (syc * cols + sxc) * 4, a = src[o + 3];
+      if (a < 60 && src[k * 4 + 3] < 60) continue;   // stay on the person, not the empty background
+      let r = src[o], g = src[o + 1], b = src[o + 2];
+      const roll = Math.random();
+      if (roll < 0.12 * hv) { const f = FLASH[(Math.random() * FLASH.length) | 0]; r = f[0]; g = f[1]; b = f[2]; }
+      else if (roll < 0.3) { const m = 1.35 + Math.random() * 0.6; r *= m; g *= m; b *= m; }
+      else if (roll < 0.42) { r *= 0.45; g *= 0.45; b *= 0.45; }
+      ctx.globalAlpha = Math.min(1, hv * 1.6);
+      ctx.fillStyle = `rgb(${Math.min(255, r) | 0},${Math.min(255, g) | 0},${Math.min(255, b) | 0})`;
       ctx.fillRect(x * CELL, y * CELL, CELL, CELL);
-      ctx.fillStyle = `rgb(${Math.min(255, r) | 0},${g | 0},${b | 0})`;
-      ctx.fillRect(x * CELL + 1.5, y * CELL + 1.5, CELL - 3, CELL - 3);
     }
     ctx.globalAlpha = 1;
-    if (alive) raf = requestAnimationFrame(frame); else last = 0;
+    x0 = nx0; y0 = ny0; x1 = nx1; y1 = ny1;
+    if (alive) raf = requestAnimationFrame(frame);
   }
 
   box.addEventListener('pointermove', e => {
     if (e.pointerType !== 'mouse' || !heat) return;
     const r = img.getBoundingClientRect();
-    if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) return;
-    const px = (e.clientX - r.left) * (cw / r.width), py = (e.clientY - r.top) * (ch / r.height);
+    if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) { prev = null; return; }
+    const sc = cw / r.width, px = (e.clientX - r.left) * sc, py = (e.clientY - r.top) * sc;
+    const dx = prev ? px - prev.x : 0, dy = prev ? py - prev.y : 0;
+    prev = { x: px, y: py };
+    const speed = Math.min(1, Math.hypot(dx, dy) / 30);
     const cx = px / CELL, cy = py / CELL, rad = RADIUS / CELL;
-    for (let y = Math.max(0, Math.floor(cy - rad)); y < Math.min(rows, Math.ceil(cy + rad)); y++)
-      for (let x = Math.max(0, Math.floor(cx - rad)); x < Math.min(cols, Math.ceil(cx + rad)); x++) {
-        const d = Math.hypot(x + 0.5 - cx, y + 0.5 - cy) / rad;
-        if (d < 1) { const k = y * cols + x; heat[k] = Math.max(heat[k], (1 - d * d) * (0.75 + Math.random() * 0.35)); }
-      }
+    const lx = Math.max(0, Math.floor(cx - rad)), hx = Math.min(cols - 1, Math.ceil(cx + rad));
+    const ly = Math.max(0, Math.floor(cy - rad)), hy = Math.min(rows - 1, Math.ceil(cy + rad));
+    for (let y = ly; y <= hy; y++) for (let x = lx; x <= hx; x++) {
+      const d = Math.hypot(x + 0.5 - cx, y + 0.5 - cy) / rad;
+      if (d >= 1) continue;
+      const k = y * cols + x, f = 1 - d * d;
+      heat[k] = Math.min(1, Math.max(heat[k], f * (0.45 + speed * 0.75)) + f * 0.08);
+      vx[k] += (dx / CELL) * f * 0.5; vy[k] += (dy / CELL) * f * 0.5;
+    }
+    x0 = Math.min(x0, lx); y0 = Math.min(y0, ly); x1 = Math.max(x1, hx); y1 = Math.max(y1, hy);
     if (!raf) raf = requestAnimationFrame(frame);
   }, { passive: true });
+  box.addEventListener('pointerleave', () => { prev = null; });
 })();
