@@ -840,6 +840,11 @@ if ($('copyEmail')) {
   bg.className = 'site-bg'; bg.setAttribute('aria-hidden', 'true');
   bg.innerHTML = '<span class="sb-blob b1"></span><span class="sb-blob b2"></span><span class="sb-blob b3"></span><div class="sb-grid"></div><span class="sb-glow"></span>';
   document.body.prepend(bg);
+  // CRT / VHS texture on top of everything: film grain, scanlines, a slow rolling band, soft vignette
+  const tex = document.createElement('div');
+  tex.className = 'crt-tex'; tex.setAttribute('aria-hidden', 'true');
+  tex.innerHTML = '<span class="ct-grain"></span><span class="ct-lines"></span><span class="ct-roll"></span><span class="ct-vig"></span>';
+  document.body.append(tex);
   if (reduceMotion() || !window.matchMedia('(hover: hover) and (pointer: fine)').matches) return;
   const glow = bg.querySelector('.sb-glow');
   let raf = 0, x = 0, y = 0;

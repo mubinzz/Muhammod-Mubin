@@ -987,3 +987,20 @@ body{background:transparent;}
   .pin-on .as-exp{top:39%;left:clamp(16px,2vw,32px);transform:translateY(-50%);}
 }
 @media (prefers-reduced-motion: reduce){ .pin-on .about-stage .as-card{animation:none;} }
+
+/* ===== CRT / VHS TEXTURE (idea from arcmarumo.com): grain, scanlines, rolling band, vignette ===== */
+.crt-tex{position:fixed;inset:0;z-index:90;pointer-events:none;overflow:hidden;}
+.crt-tex span{position:absolute;display:block;}
+.ct-grain{inset:-120px;opacity:.07;will-change:transform;animation:ct-grain .9s steps(1) infinite;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");}
+@keyframes ct-grain{0%{transform:translate(0,0);}20%{transform:translate(-37px,22px);}40%{transform:translate(28px,-41px);}60%{transform:translate(-19px,-12px);}80%{transform:translate(43px,31px);}}
+.ct-lines{inset:0;opacity:.9;animation:ct-flicker .12s steps(2) infinite;
+  background:repeating-linear-gradient(to bottom,transparent 0 2px,rgba(0,0,0,.24) 2px 3px,transparent 3px 4px),
+             repeating-linear-gradient(to right,rgba(255,70,90,.022) 0 1px,transparent 1px 3px);}
+@keyframes ct-flicker{0%{opacity:.86;}100%{opacity:.94;}}
+.ct-roll{left:0;right:0;top:0;height:34vh;will-change:transform;animation:ct-roll 7s linear infinite;
+  background:linear-gradient(to bottom,transparent,rgba(255,225,220,.03) 45%,rgba(255,225,220,.055) 50%,rgba(255,225,220,.03) 55%,transparent);}
+@keyframes ct-roll{from{transform:translateY(-34vh);}to{transform:translateY(100vh);}}
+.ct-vig{inset:0;background:radial-gradient(ellipse 125% 105% at 50% 50%,transparent 62%,rgba(0,0,0,.32) 100%);}
+@media (prefers-reduced-motion: reduce){ .ct-grain,.ct-lines,.ct-roll{animation:none;} .ct-roll{display:none !important;} }
+@media print{ .crt-tex{display:none;} }
