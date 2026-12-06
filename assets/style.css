@@ -1124,3 +1124,14 @@ html::-webkit-scrollbar,body::-webkit-scrollbar{width:0;height:0;display:none;}
 .beyond-panel{margin-top:clamp(24px,3vw,40px);opacity:0;transform:translateY(-8px);transition:opacity .25s cubic-bezier(.23,1,.32,1),transform .25s cubic-bezier(.23,1,.32,1);}
 .beyond-panel.open{opacity:1;transform:none;}
 @media (prefers-reduced-motion: reduce){ .beyond-panel{transition:none;transform:none;} }
+
+/* ===== Certificates -> footer: the name gives way to "Let's create something great." ===== */
+.hero-cta-line{display:none;}
+.pin-on .hero-pin{height:440vh;}
+@media (min-width:961px){
+  .pin-on .hero-pin .hero-name h1{opacity:calc(1 - var(--cta,0));transform:translateY(calc(var(--cta,0) * -18px));filter:blur(calc(var(--cta,0) * 8px));}
+  .hero-h1wrap{position:relative;}
+  .pin-on .hero-cta-line{display:flex;align-items:center;justify-content:center;gap:.25em;position:absolute;inset:0;margin:0;white-space:nowrap;
+    font-family:var(--font-display);font-weight:700;font-size:clamp(2rem,5.2vw,4.4rem);line-height:1.05;letter-spacing:-.03em;color:#fff;text-align:center;
+    opacity:var(--cta,0);transform:translateY(calc((1 - var(--cta,0)) * 22px));filter:blur(calc((1 - var(--cta,0)) * 8px));pointer-events:none;}
+}

@@ -920,6 +920,12 @@ if ($('copyEmail')) {
   const about = DATA.about || {};
   $('asBio').textContent = about.bio || '';
   $('heroNameTag').textContent = (DATA.hero && DATA.hero.tagline) || '';
+  const ctaLine = $('heroCtaLine');
+  if (ctaLine) {
+    const words = ((DATA.contact && DATA.contact.heading) || "Let's create something great.").trim().split(/\s+/);
+    const lastW = words.pop();
+    ctaLine.innerHTML = `${esc(words.join(' '))} <span class="gtext">${esc(lastW)}</span>`;
+  }
   $('asExp').innerHTML = (about.experience || []).map((e, i) =>
     `<li style="--i:${i}"><span class="t">${esc(e.title)}</span><span class="s">${esc(e.sub)}</span></li>`).join('');
   $('asFacts').innerHTML = (about.facts || []).map((f, i) =>
@@ -950,12 +956,15 @@ if ($('copyEmail')) {
     ps = ps < 0 ? target : ps + (target - ps) * Math.min(1, dt * 9);
     if (Math.abs(target - ps) < .0004) ps = target;
     const p = ps;
-    // run is 280vh: hero out 0-56vh, About in 48-112vh, then a crossfade with no
-    // empty moment: About out 150-176vh, photo out 150-166vh, awards in 156-190vh
-    const out = ease(clamp01(p / 0.2)), aboutOut = ease(clamp01((p - 0.536) / 0.093));
-    const inn = ease(clamp01((p - 0.171) / 0.229)) * (1 - aboutOut);
-    const photo = ease(clamp01((p - 0.536) / 0.057));
-    const aw = clamp01((p - 0.557) / 0.121), awE = 1 - Math.pow(1 - aw, 2.2);
+    // timings in vh of the pinned run (340vh): hero out 0-56, About in 48-112,
+    // About out 150-176, photo out 150-166, awards in 156-190, name to CTA 286-316
+    const v = p * run / Math.max(1, innerHeight) * 100, seg = (a, b) => clamp01((v - a) / (b - a));
+    const out = ease(seg(0, 56)), aboutOut = ease(seg(150, 176));
+    const inn = ease(seg(48, 112)) * (1 - aboutOut);
+    const photo = ease(seg(150, 166));
+    const aw = seg(156, 190), awE = 1 - Math.pow(1 - aw, 2.2);
+    const cta = ease(seg(286, 316));
+    pin.style.setProperty('--cta', cta.toFixed(4));
     pin.style.setProperty('--out', out.toFixed(4));
     pin.style.setProperty('--in', inn.toFixed(4));
     pin.style.setProperty('--ph', photo.toFixed(4));
@@ -975,7 +984,7 @@ if ($('copyEmail')) {
     on = want;
     document.documentElement.classList.toggle('pin-on', on);
     if (!on) {
-      pin.style.removeProperty('--out'); pin.style.removeProperty('--in'); pin.style.removeProperty('--aw'); pin.style.removeProperty('--ph'); ps = -1;
+      pin.style.removeProperty('--out'); pin.style.removeProperty('--in'); pin.style.removeProperty('--aw'); pin.style.removeProperty('--ph'); pin.style.removeProperty('--cta'); ps = -1;
       pin.classList.remove('hero-out', 'about-in', 'aw-in');
       if (header) header.style.transform = '';
       document.dispatchEvent(new CustomEvent('hero:fade', { detail: 0 })); lastFade = 0;
