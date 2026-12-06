@@ -758,5 +758,14 @@ body{background:transparent;}
   .scroll-progress{display:none !important;}
   @view-transition{navigation:none;}
 }
-/* keep the corner badge clear of the big name on wide screens */
-@media (min-width:961px){ .hero-orbit .hero-name{bottom:clamp(60px,6vw,84px);} }
+/* Header row on the home page: logo + availability left, Get in touch right */
+.site-header .wrap{gap:16px;}
+.header-cta{margin-left:auto;box-shadow:0 10px 24px -12px rgba(215,38,61,.7);}
+.js .site-header .header-cta{animation:m-rise .7s var(--ease-out) .3s backwards;}
+@media (max-width:600px){ .header-avail{display:inline-flex;font-size:.62rem;padding:5px 10px 5px 9px;gap:7px;} .header-cta{padding-inline:14px;font-size:.8rem;} }
+@media (max-width:420px){ .header-avail{display:none;} }
+/* smaller hero stats */
+.hero-orbit .hero-stats-side{width:160px;gap:10px;}
+.hero-stats-side .hero-stat{padding:12px 16px;}
+.hero-stats-side .hero-stat .val{font-size:1.3rem;}
+.hero-stats-side .hero-stat .lbl{font-size:.78rem;}
