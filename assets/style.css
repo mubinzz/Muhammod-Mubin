@@ -922,3 +922,4 @@ body{background:transparent;}
   .as-fact:nth-child(4){top:52%;}
   .hero-orbit .hero-name .eyebrow{top:0;margin-bottom:6px;}
 }
+.as-title{font-family:var(--font-mono);font-weight:600;color:var(--accent);letter-spacing:-.01em;}
