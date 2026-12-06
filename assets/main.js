@@ -219,6 +219,7 @@ function render() {
   // about
   setText('bioText', DATA.about.bio);
   setHTML('factTable', DATA.about.facts.map(f => `<div class="fact-row"><span class="k">${esc(f.k)}</span><span class="v">${esc(f.v)}</span></div>`).join(''));
+  setHTML('expList', (DATA.about.experience || []).map(e => `<li><span class="t">${esc(e.title)}</span><span class="s">${esc(e.sub)}</span></li>`).join(''));
   setHTML('chipRow', DATA.about.skills.map(s => `<span class="chip">${esc(s)}</span>`).join(''));
 
   // projects
@@ -913,6 +914,8 @@ if ($('copyEmail')) {
   const about = DATA.about || {};
   $('asBio').textContent = about.bio || '';
   $('heroNameTag').textContent = (DATA.hero && DATA.hero.tagline) || '';
+  $('asExp').innerHTML = (about.experience || []).map((e, i) =>
+    `<li style="--i:${i}"><span class="t">${esc(e.title)}</span><span class="s">${esc(e.sub)}</span></li>`).join('');
   $('asFacts').innerHTML = (about.facts || []).map((f, i) =>
     `<div class="as-fact" style="--i:${i}"><span class="k">${esc(f.k)}</span><span class="v">${esc(f.v)}</span></div>`).join('');
   const header = document.querySelector('.site-header');

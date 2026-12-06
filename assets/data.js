@@ -37,6 +37,15 @@ const DATA = {
       { k: "Mentoring",   v: "YouTube Channel" },
       { k: "Business",    v: "Robotics Components" }
     ],
+    // Education and roles, listed beside the photo in the About section.
+    // title = the main line (position), sub = the smaller line under it.
+    experience: [
+      { title: "Education",        sub: "Khulna University of Engineering and Technology" },
+      { title: "Owner & Founder",  sub: "RoboKart" },
+      { title: "Senior Executive", sub: "KUET Career Club" },
+      { title: "Junior Executive", sub: "Loop" },
+      { title: "Trainee Member",   sub: "Team Killo Flight" }
+    ],
     // Skill/tool chips shown under the facts table — add or remove entries freely.
     skills: ["ROS2", "PCB Design", "C++", "Embedded System", "SolidWorks", "Arduino", "OpenCV", "Python", "Raspberry Pi", "ESP32", "MATLAB", "SimuLink", "Control Systems", "Autonomous Driving"]
   },
