@@ -1073,3 +1073,9 @@ html::-webkit-scrollbar,body::-webkit-scrollbar{width:0;height:0;display:none;}
 @keyframes sb-grid-diag{from{transform:translate3d(0,0,0);}to{transform:translate3d(96px,96px,0);}}
 @media (prefers-reduced-motion: reduce){ .sb-grid{animation:none;} }
 @media (min-width:961px){ .pin-on .awards-stage{filter:blur(calc((1 - var(--aw,0)) * 5px));} }
+/* About: timeline a step in from the left edge, bio card a step in from the right */
+@media (min-width:961px){
+  .pin-on .about-stage{--rx:min(220px, calc(25vw - var(--fw) / 2 - 50px));}
+  .pin-on .about-stage .as-exp{left:clamp(36px,4.5vw,72px);}
+  .pin-on .about-stage .as-panel{right:calc(clamp(20px,3vw,52px) + 20px);}
+}
