@@ -961,3 +961,26 @@ body{background:transparent;}
   .as-fact:nth-child(2){left:calc(50% + 30px);}
   .as-fact:nth-child(5){left:calc(50% + 240px);top:6%;}
 }
+
+/* ===== ABOUT v3: roles top-left, facts on an even ring, floating bio card ===== */
+@keyframes panel-float{0%,100%{translate:0 6px;}50%{translate:0 -10px;}}
+@media (min-width:961px){
+  .pin-on .as-exp{top:clamp(28px,5vh,56px);transform:none;width:clamp(210px,20vw,280px);}
+  .pin-on .about-stage{--fw:clamp(165px,13vw,190px);--rx:min(230px, calc(26vw - var(--fw) / 2 - 50px));--ux:max(calc(var(--rx) * .6), calc(var(--fw) / 2 + 12px));}
+  .pin-on .about-stage .as-fact{width:var(--fw);padding:12px 16px;right:auto;margin-left:calc(var(--fw) / -2);margin-top:-34px;}
+  .pin-on .about-stage .as-fact:nth-child(1){left:calc(50% - var(--ux));top:12%;--dx:-60px;}
+  .pin-on .about-stage .as-fact:nth-child(2){left:calc(50% + var(--ux));top:12%;--dx:60px;}
+  .pin-on .about-stage .as-fact:nth-child(5){left:calc(50% + var(--rx));top:39%;--dx:60px;}
+  .pin-on .about-stage .as-fact:nth-child(6){left:calc(50% + var(--ux));top:63%;--dx:60px;}
+  .pin-on .about-stage .as-fact:nth-child(4){left:calc(50% - var(--ux));top:63%;--dx:-60px;}
+  .pin-on .about-stage .as-fact:nth-child(3){left:calc(50% - var(--rx));top:39%;--dx:-60px;}
+  .pin-on .about-stage .as-panel{right:clamp(20px,3vw,52px);width:min(330px,24vw);top:46%;padding:clamp(20px,2vw,28px);border-radius:22px;
+    background:linear-gradient(155deg,rgba(215,38,61,.2),rgba(18,7,11,.78) 55%,rgba(18,7,11,.7));border:1px solid rgba(255,90,110,.26);
+    box-shadow:inset 0 1px 0 rgba(255,150,160,.1),0 30px 60px -30px rgba(215,38,61,.7),0 0 0 1px rgba(0,0,0,.2);
+    -webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);animation:panel-float 8s ease-in-out infinite;}
+  .pin-on .about-stage .as-panel::before{content:"";position:absolute;left:28px;right:28px;top:-1px;height:1px;background:linear-gradient(90deg,transparent,rgba(255,120,130,.9),transparent);}
+  .pin-on .about-stage .as-panel::after{content:"";position:absolute;inset:-30% -20%;z-index:-1;border-radius:50%;background:radial-gradient(closest-side,rgba(215,38,61,.22),transparent);filter:blur(30px);pointer-events:none;}
+  .pin-on .about-stage .as-title{font-size:clamp(1.6rem,2.4vw,2.2rem);margin-bottom:12px;}
+  .pin-on .about-stage .as-bio{color:#d8c4c6;font-size:clamp(.86rem,1vw,.94rem);line-height:1.7;margin-bottom:20px;}
+}
+@media (prefers-reduced-motion: reduce){ .pin-on .about-stage .as-panel{animation:none;} }
