@@ -652,6 +652,8 @@ if ($('copyEmail')) {
   let intro = reduce ? 1 : 0, introStart = 0; // posters fly out from behind the photo on load
   let boost = 0, boostNow = 0;
   let angle = 0, vel = 0, speed = 0, paused = reduce, hovering = false, dragging = false, focusTarget = null;
+  let fade = 0; // 0..1 while the pinned hero hands over to the About stage
+  document.addEventListener('hero:fade', e => { fade = e.detail; drawWrapped(); });
   const BASE = 0.09; // radians per second, a slow drift
 
   const wrap = a => Math.atan2(Math.sin(a), Math.cos(a));
@@ -663,12 +665,12 @@ if ($('copyEmail')) {
       const sp = (i / N) * TAU + (angle + spinIn) / 2; // position along the loop
       const t = sp * 2;                               // two turns around the photo per loop
       const s = Math.sin(t), c = Math.cos(t);
-      const r = R * (0.3 + 0.7 * k);
+      const r = R * (0.3 + 0.7 * k) * (1 + fade * 0.7);
       const y = lift + Math.cos(sp) * amp * (0.35 + 0.65 * k);
       const el = posters[i];
       el.style.transform = `translate3d(${(r * s).toFixed(2)}px,${y.toFixed(2)}px,${(r * c - R).toFixed(2)}px) rotateY(${(s * 38).toFixed(2)}deg)`;
-      el.style.opacity = ((0.3 + 0.7 * (c + 1) / 2) * Math.min(1, k * 1.4)).toFixed(3);
-      const on = c > -0.25 && k > 0.9;
+      el.style.opacity = ((0.3 + 0.7 * (c + 1) / 2) * Math.min(1, k * 1.4) * (1 - fade)).toFixed(3);
+      const on = c > -0.25 && k > 0.9 && fade < 0.5;
       if (on !== live[i]) { live[i] = on; el.style.pointerEvents = on ? '' : 'none'; }
     }
     core.style.transform = `translate(-50%,-46%) translateZ(${-R}px)`;
@@ -894,4 +896,57 @@ if ($('copyEmail')) {
     track.style.animation = '';
     track.style.animationDelay = `${(at / d) * dur}s`;   // negative delay resumes mid-loop
   });
+})();
+
+
+/* ---------- home: pinned hero that hands over to the About stage ---------- */
+// On wide screens the opening screen stays put while you scroll: the photo,
+// the name, the badge and Get in touch hold still, the spinning cards, stats
+// and skills drift away, and the About text and fact boxes come in beside
+// the photo. After that the page scrolls on as normal. Phones and reduced
+// motion keep the ordinary layout with the About section below.
+(function initAboutStage() {
+  const pin = $('heroPin'), stage = $('aboutStage');
+  if (!pin || !stage || typeof DATA === 'undefined') return;
+  const about = DATA.about || {};
+  $('asBio').textContent = about.bio || '';
+  $('asLead').textContent = (DATA.hero && DATA.hero.tagline) || $('heroTagline')?.textContent || '';
+  $('asFacts').innerHTML = (about.facts || []).map((f, i) =>
+    `<div class="as-fact" style="--i:${i}"><span class="k">${esc(f.k)}</span><span class="v">${esc(f.v)}</span></div>`).join('');
+  const header = document.querySelector('.site-header');
+  const wide = matchMedia('(min-width: 961px)');
+  let on = false, raf = 0, lastFade = -1;
+  const clamp01 = v => Math.max(0, Math.min(1, v));
+  function update() {
+    raf = 0;
+    if (!on) return;
+    const top = pin.offsetTop, run = pin.offsetHeight - innerHeight;
+    const p = clamp01((scrollY - top) / Math.max(1, run));
+    const out = clamp01(p / 0.35), inn = clamp01((p - 0.3) / 0.4);
+    pin.style.setProperty('--out', out.toFixed(3));
+    pin.style.setProperty('--in', inn.toFixed(3));
+    pin.classList.toggle('hero-out', out > 0.5);
+    pin.classList.toggle('about-in', inn > 0.5);
+    if (Math.abs(out - lastFade) > 0.002) { lastFade = out; document.dispatchEvent(new CustomEvent('hero:fade', { detail: out })); }
+    // the header holds with the pinned screen, then leaves with it
+    if (header) header.style.transform = `translateY(${-Math.max(0, scrollY - (top + run))}px)`;
+  }
+  const req = () => { if (!raf) raf = requestAnimationFrame(update); };
+  function setMode() {
+    const want = wide.matches && !reduceMotion();
+    if (want === on) { req(); return; }
+    on = want;
+    document.documentElement.classList.toggle('pin-on', on);
+    if (!on) {
+      pin.style.removeProperty('--out'); pin.style.removeProperty('--in');
+      pin.classList.remove('hero-out', 'about-in');
+      if (header) header.style.transform = '';
+      document.dispatchEvent(new CustomEvent('hero:fade', { detail: 0 })); lastFade = 0;
+    }
+    req();
+  }
+  setMode();
+  wide.addEventListener('change', setMode);
+  addEventListener('scroll', req, { passive: true });
+  addEventListener('resize', req);
 })();
