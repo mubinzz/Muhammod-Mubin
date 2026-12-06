@@ -28,6 +28,8 @@ const ICONS = {
 };
 
 const $ = id => document.getElementById(id);
+const reduceMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const EASE_OUT = 'cubic-bezier(.22,1,.36,1)';
 const $$ = sel => Array.from(document.querySelectorAll(sel));
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]));
 const setText = (id, v) => { const el = $(id); if (el) el.textContent = v; };
@@ -138,17 +140,23 @@ function buildFilter({ bar, grid, note, options, nouns, matches }) {
   if (!bar) return;
   bar.innerHTML = options.map((o, i) =>
     `<button class="filter-btn" type="button" data-key="${esc(o.key)}" aria-pressed="${i === 0}">${esc(o.label)} <span class="n">${o.count}</span></button>`).join('');
-  function apply(key) {
+  function apply(key, animate) {
     let shown = 0;
     grid.querySelectorAll('.card').forEach(card => {
       const ok = key === '*' || matches(card, key);
       card.hidden = !ok;
-      if (ok) shown++;
+      if (ok) {
+        if (animate && card.animate && !reduceMotion()) {
+          card.animate([{ opacity: 0, transform: 'translateY(12px) scale(.98)' }, { opacity: 1, transform: 'none' }],
+            { duration: 320, delay: Math.min(shown, 8) * 40, easing: EASE_OUT, fill: 'backwards' });
+        }
+        shown++;
+      }
     });
     bar.querySelectorAll('.filter-btn').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.key === key)));
     if (note) note.textContent = `Showing ${shown} ${shown === 1 ? nouns[0] : nouns[1]}`;
   }
-  bar.addEventListener('click', e => { const b = e.target.closest('.filter-btn'); if (b) apply(b.dataset.key); });
+  bar.addEventListener('click', e => { const b = e.target.closest('.filter-btn'); if (b && b.getAttribute('aria-pressed') !== 'true') apply(b.dataset.key, true); });
   apply('*');
 }
 
@@ -353,9 +361,24 @@ function syncThemeButtons() {
 }
 $$('.theme-toggle').forEach(b => b.addEventListener('click', () => {
   const t = isDark() ? 'light' : 'dark';
-  root.setAttribute('data-theme', t);
-  try { localStorage.setItem('portfolio-theme', t); } catch (e) {}
-  syncThemeButtons();
+  const apply = () => {
+    root.setAttribute('data-theme', t);
+    try { localStorage.setItem('portfolio-theme', t); } catch (e) {}
+    syncThemeButtons();
+  };
+  // The new theme spreads out in a circle from the button, where supported.
+  if (!document.startViewTransition || reduceMotion()) { apply(); return; }
+  const r = b.getBoundingClientRect();
+  const x = r.left + r.width / 2, y = r.top + r.height / 2;
+  const end = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
+  root.classList.add('theme-vt');
+  const vt = document.startViewTransition(apply);
+  vt.ready.then(() => {
+    document.documentElement.animate(
+      { clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${end}px at ${x}px ${y}px)`] },
+      { duration: 550, easing: EASE_OUT, pseudoElement: '::view-transition-new(root)' });
+  }).catch(() => {});
+  vt.finished.finally(() => root.classList.remove('theme-vt'));
 }));
 darkMQ.addEventListener && darkMQ.addEventListener('change', syncThemeButtons);
 syncThemeButtons();
@@ -383,6 +406,22 @@ syncThemeButtons();
 
 /* ---------- scroll reveal ---------- */
 (function initReveal() {
+  // Every content block on every page reveals as it scrolls in, its cards
+  // and rows following one by one.
+  $$('main > section:not(.hero):not(.page-intro) > .wrap').forEach(w => w.classList.add('reveal'));
+  const groups = '.project-grid > .card, .comp-grid > .card, .paper-list > *, .feature-grid > *, .fact-row, .chip-row > .chip, .summary-strip > *, .contact-list > *, .filter-bar > *';
+  $$('.reveal').forEach(block => {
+    const seen = new Map();
+    block.querySelectorAll(groups).forEach(el => {
+      const n = seen.get(el.parentNode) || 0;
+      seen.set(el.parentNode, n + 1);
+      el.classList.add('stagger');
+      el.style.setProperty('--i', Math.min(n, 8));
+      // let go once arrived, so a later filter change doesn't replay it
+      el.addEventListener('animationend', () => el.classList.remove('stagger'), { once: true });
+    });
+  });
+
   const els = $$('.reveal');
   if (!('IntersectionObserver' in window)) { els.forEach(el => el.classList.add('in')); return; }
   const io = new IntersectionObserver(entries => {
@@ -483,4 +522,89 @@ syncThemeButtons();
     const dx = e.changedTouches[0].clientX - sx, dy = e.changedTouches[0].clientY - sy; sx = null;
     if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy)) show(dx < 0 ? i + 1 : i - 1);
   });
+})();
+
+
+/* =========================================================================
+   MOTION: small touches layered on top of the page. All of it is skipped
+   when the visitor asks for reduced motion.
+   ========================================================================= */
+(function initMotion() {
+  const reduce = reduceMotion();
+  const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+
+  // Hero stats enter one after another.
+  $$('.hero-stat').forEach((el, i) => el.style.setProperty('--i', i));
+
+  // Numbers count up once: hero stats on load, summary numbers when seen.
+  function countUp(el, delay) {
+    const m = /^(\d+)(.*)$/.exec(el.textContent.trim());
+    if (!m || reduce) return;
+    const target = +m[1], suffix = m[2], dur = 1100;
+    el.textContent = '0' + suffix;
+    setTimeout(() => {
+      const t0 = performance.now();
+      const tick = now => {
+        const p = Math.min(1, (now - t0) / dur);
+        el.textContent = Math.round(target * (1 - Math.pow(1 - p, 3))) + suffix;
+        if (p < 1) requestAnimationFrame(tick);
+      };
+      requestAnimationFrame(tick);
+    }, delay);
+  }
+  $$('.hero-stat .val').forEach((el, i) => countUp(el, 650 + i * 70));
+  const nums = $$('.summary-strip b');
+  if (nums.length && 'IntersectionObserver' in window) {
+    const io = new IntersectionObserver(es => es.forEach(e => {
+      if (e.isIntersecting) { countUp(e.target, 200); io.unobserve(e.target); }
+    }), { threshold: 0.6 });
+    nums.forEach(n => io.observe(n));
+  }
+
+  // Header firms up once the page has scrolled.
+  const header = document.querySelector('.site-header');
+  if (header) {
+    const onScroll = () => header.classList.toggle('scrolled', scrollY > 8);
+    addEventListener('scroll', onScroll, { passive: true }); onScroll();
+  }
+
+  // Thin reading-progress line along the top (CSS draws it).
+  const bar = document.createElement('div');
+  bar.className = 'scroll-progress'; bar.setAttribute('aria-hidden', 'true');
+  document.body.appendChild(bar);
+
+  if (reduce || !finePointer) return;
+
+  // A pill glides behind whichever nav link the pointer is on.
+  const nav = document.querySelector('.main-nav');
+  if (nav) {
+    const pill = document.createElement('span');
+    pill.className = 'nav-pill'; pill.setAttribute('aria-hidden', 'true');
+    nav.prepend(pill); nav.classList.add('has-pill');
+    let shown = false;
+    nav.addEventListener('pointerover', e => {
+      const a = e.target.closest('a'); if (!a) return;
+      if (!shown) pill.style.transition = 'opacity .2s ease';
+      pill.style.width = a.offsetWidth + 'px';
+      pill.style.transform = `translateX(${a.offsetLeft}px)`;
+      pill.style.opacity = '1';
+      if (!shown) { pill.offsetWidth; pill.style.transition = ''; shown = true; }
+    });
+    nav.addEventListener('pointerleave', () => { pill.style.opacity = '0'; shown = false; });
+  }
+
+  // Cards: the border lights up where the pointer is.
+  let raf = 0, last = null;
+  document.addEventListener('pointermove', e => {
+    last = e;
+    if (raf) return;
+    raf = requestAnimationFrame(() => {
+      raf = 0;
+      const card = last.target.closest && last.target.closest('.card');
+      if (!card) return;
+      const r = card.getBoundingClientRect();
+      card.style.setProperty('--mx', (last.clientX - r.left) + 'px');
+      card.style.setProperty('--my', (last.clientY - r.top) + 'px');
+    });
+  }, { passive: true });
 })();
