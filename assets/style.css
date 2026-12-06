@@ -1079,3 +1079,17 @@ html::-webkit-scrollbar,body::-webkit-scrollbar{width:0;height:0;display:none;}
   .pin-on .about-stage .as-exp{left:clamp(36px,4.5vw,72px);}
   .pin-on .about-stage .as-panel{right:calc(clamp(20px,3vw,52px) + 20px);}
 }
+/* About facts: a little larger and spread further from the photo */
+@media (min-width:961px){
+  .pin-on .about-stage{--fw:clamp(175px,14vw,205px);--rx:min(214px, calc(25vw - var(--fw) / 2 - 50px));--ux:max(calc(var(--rx) * .8), calc(var(--fw) / 2 + 12px));}
+  .pin-on .about-stage .as-fact{padding:14px 18px;margin-top:-40px;gap:5px;}
+  .pin-on .about-stage .as-fact .k{font-size:.72rem;}
+  .pin-on .about-stage .as-fact .v{font-size:.96rem;}
+  .pin-on .about-stage .as-fact:nth-child(1),.pin-on .about-stage .as-fact:nth-child(2){top:8%;}
+  .pin-on .about-stage .as-fact:nth-child(4),.pin-on .about-stage .as-fact:nth-child(6){top:67%;}
+}
+@media (min-width:961px) and (max-width:1199px){
+  .pin-on .about-stage{--fw:165px;}
+  .pin-on .about-stage .as-fact:nth-child(4),.pin-on .about-stage .as-fact:nth-child(6){top:62%;}
+  .pin-on .about-stage .as-fact:nth-child(3),.pin-on .about-stage .as-fact:nth-child(5){top:42%;}
+}
