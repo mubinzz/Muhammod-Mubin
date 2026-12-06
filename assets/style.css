@@ -1068,3 +1068,7 @@ body{background:transparent;}
 /* no visible page scrollbar (scrolling still works) */
 html{scrollbar-width:none;-ms-overflow-style:none;}
 html::-webkit-scrollbar,body::-webkit-scrollbar{width:0;height:0;display:none;}
+/* background grid: faster, clearly diagonal drift (two cells every 3.2s) */
+.sb-grid{animation:sb-grid-diag 3.2s linear infinite;}
+@keyframes sb-grid-diag{from{transform:translate3d(0,0,0);}to{transform:translate3d(96px,96px,0);}}
+@media (prefers-reduced-motion: reduce){ .sb-grid{animation:none;} }
