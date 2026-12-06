@@ -974,3 +974,151 @@ if ($('copyEmail')) {
   addEventListener('scroll', req, { passive: true });
   addEventListener('resize', req);
 })();
+
+
+/* ---------- home: certificates that twist past like paper (WebGL) ---------- */
+// Each certificate is a soft sheet travelling right to left. Away from the
+// centre the sheet twists around the horizontal axis and curls, so the row
+// reads as a spiralling ribbon; hovering a sheet flattens it and shows it
+// plainly. Falls back to the plain sliding row if WebGL isn't available.
+(function initAwardsSpiral() {
+  const stage = $('awardsStage'), wrap = $('awGl'), canvas = $('awCanvas'), pin = $('heroPin');
+  if (!stage || !canvas || !pin || typeof DATA === 'undefined') return;
+  const items = (DATA.competitions || []).filter(c => c.images && c.images.length);
+  if (!items.length) return;
+  const gl = canvas.getContext('webgl', { alpha: true, antialias: true, premultipliedAlpha: false });
+  if (!gl) return;
+  stage.classList.add('aw-has-gl');
+  const ticker = $('awTicker'), caption = $('awCaption');
+  const tick = items.map(c => `${c.title.toUpperCase()} · ${(c.place || 'CERTIFICATE').toUpperCase()}`).join('  ✦  ') + '  ✦  ';
+  ticker.textContent = tick + tick;
+
+  const vs = `
+attribute vec2 aPos;
+uniform vec2 uRes; uniform float uCx, uCw, uCh, uFlat, uZ, uTwist, uT;
+varying vec2 vUv; varying float vShade;
+void main(){
+  vUv = vec2(aPos.x + .5, .5 - aPos.y);
+  float x = uCx + aPos.x * uCw, y = aPos.y * uCh;
+  float flatZone = uCw * .55;
+  float d = sign(x) * max(0., abs(x) - flatZone) / uCw;
+  float th = d * uTwist * (1. - uFlat);
+  th += sin(x * .004 + uT * .6) * .18 * (1. - uFlat) * clamp(abs(d), 0., 1.);
+  float curl = clamp(abs(d), 0., 1.) * (1. - uFlat);
+  float z = -curl * aPos.x * aPos.x * uCw * .55 + curl * sin(aPos.y * 3.1416) * uCh * .12;
+  float c = cos(th), s = sin(th);
+  vec3 p = vec3(x, y * c - z * s, y * s + z * c + uZ);
+  vShade = abs(c);
+  float D = (uRes.y * .5) / tan(radians(15.));
+  float w = D - p.z;
+  gl_Position = vec4(p.x * D / w / (uRes.x * .5), p.y * D / w / (uRes.y * .5), -p.z / (D * 4.), 1.);
+}`;
+  const fs = `
+precision mediump float;
+uniform sampler2D uTex; uniform float uHas, uHover; uniform vec2 uUvScale;
+varying vec2 vUv; varying float vShade;
+void main(){
+  vec2 q = abs(vUv - .5) - (.5 - .035);
+  if (length(max(q, 0.)) > .035) discard;
+  vec2 uv = (vUv - .5) * uUvScale + .5;
+  vec3 col = uHas > .5 ? texture2D(uTex, uv).rgb : vec3(.16, .07, .09);
+  float sh = mix(.35, 1., vShade);
+  if (!gl_FrontFacing) col = mix(vec3(.78, .74, .72), col * .5, .18);
+  col *= sh;
+  col += vec3(.9, .2, .25) * .08 * (1. - vShade);
+  gl_FragColor = vec4(col, 1.);
+}`;
+  const sh = (t, src) => { const o = gl.createShader(t); gl.shaderSource(o, src); gl.compileShader(o); if (!gl.getShaderParameter(o, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(o)); return o; };
+  let prog;
+  try {
+    prog = gl.createProgram();
+    gl.attachShader(prog, sh(gl.VERTEX_SHADER, vs)); gl.attachShader(prog, sh(gl.FRAGMENT_SHADER, fs)); gl.linkProgram(prog);
+    if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(prog));
+  } catch (e) { stage.classList.remove('aw-has-gl'); return; }
+  gl.useProgram(prog);
+  // a finely divided sheet so it can bend
+  const SX = 48, SY = 18, verts = [], idx = [];
+  for (let j = 0; j <= SY; j++) for (let i = 0; i <= SX; i++) verts.push(i / SX - .5, .5 - j / SY);
+  for (let j = 0; j < SY; j++) for (let i = 0; i < SX; i++) { const a = j * (SX + 1) + i, b = a + 1, c = a + SX + 1, d = c + 1; idx.push(a, c, b, b, c, d); }
+  gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(verts), gl.STATIC_DRAW);
+  gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array(idx), gl.STATIC_DRAW);
+  const aPos = gl.getAttribLocation(prog, 'aPos'); gl.enableVertexAttribArray(aPos); gl.vertexAttribPointer(aPos, 2, gl.FLOAT, false, 0, 0);
+  const U = {}; ['uRes','uCx','uCw','uCh','uFlat','uZ','uTwist','uT','uTex','uHas','uHover','uUvScale'].forEach(n => U[n] = gl.getUniformLocation(prog, n));
+  gl.enable(gl.DEPTH_TEST); gl.clearColor(0, 0, 0, 0);
+
+  const cards = items.map(c => ({ c, tex: null, aspect: 4 / 3, flat: 0, z: 0 }));
+  cards.forEach(card => {
+    const img = new Image();
+    img.decoding = 'async';
+    img.onload = () => {
+      card.tex = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, card.tex);
+      gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, img);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+      card.aspect = img.naturalWidth / img.naturalHeight;
+    };
+    img.onerror = () => { if (!img.dataset.full) { img.dataset.full = 1; img.src = card.c.images[0]; } };
+    img.src = thumb(card.c.images[0]);
+  });
+
+  let W = 0, H = 0, cw = 300, ch = 216, gap = 360, offset = 0, speed = 70, vel = 70, last = 0, raf = 0, hover = -1, mx = -1e4, my = -1e4, scrollKick = 0, lastY = scrollY;
+  function resize() {
+    const r = wrap.getBoundingClientRect(), dpr = Math.min(devicePixelRatio || 1, 2);
+    W = r.width; H = r.height;
+    canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
+    gl.viewport(0, 0, canvas.width, canvas.height);
+    cw = Math.max(240, Math.min(380, W * .24)); ch = cw * .72; gap = cw * 1.16;
+  }
+  const wrapX = (x, L) => ((x % L) + L) % L;
+  function setCaption(i) {
+    if (!caption) return;
+    const c = i >= 0 ? cards[i].c : null;
+    const html = c ? `<span class="p">${esc([c.place, c.year].filter(Boolean).join(' · '))}</span><span class="t">${esc(c.title)}</span><span class="o">${esc(c.org || '')}</span>` : '';
+    if (caption.dataset.i !== String(i)) { caption.dataset.i = i; caption.innerHTML = html; caption.classList.toggle('on', !!c); }
+  }
+  function frame(t) {
+    raf = 0;
+    const aw = parseFloat(getComputedStyle(pin).getPropertyValue('--aw')) || 0;
+    if (aw <= .001 || !document.documentElement.classList.contains('pin-on')) { last = 0; return; }
+    const dt = last ? Math.min(.05, (t - last) / 1000) : 0; last = t;
+    if (W === 0) resize();
+    vel += ((hover >= 0 ? 0 : speed) - vel) * Math.min(1, dt * 4);
+    offset += (vel + scrollKick) * dt; scrollKick *= Math.pow(.02, dt);
+    const L = gap * cards.length;
+    // which sheet is under the pointer (centre line, pre-twist)
+    let h = -1;
+    const px = mx - W / 2, py = H / 2 - my;
+    cards.forEach((card, i) => {
+      card.x = wrapX(i * gap - offset + L / 2, L) - L / 2;
+      if (Math.abs(px - card.x) < cw * .55 && Math.abs(py) < ch * .6) h = i;
+    });
+    if (h !== hover) { hover = h; canvas.style.cursor = h >= 0 ? 'pointer' : ''; }
+    let near = 0; cards.forEach((c, i) => { if (Math.abs(c.x) < Math.abs(cards[near].x)) near = i; });
+    setCaption(hover >= 0 ? hover : near);
+    gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+    gl.uniform2f(U.uRes, W, H); gl.uniform1f(U.uTwist, 1.25); gl.uniform1f(U.uT, t / 1000);
+    const order = cards.map((c, i) => i).sort((a, b) => (a === hover) - (b === hover));
+    order.forEach(i => {
+      const card = cards[i], k = Math.min(1, dt * 7);
+      card.flat += ((i === hover ? 1 : 0) - card.flat) * k;
+      card.z += ((i === hover ? 60 : 0) - card.z) * k;
+      const s = 1 + card.flat * .14;
+      gl.uniform1f(U.uCx, card.x); gl.uniform1f(U.uCw, cw * s); gl.uniform1f(U.uCh, ch * s);
+      gl.uniform1f(U.uFlat, card.flat); gl.uniform1f(U.uZ, card.z); gl.uniform1f(U.uHover, card.flat);
+      const ca = cw / ch, ia = card.aspect;
+      gl.uniform2f(U.uUvScale, ia > ca ? ca / ia : 1, ia > ca ? 1 : ia / ca);
+      gl.uniform1f(U.uHas, card.tex ? 1 : 0);
+      if (card.tex) { gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, card.tex); gl.uniform1i(U.uTex, 0); }
+      gl.drawElements(gl.TRIANGLES, idx.length, gl.UNSIGNED_SHORT, 0);
+    });
+    loop();
+  }
+  const loop = () => { if (!raf) raf = requestAnimationFrame(frame); };
+  addEventListener('resize', () => { resize(); loop(); });
+  addEventListener('scroll', () => { const dy = scrollY - lastY; lastY = scrollY; scrollKick = Math.max(-900, Math.min(900, scrollKick + dy * 6)); loop(); }, { passive: true });
+  canvas.addEventListener('pointermove', e => { const r = canvas.getBoundingClientRect(); mx = e.clientX - r.left; my = e.clientY - r.top; });
+  canvas.addEventListener('pointerleave', () => { mx = my = -1e4; });
+  canvas.addEventListener('click', () => { if (hover >= 0) location.href = 'achievements.html'; });
+  resize(); loop();
+})();
