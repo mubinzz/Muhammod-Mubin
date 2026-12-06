@@ -579,7 +579,7 @@ body.lb-lock{overflow:hidden;}
 .orbit::before{content:"";position:absolute;left:50%;top:56%;width:min(1180px,96vw);height:min(300px,30vw);transform:translate(-50%,-50%);border-radius:50%;border:1px solid var(--line-strong);pointer-events:none;opacity:.6;
   -webkit-mask-image:linear-gradient(90deg,transparent,#000 18%,#000 82%,transparent);mask-image:linear-gradient(90deg,transparent,#000 18%,#000 82%,transparent);}
 /* fade at the bottom so the name always reads */
-.orbit::after{content:"";position:absolute;left:0;right:0;bottom:0;height:38%;z-index:2;pointer-events:none;background:linear-gradient(to bottom,transparent,color-mix(in srgb,var(--bg) 72%,transparent) 50%,color-mix(in srgb,var(--bg) 72%,transparent) 78%,transparent);}
+.orbit::after{content:"";position:absolute;left:0;right:0;bottom:0;height:24%;z-index:2;pointer-events:none;background:linear-gradient(to bottom,transparent,color-mix(in srgb,var(--bg) 72%,transparent) 50%,color-mix(in srgb,var(--bg) 72%,transparent) 78%,transparent);}
 .orbit-poster{--ps:clamp(112px,13vw,196px);position:absolute;left:calc(var(--ps) / -2);top:calc(var(--ps) * -0.66);width:var(--ps);height:calc(var(--ps) * 1.32);display:flex;flex-direction:column;border-radius:18px;overflow:hidden;cursor:pointer;
   background:var(--surface);border:1px solid var(--line-strong);box-shadow:0 24px 50px -22px rgba(0,0,0,.8);will-change:transform,opacity;backface-visibility:visible;color:var(--text);}
 .orbit-poster .op-media{display:block;flex:1;min-height:0;overflow:hidden;background:var(--surface-2);}

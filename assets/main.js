@@ -604,15 +604,16 @@ if ($('copyEmail')) {
     return el;
   });
 
-  // Cards ride a spiral (a helix) around the photo: as the spiral turns,
-  // each card circles and climbs, fades out at the top and comes back in
-  // at the bottom.
-  const N = posters.length, TURNS = 1.75, TAU = Math.PI * 2;
-  let R = 0, span = 0;
+  // Cards ride a closed spiral around the photo: two turns per loop, climbing
+  // on the first turn and coming back down on the second, so the path has
+  // no ends and no card ever has to fade in or out.
+  const N = posters.length, TAU = Math.PI * 2;
+  let R = 0, amp = 0, lift = 0;
   const measure = () => {
     const w = box.clientWidth, h = box.clientHeight;
     R = Math.min(600, Math.max(190, w * 0.4));
-    span = h * (w < 720 ? 0.8 : 0.82);
+    amp = h * (w < 720 ? 0.24 : 0.24);
+    lift = -h * 0.1;
     // the photo sits at the centre of the spiral (R behind the front), so it
     // is drawn larger to make up for perspective shrinking it
     const p = parseFloat(getComputedStyle(stage).perspective) || 1200;
@@ -621,26 +622,26 @@ if ($('copyEmail')) {
   measure(); addEventListener('resize', measure);
 
   let intro = reduce ? 1 : 0, introStart = 0; // posters fly out from behind the photo on load
+  let boost = 0, boostNow = 0;
   let angle = 0, vel = 0, speed = 0, paused = reduce, hovering = false, dragging = false, focusTarget = null;
   const BASE = 0.22; // radians per second, a slow drift
 
   const wrap = a => Math.atan2(Math.sin(a), Math.cos(a));
-  const frac = x => x - Math.floor(x);
-  const smooth = (e0, e1, x) => { const t = Math.min(1, Math.max(0, (x - e0) / (e1 - e0))); return t * t * (3 - 2 * t); };
+  const live = posters.map(() => true);
   function drawWrapped() {
     const k = 1 - Math.pow(1 - intro, 3);           // ease-out
     const spinIn = (1 - k) * 2.2;
     for (let i = 0; i < N; i++) {
-      const u = frac(i / N + (angle + spinIn) / (TURNS * TAU)); // 0 = bottom of the spiral, 1 = top
-      const t = wrap(u * TURNS * TAU);
+      const sp = (i / N) * TAU + (angle + spinIn) / 2; // position along the loop
+      const t = sp * 2;                               // two turns around the photo per loop
       const s = Math.sin(t), c = Math.cos(t);
-      const r = R * (0.62 + 0.38 * Math.sin(Math.PI * u)) * (0.3 + 0.7 * k); // widest in the middle
-      const y = (0.5 - u) * span * (0.35 + 0.65 * k);
-      const edge = smooth(0, 0.1, u) * (1 - smooth(0.88, 1, u));
+      const r = R * (0.3 + 0.7 * k);
+      const y = lift + Math.cos(sp) * amp * (0.35 + 0.65 * k);
       const el = posters[i];
-      el.style.transform = `translate3d(${(r * s).toFixed(1)}px,${y.toFixed(1)}px,${(r * c - R).toFixed(1)}px) rotateY(${(t * 0.4 * 57.2958).toFixed(2)}deg)`;
-      el.style.opacity = ((0.28 + 0.72 * (c + 1) / 2) * edge * Math.min(1, k * 1.4)).toFixed(3);
-      el.style.pointerEvents = c < -0.25 || edge < 0.6 || k < 0.9 ? 'none' : '';
+      el.style.transform = `translate3d(${(r * s).toFixed(2)}px,${y.toFixed(2)}px,${(r * c - R).toFixed(2)}px) rotateY(${(s * 38).toFixed(2)}deg)`;
+      el.style.opacity = ((0.3 + 0.7 * (c + 1) / 2) * Math.min(1, k * 1.4)).toFixed(3);
+      const on = c > -0.25 && k > 0.9;
+      if (on !== live[i]) { live[i] = on; el.style.pointerEvents = on ? '' : 'none'; }
     }
     core.style.transform = `translate(-50%,-46%) translateZ(${-R}px)`;
   }
@@ -657,9 +658,11 @@ if ($('copyEmail')) {
       angle += d * Math.min(1, dt * 8);
       if (Math.abs(d) < 0.002) focusTarget = null;
     } else if (!dragging) {
-      angle += (speed + vel) * dt;
-      vel *= Math.pow(0.04, dt); // inertia fades out
-      if (Math.abs(vel) < 0.001) vel = 0;
+      boostNow += (boost - boostNow) * Math.min(1, dt * 6); // ease scroll spin in
+      boost *= Math.pow(0.15, dt);                           // and let it fade out
+      angle += (speed + vel + boostNow) * dt;
+      vel *= Math.pow(0.08, dt); // drag inertia fades out
+      if (Math.abs(vel) < 0.0005) vel = 0;
     }
     drawWrapped();
     if (visible) loop();
@@ -675,7 +678,7 @@ if ($('copyEmail')) {
   addEventListener('scroll', () => {
     const dy = scrollY - lastY; lastY = scrollY;
     if (!visible || reduce) return;
-    vel = Math.max(-3, Math.min(3, vel + dy * 0.004));
+    boost = Math.max(-1.6, Math.min(1.6, boost + dy * 0.002));
     loop();
   }, { passive: true });
 
