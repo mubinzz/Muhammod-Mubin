@@ -925,3 +925,8 @@ body{background:transparent;}
 .as-title{font-family:var(--font-mono);font-weight:600;color:var(--accent);letter-spacing:-.01em;}
 /* the thin small eyebrow reads as a deeper red than the same colour at heading size; this shade matches it by eye */
 .as-title{color:#e04e60;}
+@media (min-width:961px){
+  .as-fact:nth-child(5){left:max(16px,calc(50% - 640px));top:29%;--dx:-60px;}
+  .as-fact:nth-child(6){left:calc(50% + 250px);top:63%;--dx:60px;}
+}
+.as-fact{--fi:clamp(0, calc(var(--in,0) * 1.9 - var(--i) * 0.15), 1);}

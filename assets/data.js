@@ -33,7 +33,9 @@ const DATA = {
       { k: "Based in",    v: "Khulna, Bangladesh" },              // v = the value shown, k = the label
       { k: "Focus",       v: "Robotics" },
       { k: "Currently",   v: "Learning ROS2" },
-      { k: "Open to",     v: "Designing any robotics projects" }
+      { k: "Open to",     v: "Designing any robotics projects" },
+      { k: "Mentoring",   v: "YouTube Channel" },
+      { k: "Business",    v: "Robotics Components" }
     ],
     // Skill/tool chips shown under the facts table — add or remove entries freely.
     skills: ["ROS2", "PCB Design", "C++", "Embedded System", "SolidWorks", "Arduino", "OpenCV", "Python", "Raspberry Pi", "ESP32", "MATLAB", "SimuLink", "Control Systems", "Autonomous Driving"]
