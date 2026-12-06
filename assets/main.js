@@ -585,9 +585,9 @@ if ($('copyEmail')) {
   const box = $('orbit3d'), ring = $('orbitRing');
   if (!box || !ring || typeof DATA === 'undefined') return;
   const items = DATA.projects.filter(p => (p.images || []).filter(Boolean).length);
-  if (items.length < 4) { box.closest('section').hidden = true; return; }
   const reduce = reduceMotion();
-  setText('orbitCount', (DATA.stats[0] && DATA.stats[0].value) || items.length);
+  const core = ring.querySelector('.orbit-core');
+  const stage = box.querySelector('.orbit-stage');
 
   const posters = items.map((p, i) => {
     const imgs = p.images.filter(Boolean);
@@ -607,33 +607,41 @@ if ($('copyEmail')) {
   const rows = posters.map((_, i) => ROWS[i % 4] + (((i * 37) % 10) - 5) / 50);
   let R = 0, rowGap = 0;
   const measure = () => {
-    const w = box.clientWidth;
-    R = Math.min(620, Math.max(230, w * 0.4));
-    rowGap = box.clientHeight * (w < 720 ? 0.25 : 0.28);
+    const w = box.clientWidth, h = box.clientHeight;
+    R = Math.min(640, Math.max(200, w * 0.42));
+    rowGap = h * (w < 720 ? 0.25 : 0.27);
+    // the photo sits at the centre of the circle (R behind the front), so it
+    // is drawn larger to make up for perspective shrinking it
+    const p = parseFloat(getComputedStyle(stage).perspective) || 1200;
+    core.style.height = Math.round(h * (w < 720 ? 0.66 : 0.78) * (p + R) / p) + 'px';
   };
   measure(); addEventListener('resize', measure);
 
+  let intro = reduce ? 1 : 0, introStart = 0; // posters fly out from behind the photo on load
   let angle = 0, vel = 0, speed = 0, paused = reduce, hovering = false, dragging = false, focusTarget = null;
   const BASE = 0.12; // radians per second, a slow drift
 
   // keep rotateY continuous: wrap t into (-PI, PI]
   const wrap = a => Math.atan2(Math.sin(a), Math.cos(a));
   function drawWrapped() {
+    const k = 1 - Math.pow(1 - intro, 3);           // ease-out
+    const r = R * (0.25 + 0.75 * k), spinIn = (1 - k) * 1.6;
     for (let i = 0; i < N; i++) {
-      const t = wrap(i * step + angle);
+      const t = wrap(i * step + angle + spinIn);
       const s = Math.sin(t), c = Math.cos(t);
       const el = posters[i];
-      el.style.transform = `translate3d(${(R * s).toFixed(1)}px,${(rows[i] * rowGap).toFixed(1)}px,${(R * c - R).toFixed(1)}px) rotateY(${(t * 0.4 * 57.2958).toFixed(2)}deg)`;
-      el.style.opacity = (0.28 + 0.72 * (c + 1) / 2).toFixed(3);
-      el.style.pointerEvents = c < -0.25 ? 'none' : '';
+      el.style.transform = `translate3d(${(r * s).toFixed(1)}px,${(rows[i] * rowGap * (0.4 + 0.6 * k)).toFixed(1)}px,${(r * c - R).toFixed(1)}px) rotateY(${(t * 0.4 * 57.2958).toFixed(2)}deg)`;
+      el.style.opacity = ((0.28 + 0.72 * (c + 1) / 2) * Math.min(1, k * 1.4)).toFixed(3);
+      el.style.pointerEvents = c < -0.25 || k < 0.9 ? 'none' : '';
     }
-    ring.querySelector('.orbit-core').style.transform = `translate(-50%,-50%) translateZ(${-R}px)`;
+    core.style.transform = `translate(-50%,-46%) translateZ(${-R}px)`;
   }
 
   let visible = false, raf = 0, last = 0;
   function frame(now) {
     raf = 0;
     const dt = Math.min(0.05, (now - (last || now)) / 1000); last = now;
+    if (intro < 1) { introStart = introStart || now; intro = Math.min(1, (now - introStart) / 1400); }
     const target = paused || hovering || dragging ? 0 : BASE;
     speed += (target - speed) * Math.min(1, dt * 3);
     if (focusTarget !== null) {
