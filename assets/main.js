@@ -575,3 +575,136 @@ if ($('copyEmail')) {
     });
   }, { passive: true });
 })();
+
+/* =========================================================================
+   PROJECT ORBIT: square posters of every project circle the project count.
+   It drifts on its own, spins with scroll and drag, slows under the pointer,
+   and a click opens that project's photos. Only runs while on screen.
+   ========================================================================= */
+(function initOrbit() {
+  const box = $('orbit3d'), ring = $('orbitRing');
+  if (!box || !ring || typeof DATA === 'undefined') return;
+  const items = DATA.projects.filter(p => (p.images || []).filter(Boolean).length);
+  if (items.length < 4) { box.closest('section').hidden = true; return; }
+  const reduce = reduceMotion();
+  setText('orbitCount', (DATA.stats[0] && DATA.stats[0].value) || items.length);
+
+  const posters = items.map((p, i) => {
+    const imgs = p.images.filter(Boolean);
+    const g = registerGallery(imgs, p.title);
+    const el = document.createElement('div');
+    el.className = 'orbit-poster';
+    el.innerHTML = `${imgTag(imgs[0], '', { eager: i < 6 })}<span class="op-title">${esc(p.title)}</span>`;
+    el.dataset.gallery = g; el.setAttribute('role', 'button'); el.tabIndex = 0;
+    el.setAttribute('aria-label', `Open photos of ${p.title}`);
+    el.querySelector('img').draggable = false;
+    ring.appendChild(el);
+    return el;
+  });
+
+  const N = posters.length, step = (Math.PI * 2) / N;
+  const ROWS = [-1, 1, -0.55, 0.6]; // loose rows that keep the middle clear for the count
+  const rows = posters.map((_, i) => ROWS[i % 4] + (((i * 37) % 10) - 5) / 50);
+  let R = 0, rowGap = 0;
+  const measure = () => {
+    const w = box.clientWidth;
+    R = Math.min(620, Math.max(230, w * 0.4));
+    rowGap = box.clientHeight * (w < 720 ? 0.25 : 0.28);
+  };
+  measure(); addEventListener('resize', measure);
+
+  let angle = 0, vel = 0, speed = 0, paused = reduce, hovering = false, dragging = false, focusTarget = null;
+  const BASE = 0.12; // radians per second, a slow drift
+
+  // keep rotateY continuous: wrap t into (-PI, PI]
+  const wrap = a => Math.atan2(Math.sin(a), Math.cos(a));
+  function drawWrapped() {
+    for (let i = 0; i < N; i++) {
+      const t = wrap(i * step + angle);
+      const s = Math.sin(t), c = Math.cos(t);
+      const el = posters[i];
+      el.style.transform = `translate3d(${(R * s).toFixed(1)}px,${(rows[i] * rowGap).toFixed(1)}px,${(R * c - R).toFixed(1)}px) rotateY(${(t * 0.4 * 57.2958).toFixed(2)}deg)`;
+      el.style.opacity = (0.28 + 0.72 * (c + 1) / 2).toFixed(3);
+      el.style.pointerEvents = c < -0.25 ? 'none' : '';
+    }
+    ring.querySelector('.orbit-core').style.transform = `translate(-50%,-50%) translateZ(${-R}px)`;
+  }
+
+  let visible = false, raf = 0, last = 0;
+  function frame(now) {
+    raf = 0;
+    const dt = Math.min(0.05, (now - (last || now)) / 1000); last = now;
+    const target = paused || hovering || dragging ? 0 : BASE;
+    speed += (target - speed) * Math.min(1, dt * 3);
+    if (focusTarget !== null) {
+      const d = wrap(focusTarget - angle);
+      angle += d * Math.min(1, dt * 8);
+      if (Math.abs(d) < 0.002) focusTarget = null;
+    } else if (!dragging) {
+      angle += (speed + vel) * dt;
+      vel *= Math.pow(0.04, dt); // inertia fades out
+      if (Math.abs(vel) < 0.001) vel = 0;
+    }
+    drawWrapped();
+    if (visible) loop();
+  }
+  const loop = () => { if (!raf) raf = requestAnimationFrame(frame); };
+  drawWrapped();
+  if ('IntersectionObserver' in window) {
+    new IntersectionObserver(es => es.forEach(e => { visible = e.isIntersecting; last = 0; if (visible) loop(); }), { rootMargin: '100px' }).observe(box);
+  } else { visible = true; loop(); }
+
+  // scroll adds spin (skipped under reduced motion)
+  let lastY = scrollY;
+  addEventListener('scroll', () => {
+    const dy = scrollY - lastY; lastY = scrollY;
+    if (!visible || reduce) return;
+    vel = Math.max(-3, Math.min(3, vel + dy * 0.004));
+    loop();
+  }, { passive: true });
+
+  // drag to spin, with a little inertia; a drag never counts as a click
+  let startX = 0, prevX = 0, prevT = 0, moved = 0, pid = null;
+  box.addEventListener('pointerdown', e => {
+    if (e.button !== 0) return;
+    pid = e.pointerId; startX = prevX = e.clientX; prevT = performance.now(); moved = 0; vel = 0; focusTarget = null;
+  });
+  box.addEventListener('pointermove', e => {
+    if (e.pointerId !== pid) return;
+    const dx = e.clientX - prevX, now = performance.now();
+    moved = Math.max(moved, Math.abs(e.clientX - startX));
+    if (!dragging && moved > 6) { dragging = true; box.classList.add('dragging'); try { box.setPointerCapture(pid); } catch (_) {} }
+    if (dragging) {
+      const da = dx / R;
+      angle += da;
+      vel = da / Math.max(0.008, (now - prevT) / 1000) * 0.6;
+      drawWrapped();
+    }
+    prevX = e.clientX; prevT = now;
+  });
+  const end = e => {
+    if (e.pointerId !== pid) return;
+    pid = null;
+    if (dragging) { dragging = false; box.classList.remove('dragging'); if (reduce) vel = 0; loop(); }
+  };
+  box.addEventListener('pointerup', end); box.addEventListener('pointercancel', end);
+  box.addEventListener('click', e => { if (moved > 6) { e.stopPropagation(); e.preventDefault(); moved = 0; } }, true);
+
+  // slow down under the pointer so a poster is easy to click
+  box.addEventListener('pointerover', e => { if (e.pointerType === 'mouse' && e.target.closest('.orbit-poster')) { hovering = true; loop(); } });
+  box.addEventListener('pointerout', e => { if (e.pointerType === 'mouse' && !e.relatedTarget?.closest?.('.orbit-poster')) { hovering = false; loop(); } });
+
+  // keyboard: a focused poster turns to the front
+  posters.forEach((el, i) => el.addEventListener('focus', () => { focusTarget = -i * step; loop(); }));
+
+  // pause button (motion that runs on its own needs a way to stop it)
+  const pauseBtn = $('orbitPause');
+  if (pauseBtn) {
+    pauseBtn.addEventListener('click', () => {
+      paused = !paused;
+      pauseBtn.setAttribute('aria-pressed', String(paused));
+      pauseBtn.querySelector('span').textContent = paused ? 'Play' : 'Pause';
+      loop();
+    });
+  }
+})();
