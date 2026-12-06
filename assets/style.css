@@ -844,3 +844,7 @@ body{background:transparent;}
 /* Availability badge in the red glass look (dot stays green) */
 .header-avail{background:linear-gradient(160deg,rgba(215,38,61,.22),rgba(30,8,14,.7) 70%);border:1px solid rgba(255,90,110,.32);color:#f3d6d6;box-shadow:inset 0 1px 0 rgba(255,140,150,.1),0 10px 24px -16px rgba(215,38,61,.7);}
 .orbit-poster .op-title{min-height:0;}
+/* eyebrow sits a little lower, away from the photo */
+.hero-orbit .hero-name .eyebrow{margin-bottom:0;position:relative;top:6px;}
+/* softer red on Get in touch */
+.header-cta{background:linear-gradient(100deg,#a8303d 0%,#b8414a 55%,#c25a43 100%);box-shadow:0 8px 20px -12px rgba(168,48,61,.55);}
