@@ -851,3 +851,11 @@ body{background:transparent;}
 /* pixel trail over the hero photo */
 .orbit-pixels{position:absolute;left:0;top:0;pointer-events:none;transform:translateZ(1px);-webkit-mask-image:linear-gradient(to bottom,#000 62%,transparent 92%);mask-image:linear-gradient(to bottom,#000 62%,transparent 92%);filter:blur(.7px);}
 @media (prefers-reduced-motion: reduce){ .orbit-pixels{display:none;} }
+/* Unbounded (the name's font) on the hero side panels, badge and button */
+.hero-stats-side .hero-stat .lbl,.hs-track .chip,.header-cta,.header-avail,.orbit-poster .op-title{font-family:var(--font-display);letter-spacing:0;}
+.hero-stats-side .hero-stat .lbl{font-size:.7rem;font-weight:500;line-height:1.4;}
+.hs-track .chip{font-size:.7rem;font-weight:500;}
+.header-avail{font-size:.66rem;font-weight:500;}
+.header-cta{font-size:.74rem;font-weight:600;}
+.orbit-poster .op-title{font-weight:600;}
+@media (max-width:600px){ .header-avail{font-size:.58rem;} .header-cta{font-size:.7rem;} }
