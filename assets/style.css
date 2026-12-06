@@ -899,3 +899,15 @@ body{background:transparent;}
   opacity:calc(1 - var(--out,0));transform:translateY(calc(var(--out,0) * 16px));filter:blur(calc(var(--out,0) * 4px));}
 .pin-on .hero-pin .hero-name{bottom:clamp(14px,2.4vh,30px);}
 .js.pin-on .hero .hero-name-tag{animation:m-rise .8s var(--ease-out) .5s backwards;}
+/* fact boxes spread around the photo */
+.as-facts{inset:0;width:auto;}
+.as-fact{right:auto;--dx:-60px;}
+.as-fact:nth-child(1){left:calc(50% - 480px);top:15%;}
+.as-fact:nth-child(2){left:calc(50% + 110px);top:5%;--dx:60px;}
+.as-fact:nth-child(3){left:calc(50% - 530px);top:56%;}
+.as-fact:nth-child(4){left:calc(50% - 30px);top:63%;--dx:60px;}
+.as-fact:nth-child(even){right:auto;}
+.as-fact{transform:translateX(calc((1 - var(--fi)) * var(--dx))) scale(calc(.9 + var(--fi) * .1));}
+.as-fact:nth-child(1){left:max(16px,calc(50% - 480px));}
+.as-fact:nth-child(3){left:max(16px,calc(50% - 530px));}
+.as-fact:nth-child(4){top:58%;}
