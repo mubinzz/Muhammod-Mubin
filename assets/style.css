@@ -923,3 +923,5 @@ body{background:transparent;}
   .hero-orbit .hero-name .eyebrow{top:0;margin-bottom:6px;}
 }
 .as-title{font-family:var(--font-mono);font-weight:600;color:var(--accent);letter-spacing:-.01em;}
+/* the thin small eyebrow reads as a deeper red than the same colour at heading size; this shade matches it by eye */
+.as-title{color:#e04e60;}
