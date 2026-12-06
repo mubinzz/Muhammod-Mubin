@@ -1072,3 +1072,4 @@ html::-webkit-scrollbar,body::-webkit-scrollbar{width:0;height:0;display:none;}
 .sb-grid{animation:sb-grid-diag 3.2s linear infinite;}
 @keyframes sb-grid-diag{from{transform:translate3d(0,0,0);}to{transform:translate3d(96px,96px,0);}}
 @media (prefers-reduced-motion: reduce){ .sb-grid{animation:none;} }
+@media (min-width:961px){ .pin-on .awards-stage{filter:blur(calc((1 - var(--aw,0)) * 5px));} }

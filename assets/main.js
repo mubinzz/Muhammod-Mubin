@@ -949,18 +949,19 @@ if ($('copyEmail')) {
     ps = ps < 0 ? target : ps + (target - ps) * Math.min(1, dt * 9);
     if (Math.abs(target - ps) < .0004) ps = target;
     const p = ps;
-    // run is 280vh: hero out 0-56vh, About in 48-112vh, About out 150-185vh,
-    // photo out 150-172vh (quick, before the sheets), awards in 188-238vh
-    const out = ease(clamp01(p / 0.2)), aboutOut = ease(clamp01((p - 0.536) / 0.125));
+    // run is 280vh: hero out 0-56vh, About in 48-112vh, then a crossfade with no
+    // empty moment: About out 150-176vh, photo out 150-166vh, awards in 156-190vh
+    const out = ease(clamp01(p / 0.2)), aboutOut = ease(clamp01((p - 0.536) / 0.093));
     const inn = ease(clamp01((p - 0.171) / 0.229)) * (1 - aboutOut);
-    const photo = ease(clamp01((p - 0.536) / 0.079)), aw = ease(clamp01((p - 0.671) / 0.179));
+    const photo = ease(clamp01((p - 0.536) / 0.057));
+    const aw = clamp01((p - 0.557) / 0.121), awE = 1 - Math.pow(1 - aw, 2.2);
     pin.style.setProperty('--out', out.toFixed(4));
     pin.style.setProperty('--in', inn.toFixed(4));
     pin.style.setProperty('--ph', photo.toFixed(4));
-    pin.style.setProperty('--aw', aw.toFixed(4));
+    pin.style.setProperty('--aw', awE.toFixed(4));
     pin.classList.toggle('hero-out', out > 0.5);
     pin.classList.toggle('about-in', inn > 0.5);
-    pin.classList.toggle('aw-in', aw > 0.5);
+    pin.classList.toggle('aw-in', awE > 0.5);
     if (Math.abs(out - lastFade) > 0.001) { lastFade = out; document.dispatchEvent(new CustomEvent('hero:fade', { detail: out })); }
     // the header holds with the pinned screen, then leaves with it
     if (header) header.style.transform = `translateY(${-Math.max(0, scrollY - (top + run))}px)`;
