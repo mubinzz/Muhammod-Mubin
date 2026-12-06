@@ -70,26 +70,52 @@ function dotsFor(imgs) {
 }
 const photoCount = n => `<span class="photo-count" aria-hidden="true">${ICONS.images}${n > 1 ? `${n} photos` : 'View'}</span>`;
 
-// On devices with a mouse, hovering a card cycles through its photos.
+// Hovering a card (or a long press on touch) runs through its photos: each
+// new photo wipes in from the left behind a red light sweep, and the cover
+// comes back when the pointer leaves.
+const loadImg = img => { if (img && img.dataset.src) { img.src = img.dataset.src; img.removeAttribute('data-src'); } };
+function photoCycler(box, layers, { dots = [], interval = 1300, onIndex } = {}) {
+  if (layers.length < 2) return null;
+  let idx = 0, timer = null, pressTimer = null, pressPlayed = false;
+  box.classList.add('cyc');
+  const sweep = document.createElement('span');
+  sweep.className = 'cyc-sweep'; sweep.setAttribute('aria-hidden', 'true');
+  box.appendChild(sweep);
+  function show(i) {
+    const prev = idx; idx = i;
+    layers.forEach((l, j) => { l.classList.toggle('active', j === i); l.classList.toggle('prev', j === prev && j !== i); });
+    loadImg(layers[i].tagName === 'IMG' ? layers[i] : layers[i].querySelector('img'));
+    dots.forEach((d, j) => d.classList.toggle('active', j === i));
+    box.classList.remove('cyc-go'); void box.offsetWidth; box.classList.add('cyc-go');
+    if (onIndex) onIndex(i);
+  }
+  function start() {
+    if (timer || reduceMotion()) return;
+    layers.forEach(l => loadImg(l.tagName === 'IMG' ? l : l.querySelector('img')));
+    show((idx + 1) % layers.length);
+    timer = setInterval(() => show((idx + 1) % layers.length), interval);
+  }
+  function stop() {
+    clearTimeout(pressTimer); pressTimer = null;
+    if (!timer) return;
+    clearInterval(timer); timer = null;
+    if (idx !== 0) show(0);
+  }
+  box.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') start(); });
+  box.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') stop(); });
+  // touch: hold for a moment to play the photos, let go to stop
+  box.addEventListener('pointerdown', e => { if (e.pointerType !== 'mouse') { pressPlayed = false; pressTimer = setTimeout(() => { pressPlayed = true; start(); }, 380); } });
+  ['pointerup', 'pointercancel'].forEach(ev => box.addEventListener(ev, e => { if (e.pointerType !== 'mouse') stop(); }));
+  box.addEventListener('pointermove', e => { if (e.pointerType !== 'mouse' && pressTimer && !timer && (Math.abs(e.movementX) + Math.abs(e.movementY) > 4)) { clearTimeout(pressTimer); pressTimer = null; } });
+  box.addEventListener('contextmenu', e => { if (timer || pressPlayed) e.preventDefault(); });
+  // a long press that played the photos does not also open the card
+  box.addEventListener('click', e => { if (pressPlayed) { e.preventDefault(); e.stopPropagation(); pressPlayed = false; } }, true);
+  return { start, stop };
+}
 function initSlideshows(root) {
-  if (!window.matchMedia('(hover: hover)').matches) return;
   root.querySelectorAll('.media[data-gallery]').forEach(media => {
     const slides = Array.from(media.querySelectorAll('.slide'));
-    const dots = Array.from(media.querySelectorAll('.dots span'));
-    if (slides.length < 2) return;
-    let idx = 0, timer = null;
-    function show(i) {
-      slides.forEach((s, j) => s.classList.toggle('active', j === i));
-      dots.forEach((d, j) => d.classList.toggle('active', j === i));
-      const img = slides[i].querySelector('img[data-src]');
-      if (img) { img.src = img.dataset.src; img.removeAttribute('data-src'); }
-      media.dataset.current = i;
-    }
-    media.addEventListener('mouseenter', () => {
-      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-      timer = setInterval(() => { idx = (idx + 1) % slides.length; show(idx); }, 1200);
-    });
-    media.addEventListener('mouseleave', () => { clearInterval(timer); idx = 0; show(0); });
+    photoCycler(media, slides, { dots: Array.from(media.querySelectorAll('.dots span')), onIndex: i => { media.dataset.current = i; } });
   });
 }
 
@@ -599,10 +625,11 @@ if ($('copyEmail')) {
     const el = document.createElement('a');
     el.className = 'orbit-poster';
     el.href = projectUrl(p);
-    el.innerHTML = `<span class="op-media">${imgTag(imgs[0], '', { eager: i < 6 })}</span><span class="op-body">${p.tag ? `<span class="op-tag">${esc(p.tag)}</span>` : ''}<span class="op-title">${esc(p.title)}</span></span>`;
+    el.innerHTML = `<span class="op-media">${imgs.map((src, j) => imgTag(src, '', { eager: j === 0 && i < 6, deferred: j > 0 }).replace('<img ', `<img class="op-slide${j === 0 ? ' active' : ''}" `)).join('')}</span><span class="op-body">${p.tag ? `<span class="op-tag">${esc(p.tag)}</span>` : ''}<span class="op-title">${esc(p.title)}</span></span>`;
     el.draggable = false;
-    el.querySelector('img').draggable = false;
+    el.querySelectorAll('img').forEach(im => { im.draggable = false; });
     ring.appendChild(el);
+    photoCycler(el.querySelector('.op-media'), Array.from(el.querySelectorAll('.op-slide')), { interval: 1200 });
     return el;
   });
 
