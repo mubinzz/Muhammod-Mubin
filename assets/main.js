@@ -1360,3 +1360,32 @@ void main(){
   });
 })();
 
+
+/* ---------- custom cursor: a simple triangle that tilts red over links ---------- */
+// Follows the mouse directly (no easing, so it never trails behind) and only
+// on devices with a real mouse. Text fields keep the normal text cursor.
+(function initCursor() {
+  if (!matchMedia('(hover: hover) and (pointer: fine)').matches) return;
+  const el = document.createElement('div');
+  el.className = 'm-cursor is-hidden'; el.setAttribute('aria-hidden', 'true');
+  el.innerHTML = '<svg viewBox="0 0 32 32"><polygon points="1,1 29,9.8 13.3,13.3 9.8,29"/></svg>';
+  document.body.appendChild(el);
+  document.documentElement.classList.add('has-cursor');
+  const LINK = 'a,button,[role="button"],label,select,summary,[data-gallery],.orbit-poster,.aw-gl canvas.on-sheet';
+  const TEXT = 'input,textarea,select,[contenteditable="true"]';
+  let link = false, hidden = true;
+  addEventListener('pointermove', e => {
+    if (e.pointerType !== 'mouse') { if (!hidden) { hidden = true; el.classList.add('is-hidden'); } return; }
+    el.style.transform = `translate3d(${e.clientX}px,${e.clientY}px,0)`;
+    const t = e.target instanceof Element ? e.target : null;
+    const overText = !!(t && t.closest(TEXT));
+    if (overText !== hidden) { hidden = overText; el.classList.toggle('is-hidden', hidden); }
+    const l = !!(t && t.closest(LINK));
+    if (l !== link) { link = l; el.classList.toggle('is-link', l); }
+  }, { passive: true });
+  addEventListener('pointerdown', e => { if (e.pointerType === 'mouse') el.classList.add('is-down'); }, { passive: true });
+  addEventListener('pointerup', () => el.classList.remove('is-down'), { passive: true });
+  document.documentElement.addEventListener('mouseleave', () => { hidden = true; el.classList.add('is-hidden'); });
+  addEventListener('blur', () => { hidden = true; el.classList.add('is-hidden'); });
+})();
+

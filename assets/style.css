@@ -1276,15 +1276,19 @@ html::-webkit-scrollbar,body::-webkit-scrollbar{width:0;height:0;display:none;}
 @keyframes ty-blink{50%{opacity:0;}}
 @media (prefers-reduced-motion: reduce){ .ty-cursor{display:none;} }
 
-/* ===== custom cursor: a red targeting reticle (pure CSS, no script, no lag) =====
-   Only for a real mouse; touch screens never see it. Text fields keep the
-   normal I-beam. Links and buttons show a "locked on" bracket version;
-   draggable things (hero cards, certificate strip) show side arrows. */
-@media (hover:hover) and (pointer:fine){
-  html,body{cursor:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%2232%22 height=%2232%22 viewBox=%220 0 32 32%22%3E%3Cg fill=%22none%22 stroke=%22%23000%22 stroke-opacity=%22.55%22 stroke-width=%223.2%22 stroke-linecap=%22round%22%3E%3Ccircle cx=%2216%22 cy=%2216%22 r=%228%22/%3E%3Cpath d=%22M16 2.5v6M16 23.5v6M2.5 16h6M23.5 16h6%22/%3E%3C/g%3E%3Cg fill=%22none%22 stroke=%22%23ff5a6e%22 stroke-width=%221.6%22 stroke-linecap=%22round%22%3E%3Ccircle cx=%2216%22 cy=%2216%22 r=%228%22/%3E%3Cpath d=%22M16 2.5v6M16 23.5v6M2.5 16h6M23.5 16h6%22/%3E%3C/g%3E%3Ccircle cx=%2216%22 cy=%2216%22 r=%221.8%22 fill=%22%23fff%22 stroke=%22%23000%22 stroke-opacity=%22.5%22 stroke-width=%22.8%22/%3E%3C/svg%3E") 16 16,crosshair;}
-  html body :is(a,button,[role="button"],label,select,summary,.btn,.icon-btn,.filter-btn,.lb-btn,.beyond-toggle,.aw-card,[data-gallery],.aw-gl canvas.on-sheet){cursor:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%2232%22 height=%2232%22 viewBox=%220 0 32 32%22%3E%3Cg fill=%22none%22 stroke=%22%23000%22 stroke-opacity=%22.55%22 stroke-width=%223.4%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M5 11V5h6M21 5h6v6M27 21v6h-6M11 27H5v-6%22/%3E%3C/g%3E%3Cg fill=%22none%22 stroke=%22%23ff5a6e%22 stroke-width=%221.8%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M5 11V5h6M21 5h6v6M27 21v6h-6M11 27H5v-6%22/%3E%3C/g%3E%3Ccircle cx=%2216%22 cy=%2216%22 r=%224.2%22 fill=%22%23ff5a6e%22 stroke=%22%23000%22 stroke-opacity=%22.5%22 stroke-width=%221%22/%3E%3Ccircle cx=%2216%22 cy=%2216%22 r=%221.5%22 fill=%22%23fff%22/%3E%3C/svg%3E") 16 16,pointer;}
-  html body :is(.orbit,.pin-on .aw-gl canvas){cursor:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%2232%22 height=%2232%22 viewBox=%220 0 32 32%22%3E%3Cg fill=%22none%22 stroke=%22%23000%22 stroke-opacity=%22.55%22 stroke-width=%223.2%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Ccircle cx=%2216%22 cy=%2216%22 r=%226%22/%3E%3Cpath d=%22M6 12l-4 4 4 4M26 12l4 4-4 4%22/%3E%3C/g%3E%3Cg fill=%22none%22 stroke=%22%23ff5a6e%22 stroke-width=%221.6%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Ccircle cx=%2216%22 cy=%2216%22 r=%226%22/%3E%3Cpath d=%22M6 12l-4 4 4 4M26 12l4 4-4 4%22/%3E%3C/g%3E%3Ccircle cx=%2216%22 cy=%2216%22 r=%221.8%22 fill=%22%23fff%22/%3E%3C/svg%3E") 16 16,grab;}
-  html body :is(.orbit.dragging,.aw-gl canvas.dragging,.orbit.dragging .orbit-poster){cursor:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%2232%22 height=%2232%22 viewBox=%220 0 32 32%22%3E%3Cg fill=%22none%22 stroke=%22%23000%22 stroke-opacity=%22.55%22 stroke-width=%223.2%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Ccircle cx=%2216%22 cy=%2216%22 r=%226%22/%3E%3Cpath d=%22M6 12l-4 4 4 4M26 12l4 4-4 4%22/%3E%3C/g%3E%3Cg fill=%22none%22 stroke=%22%23ff5a6e%22 stroke-width=%221.6%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Ccircle cx=%2216%22 cy=%2216%22 r=%226%22/%3E%3Cpath d=%22M6 12l-4 4 4 4M26 12l4 4-4 4%22/%3E%3C/g%3E%3Ccircle cx=%2216%22 cy=%2216%22 r=%221.8%22 fill=%22%23fff%22/%3E%3C/svg%3E") 16 16,grabbing;}
-  html body .orbit .orbit-poster,html body .aw-gl canvas.on-sheet{cursor:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%2232%22 height=%2232%22 viewBox=%220 0 32 32%22%3E%3Cg fill=%22none%22 stroke=%22%23000%22 stroke-opacity=%22.55%22 stroke-width=%223.4%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M5 11V5h6M21 5h6v6M27 21v6h-6M11 27H5v-6%22/%3E%3C/g%3E%3Cg fill=%22none%22 stroke=%22%23ff5a6e%22 stroke-width=%221.8%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M5 11V5h6M21 5h6v6M27 21v6h-6M11 27H5v-6%22/%3E%3C/g%3E%3Ccircle cx=%2216%22 cy=%2216%22 r=%224.2%22 fill=%22%23ff5a6e%22 stroke=%22%23000%22 stroke-opacity=%22.5%22 stroke-width=%221%22/%3E%3Ccircle cx=%2216%22 cy=%2216%22 r=%221.5%22 fill=%22%23fff%22/%3E%3C/svg%3E") 16 16,pointer;}
-  html body :is(input,textarea,[contenteditable="true"]){cursor:text;}
-}
+/* ===== custom cursor: a simple triangle pointer (modelled on animaticss.com) =====
+   Off-white triangle with a thin dark outline, 32px. Over links and buttons it
+   tilts and turns red; pressed, it inverts. Mouse only (html.has-cursor is set
+   in main.js); touch screens and text fields keep their normal cursor. */
+html.has-cursor,html.has-cursor *{cursor:none !important;}
+html.has-cursor :is(input,textarea,select,[contenteditable="true"]){cursor:auto !important;}
+html.has-cursor :is(input[type="text"],input[type="email"],input[type="search"],input[type="url"],input[type="tel"],textarea,[contenteditable="true"]){cursor:text !important;}
+.m-cursor{position:fixed;left:0;top:0;z-index:2147483000;pointer-events:none;will-change:transform;}
+.m-cursor svg{display:block;width:32px;height:32px;overflow:visible;transform-origin:0 0;transition:transform .2s ease-out;}
+.m-cursor polygon{fill:#f4f1f1;stroke:#1f1f1f;stroke-width:.8;stroke-linejoin:miter;stroke-miterlimit:10;transition:fill .15s ease-out;}
+.m-cursor.is-link svg{transform:rotate(-15deg);}
+.m-cursor.is-link polygon{fill:#ff5a6e;}
+.m-cursor.is-down polygon{fill:#1f1f1f;stroke:#f4f1f1;}
+.m-cursor.is-hidden{visibility:hidden;}
+@media (prefers-reduced-motion: reduce){ .m-cursor svg,.m-cursor polygon{transition:none;} }
+
