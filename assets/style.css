@@ -1000,11 +1000,8 @@ body{background:transparent;}
   background:repeating-linear-gradient(to bottom,transparent 0 2px,rgba(0,0,0,.24) 2px 3px,transparent 3px 4px),
              repeating-linear-gradient(to right,rgba(255,70,90,.022) 0 1px,transparent 1px 3px);}
 @keyframes ct-flicker{0%{opacity:.86;}100%{opacity:.94;}}
-.ct-roll{left:0;right:0;top:0;height:34vh;will-change:transform;animation:ct-roll 7s linear infinite;
-  background:linear-gradient(to bottom,transparent,rgba(255,225,220,.03) 45%,rgba(255,225,220,.055) 50%,rgba(255,225,220,.03) 55%,transparent);}
-@keyframes ct-roll{from{transform:translateY(-34vh);}to{transform:translateY(100vh);}}
 .ct-vig{inset:0;background:radial-gradient(ellipse 125% 105% at 50% 50%,transparent 62%,rgba(0,0,0,.32) 100%);}
-@media (prefers-reduced-motion: reduce){ .ct-grain,.ct-lines,.ct-roll{animation:none;} .ct-roll{display:none !important;} }
+@media (prefers-reduced-motion: reduce){ .ct-grain,.ct-lines{animation:none;} }
 @media print{ .crt-tex{display:none;} }
 
 /* ===== AWARDS STAGE: competitions & certificates loop behind the photo (pinned, wide screens) ===== */
@@ -1233,7 +1230,7 @@ html::-webkit-scrollbar,body::-webkit-scrollbar{width:0;height:0;display:none;}
 /* scroll hand-offs: fade and slide, no blur */
 .pin-on .hero-orbit .hero-stats-side,.pin-on .hero-orbit .hero-skills,.as-panel,.pin-on .hero-pin .orbit-core,.pin-on .awards-stage,.pin-on .hero-pin .awards-stage{filter:none;}
 /* each continuously moving layer gets its own GPU layer */
-.hs-track,.sb-grid,.sb-blob,.aurora,.ct-roll,.ct-grain{will-change:transform;}
+.hs-track,.sb-grid,.sb-blob,.aurora,.ct-grain{will-change:transform;}
 .ct-lines{will-change:opacity;}
 /* the certificate canvas fades its own edges (see the shader); only the ticker strip is masked */
 .pin-on .aw-has-gl .aw-gl{-webkit-mask-image:none;mask-image:none;}
@@ -1241,7 +1238,7 @@ html::-webkit-scrollbar,body::-webkit-scrollbar{width:0;height:0;display:none;}
 
 /* light mode: switched on automatically when the device can't keep up
    (html.lite, set in main.js). Same layout and colours, fewer moving layers. */
-.lite .crt-tex .ct-grain,.lite .crt-tex .ct-roll{display:none;}
+.lite .crt-tex .ct-grain{display:none;}
 .lite .ct-lines{animation:none;}
 .lite .sb-blob,.lite .aurora{animation:none;}
 .lite .sb-grid{animation-duration:6.4s;}

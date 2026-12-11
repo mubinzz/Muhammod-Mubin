@@ -891,7 +891,7 @@ if ($('copyEmail')) {
   // CRT / VHS texture on top of everything: film grain, scanlines, a slow rolling band, soft vignette
   const tex = document.createElement('div');
   tex.className = 'crt-tex'; tex.setAttribute('aria-hidden', 'true');
-  tex.innerHTML = '<span class="ct-grain"></span><span class="ct-lines"></span><span class="ct-roll"></span><span class="ct-vig"></span>';
+  tex.innerHTML = '<span class="ct-grain"></span><span class="ct-lines"></span><span class="ct-vig"></span>';
   document.body.append(tex);
   if (reduceMotion() || !window.matchMedia('(hover: hover) and (pointer: fine)').matches) return;
   const glow = bg.querySelector('.sb-glow');
