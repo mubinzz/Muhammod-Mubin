@@ -1250,3 +1250,10 @@ html::-webkit-scrollbar,body::-webkit-scrollbar{width:0;height:0;display:none;}
 /* light mode: the three drifting glow blobs become one still glow */
 .lite .sb-blob{display:none;}
 .lite .site-bg{background:radial-gradient(60vmax 60vmax at 10% 0%,rgba(230,40,70,.16),transparent 70%),radial-gradient(55vmax 55vmax at 100% 30%,rgba(255,140,60,.10),transparent 70%),radial-gradient(60vmax 60vmax at 40% 110%,rgba(190,30,90,.14),transparent 70%);}
+/* home header: "View all projects" over the hero and About, then "Get in touch" */
+.header-cta-swap{margin-left:auto;display:grid;justify-items:end;align-items:center;}
+.header-cta-swap .header-cta{grid-area:1/1;margin-left:0;transition:opacity .35s cubic-bezier(.23,1,.32,1),transform .35s cubic-bezier(.23,1,.32,1);}
+.header-cta-swap .hc-contact{opacity:0;transform:translateY(-6px);pointer-events:none;}
+.header-cta-swap.contact .hc-projects{opacity:0;transform:translateY(6px);pointer-events:none;}
+.header-cta-swap.contact .hc-contact{opacity:1;transform:none;pointer-events:auto;}
+@media (prefers-reduced-motion: reduce){ .header-cta-swap .header-cta{transition:none;} }

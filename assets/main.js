@@ -1263,3 +1263,36 @@ void main(){
   if (document.readyState === 'complete') run(); else addEventListener('load', run);
 })();
 
+
+/* ---------- home header: View all projects, then Get in touch ---------- */
+// Over the opening screen and the About stage the top-right button offers the
+// projects; from the certificates onward it becomes Get in touch.
+(function initHeaderSwap() {
+  const box = $('headerCtaSwap'), pin = $('heroPin');
+  if (!box) return;
+  const proj = box.querySelector('.hc-projects'), cont = box.querySelector('.hc-contact'), about = $('about');
+  let state = null, raf = 0;
+  function set(contact) {
+    if (contact === state) return; state = contact;
+    box.classList.toggle('contact', contact);
+    [[proj, !contact], [cont, contact]].forEach(([el, on]) => {
+      if (on) { el.removeAttribute('aria-hidden'); el.removeAttribute('tabindex'); }
+      else { el.setAttribute('aria-hidden', 'true'); el.setAttribute('tabindex', '-1'); }
+    });
+  }
+  function check() {
+    raf = 0;
+    if (document.documentElement.classList.contains('pin-on') && pin) {
+      set(pin.classList.contains('aw-in') || scrollY > pin.offsetTop + pin.offsetHeight - innerHeight);
+    } else {
+      const end = about && about.offsetHeight ? about : pin;   // phones: once the About section has scrolled by
+      set(!!end && end.getBoundingClientRect().bottom < innerHeight * 0.35);
+    }
+  }
+  const req = () => { if (!raf) raf = requestAnimationFrame(check); };
+  addEventListener('scroll', req, { passive: true }); addEventListener('resize', req);
+  // the pinned stage changes classes a frame after scrolling stops (eased progress)
+  if (pin && 'MutationObserver' in window) new MutationObserver(req).observe(pin, { attributes: true, attributeFilter: ['class'] });
+  check();
+})();
+
