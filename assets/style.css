@@ -1166,10 +1166,10 @@ html::-webkit-scrollbar,body::-webkit-scrollbar{width:0;height:0;display:none;}
    --tw is the edge's glow, strongest mid-way. */
 @media (min-width:961px){
   .pin-on .hero-pin .awards-stage{filter:none;
-    opacity:calc(min(1, var(--aw,0) * 6) * (1 - var(--cta,0)));
-    -webkit-clip-path:inset(0 0 0 calc((1 - var(--aw,0)) * 100%));clip-path:inset(0 0 0 calc((1 - var(--aw,0)) * 100%));}
+    opacity:calc(min(1, var(--aw,0) * 6) * (1 - var(--cta,0)));}
+  .pin-on .hero-pin.aw-wiping .awards-stage{-webkit-clip-path:inset(0 0 0 calc((1 - var(--aw,0)) * 100%));clip-path:inset(0 0 0 calc((1 - var(--aw,0)) * 100%));}
   .aw-wipe{display:none;}
-  .pin-on .aw-wipe{display:block;position:absolute;top:-9vh;bottom:-9vh;left:calc((1 - var(--aw,0)) * 100%);width:min(34vw,520px);z-index:5;pointer-events:none;
+  .pin-on .aw-wiping .aw-wipe{display:block;position:absolute;top:-9vh;bottom:-9vh;left:calc((1 - var(--aw,0)) * 100%);width:min(34vw,520px);z-index:5;pointer-events:none;
     opacity:var(--tw,0);
     background:linear-gradient(90deg,rgba(255,90,110,.95) 0,rgba(255,90,110,.95) 2px,rgba(215,38,61,.38) 3px,rgba(215,38,61,.12) 30%,transparent 100%);}
   .pin-on .aw-wipe::before{content:"";position:absolute;left:-1px;top:0;bottom:0;width:4px;background:#ffd0d4;filter:blur(1.5px);opacity:.85;}
@@ -1199,3 +1199,10 @@ html::-webkit-scrollbar,body::-webkit-scrollbar{width:0;height:0;display:none;}
   .pin-on .about-stage .as-panel{top:32%;}
   .pin-on .about-stage .as-bio{font-size:.8rem;line-height:1.55;}
 }
+/* the heading row (with "All achievements") sits above the certificate canvas so it can be clicked */
+@media (min-width:961px){ .pin-on .aw-head{z-index:3;} }
+/* smooth orbit: the card labels no longer blur what's behind them (a live blur on
+   13 moving 3D cards was re-rendered every frame and made the spin stutter);
+   a slightly denser red glass reads the same. Each card gets its own GPU layer. */
+.orbit-poster{will-change:transform,opacity;-webkit-backface-visibility:hidden;backface-visibility:hidden;}
+.orbit-poster .op-body{-webkit-backdrop-filter:none;backdrop-filter:none;background:linear-gradient(180deg,rgba(120,18,32,.72),rgba(80,10,22,.9));}

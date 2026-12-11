@@ -638,7 +638,7 @@ if ($('copyEmail')) {
   // on the first turn and coming back down on the second, so the path has
   // no ends and no card ever has to fade in or out.
   const N = posters.length, TAU = Math.PI * 2;
-  let R = 0, amp = 0, lift = 0;
+  let R = 0, amp = 0, lift = 0, tR = 0, tAmp = 0, tLift = 0, measured = false;
   const measure = () => {
     const w = box.clientWidth, h = box.clientHeight;
     R = Math.min(w > 1900 ? 720 : 600, Math.max(190, w * 0.4));
@@ -675,6 +675,16 @@ if ($('copyEmail')) {
     // is drawn larger to make up for perspective shrinking it
     const p = parseFloat(getComputedStyle(stage).perspective) || 1200;
     core.style.height = Math.round(h * (w < 720 ? 0.66 : 0.78) * (p + R) / p) + 'px';
+    // a re-measure (fonts arriving, a resize) glides to the new path instead of jumping
+    tR = R; tAmp = amp; tLift = lift;
+    if (measured) { R = cR; amp = cAmp; lift = cLift; } else { cR = R; cAmp = amp; cLift = lift; measured = true; }
+    core.style.transform = `translate(-50%,-46%) translateZ(${-tR}px)`;
+  };
+  let cR = 0, cAmp = 0, cLift = 0;
+  const settle = dt => {
+    const k = Math.min(1, dt * 3);
+    cR += (tR - cR) * k; cAmp += (tAmp - cAmp) * k; cLift += (tLift - cLift) * k;
+    R = cR; amp = cAmp; lift = cLift;
   };
   measure(); addEventListener('resize', measure);
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { measure(); drawWrapped(); });
@@ -704,7 +714,6 @@ if ($('copyEmail')) {
       const on = c > -0.25 && k > 0.9 && fade < 0.5;
       if (on !== live[i]) { live[i] = on; el.style.pointerEvents = on ? '' : 'none'; }
     }
-    core.style.transform = `translate(-50%,-46%) translateZ(${-R}px)`;
   }
   drawWrapped(); core.classList.add('placed'); // place the photo (and the cards) before the first paint, so nothing slides in
 
@@ -713,6 +722,7 @@ if ($('copyEmail')) {
     raf = 0;
     const dt = Math.min(0.05, (now - (last || now)) / 1000); last = now;
     if (intro < 1) { introStart = introStart || now; intro = Math.min(1, (now - introStart) / 1400); }
+    settle(dt);
     const target = paused || hovering || dragging ? 0 : BASE;
     speed += (target - speed) * Math.min(1, dt * 2);
     if (focusTarget !== null) {
@@ -996,11 +1006,13 @@ if ($('copyEmail')) {
     pin.style.setProperty('--in', inn.toFixed(4));
     pin.style.setProperty('--ph', photo.toFixed(4));
     pin.style.setProperty('--aw', awE.toFixed(4));
+    pin._aw = awE; // read by the certificate strip each frame without forcing a style recalc
     pin.style.setProperty('--ao', aboutOut.toFixed(4));
     pin.style.setProperty('--tw', Math.sin(Math.PI * awE).toFixed(4)); // wipe edge glow, only mid-transition
     pin.classList.toggle('hero-out', out > 0.5);
     pin.classList.toggle('about-in', inn > 0.5);
     pin.classList.toggle('aw-in', awE > 0.5);
+    pin.classList.toggle('aw-wiping', awE > 0.0005 && awE < 0.9995); // clip and wipe edge only while it moves, so the settled strip stays cheap to draw
     if (Math.abs(out - lastFade) > 0.001) { lastFade = out; document.dispatchEvent(new CustomEvent('hero:fade', { detail: out })); }
     // the header holds with the pinned screen, then leaves with it
     if (header) header.style.transform = `translateY(${-Math.max(0, scrollY - (top + run))}px)`;
@@ -1013,8 +1025,8 @@ if ($('copyEmail')) {
     on = want;
     document.documentElement.classList.toggle('pin-on', on);
     if (!on) {
-      pin.style.removeProperty('--out'); pin.style.removeProperty('--in'); pin.style.removeProperty('--aw'); pin.style.removeProperty('--ph'); pin.style.removeProperty('--cta'); pin.style.removeProperty('--ao'); pin.style.removeProperty('--tw'); ps = -1;
-      pin.classList.remove('hero-out', 'about-in', 'aw-in');
+      pin.style.removeProperty('--out'); pin.style.removeProperty('--in'); pin.style.removeProperty('--aw'); pin.style.removeProperty('--ph'); pin.style.removeProperty('--cta'); pin._aw = 0; pin.style.removeProperty('--ao'); pin.style.removeProperty('--tw'); ps = -1;
+      pin.classList.remove('hero-out', 'about-in', 'aw-in', 'aw-wiping');
       if (header) header.style.transform = '';
       document.dispatchEvent(new CustomEvent('hero:fade', { detail: 0 })); lastFade = 0;
     }
@@ -1130,7 +1142,7 @@ void main(){
   }
   function frame(t) {
     raf = 0;
-    const aw = parseFloat(getComputedStyle(pin).getPropertyValue('--aw')) || 0;
+    const aw = typeof pin._aw === 'number' ? pin._aw : (parseFloat(getComputedStyle(pin).getPropertyValue('--aw')) || 0);
     if (aw <= .001 || !document.documentElement.classList.contains('pin-on')) { last = 0; return; }
     const dt = last ? Math.min(.05, (t - last) / 1000) : 0; last = t;
     if (W === 0) resize();
