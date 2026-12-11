@@ -717,8 +717,6 @@ body{background:transparent;}
 .sb-grid{position:absolute;inset:-96px;background-image:linear-gradient(rgba(255,255,255,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.035) 1px,transparent 1px);background-size:96px 96px;animation:sb-grid 9s linear infinite;will-change:transform;
   -webkit-mask-image:radial-gradient(ellipse 75% 65% at 50% 40%,#000 20%,transparent 80%);mask-image:radial-gradient(ellipse 75% 65% at 50% 40%,#000 20%,transparent 80%);}
 @keyframes sb-grid{to{transform:translate(48px,48px);}}
-.sb-glow{position:absolute;left:0;top:0;width:520px;height:520px;margin:-260px 0 0 -260px;border-radius:50%;background:radial-gradient(circle,rgba(255,90,100,.10),transparent 65%);opacity:0;transition:opacity .4s ease;will-change:transform;}
-.site-bg.pointer .sb-glow{opacity:1;}
 
 /* ================= PROJECT DETAILS PAGE ================= */
 .project-card h3 a{transition:color .15s ease;}
@@ -1269,3 +1267,24 @@ html::-webkit-scrollbar,body::-webkit-scrollbar{width:0;height:0;display:none;}
   animation-iteration-count:1,infinite;animation-fill-mode:backwards,none;will-change:transform;-webkit-backface-visibility:hidden;backface-visibility:hidden;}
 @media (hover:hover) and (pointer:fine){ .hero-stats-side .hero-stat:hover{transform:none;} }
 @media (prefers-reduced-motion: reduce){ .js .hero .hero-stats-side .hero-stat{animation:none !important;} }
+/* typing effect for "Who I am?" (see initTyping) */
+.ty-wait{visibility:hidden;}
+.ty-rest{visibility:hidden;}
+.ty-cursor{display:inline-block;width:.08em;min-width:2px;height:1.05em;margin:0 .04em;vertical-align:-.15em;background:#ff5a6e;box-shadow:0 0 8px rgba(255,90,110,.7);animation:ty-blink 1s steps(1) infinite;}
+.ty-on:not(.ty-end) .ty-cursor{animation:none;}
+.ty-hide .ty-cursor{display:none;}
+@keyframes ty-blink{50%{opacity:0;}}
+@media (prefers-reduced-motion: reduce){ .ty-cursor{display:none;} }
+
+/* ===== custom cursor: a red targeting reticle (pure CSS, no script, no lag) =====
+   Only for a real mouse; touch screens never see it. Text fields keep the
+   normal I-beam. Links and buttons show a "locked on" bracket version;
+   draggable things (hero cards, certificate strip) show side arrows. */
+@media (hover:hover) and (pointer:fine){
+  html,body{cursor:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%2232%22 height=%2232%22 viewBox=%220 0 32 32%22%3E%3Cg fill=%22none%22 stroke=%22%23000%22 stroke-opacity=%22.55%22 stroke-width=%223.2%22 stroke-linecap=%22round%22%3E%3Ccircle cx=%2216%22 cy=%2216%22 r=%228%22/%3E%3Cpath d=%22M16 2.5v6M16 23.5v6M2.5 16h6M23.5 16h6%22/%3E%3C/g%3E%3Cg fill=%22none%22 stroke=%22%23ff5a6e%22 stroke-width=%221.6%22 stroke-linecap=%22round%22%3E%3Ccircle cx=%2216%22 cy=%2216%22 r=%228%22/%3E%3Cpath d=%22M16 2.5v6M16 23.5v6M2.5 16h6M23.5 16h6%22/%3E%3C/g%3E%3Ccircle cx=%2216%22 cy=%2216%22 r=%221.8%22 fill=%22%23fff%22 stroke=%22%23000%22 stroke-opacity=%22.5%22 stroke-width=%22.8%22/%3E%3C/svg%3E") 16 16,crosshair;}
+  html body :is(a,button,[role="button"],label,select,summary,.btn,.icon-btn,.filter-btn,.lb-btn,.beyond-toggle,.aw-card,[data-gallery],.aw-gl canvas.on-sheet){cursor:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%2232%22 height=%2232%22 viewBox=%220 0 32 32%22%3E%3Cg fill=%22none%22 stroke=%22%23000%22 stroke-opacity=%22.55%22 stroke-width=%223.4%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M5 11V5h6M21 5h6v6M27 21v6h-6M11 27H5v-6%22/%3E%3C/g%3E%3Cg fill=%22none%22 stroke=%22%23ff5a6e%22 stroke-width=%221.8%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M5 11V5h6M21 5h6v6M27 21v6h-6M11 27H5v-6%22/%3E%3C/g%3E%3Ccircle cx=%2216%22 cy=%2216%22 r=%224.2%22 fill=%22%23ff5a6e%22 stroke=%22%23000%22 stroke-opacity=%22.5%22 stroke-width=%221%22/%3E%3Ccircle cx=%2216%22 cy=%2216%22 r=%221.5%22 fill=%22%23fff%22/%3E%3C/svg%3E") 16 16,pointer;}
+  html body :is(.orbit,.pin-on .aw-gl canvas){cursor:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%2232%22 height=%2232%22 viewBox=%220 0 32 32%22%3E%3Cg fill=%22none%22 stroke=%22%23000%22 stroke-opacity=%22.55%22 stroke-width=%223.2%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Ccircle cx=%2216%22 cy=%2216%22 r=%226%22/%3E%3Cpath d=%22M6 12l-4 4 4 4M26 12l4 4-4 4%22/%3E%3C/g%3E%3Cg fill=%22none%22 stroke=%22%23ff5a6e%22 stroke-width=%221.6%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Ccircle cx=%2216%22 cy=%2216%22 r=%226%22/%3E%3Cpath d=%22M6 12l-4 4 4 4M26 12l4 4-4 4%22/%3E%3C/g%3E%3Ccircle cx=%2216%22 cy=%2216%22 r=%221.8%22 fill=%22%23fff%22/%3E%3C/svg%3E") 16 16,grab;}
+  html body :is(.orbit.dragging,.aw-gl canvas.dragging,.orbit.dragging .orbit-poster){cursor:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%2232%22 height=%2232%22 viewBox=%220 0 32 32%22%3E%3Cg fill=%22none%22 stroke=%22%23000%22 stroke-opacity=%22.55%22 stroke-width=%223.2%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Ccircle cx=%2216%22 cy=%2216%22 r=%226%22/%3E%3Cpath d=%22M6 12l-4 4 4 4M26 12l4 4-4 4%22/%3E%3C/g%3E%3Cg fill=%22none%22 stroke=%22%23ff5a6e%22 stroke-width=%221.6%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Ccircle cx=%2216%22 cy=%2216%22 r=%226%22/%3E%3Cpath d=%22M6 12l-4 4 4 4M26 12l4 4-4 4%22/%3E%3C/g%3E%3Ccircle cx=%2216%22 cy=%2216%22 r=%221.8%22 fill=%22%23fff%22/%3E%3C/svg%3E") 16 16,grabbing;}
+  html body .orbit .orbit-poster,html body .aw-gl canvas.on-sheet{cursor:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%2232%22 height=%2232%22 viewBox=%220 0 32 32%22%3E%3Cg fill=%22none%22 stroke=%22%23000%22 stroke-opacity=%22.55%22 stroke-width=%223.4%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M5 11V5h6M21 5h6v6M27 21v6h-6M11 27H5v-6%22/%3E%3C/g%3E%3Cg fill=%22none%22 stroke=%22%23ff5a6e%22 stroke-width=%221.8%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M5 11V5h6M21 5h6v6M27 21v6h-6M11 27H5v-6%22/%3E%3C/g%3E%3Ccircle cx=%2216%22 cy=%2216%22 r=%224.2%22 fill=%22%23ff5a6e%22 stroke=%22%23000%22 stroke-opacity=%22.5%22 stroke-width=%221%22/%3E%3Ccircle cx=%2216%22 cy=%2216%22 r=%221.5%22 fill=%22%23fff%22/%3E%3C/svg%3E") 16 16,pointer;}
+  html body :is(input,textarea,[contenteditable="true"]){cursor:text;}
+}

@@ -891,21 +891,14 @@ if ($('copyEmail')) {
 (function initBackground() {
   const bg = document.createElement('div');
   bg.className = 'site-bg'; bg.setAttribute('aria-hidden', 'true');
-  bg.innerHTML = '<span class="sb-blob b1"></span><span class="sb-blob b2"></span><span class="sb-blob b3"></span><div class="sb-grid"></div><span class="sb-glow"></span>';
+  bg.innerHTML = '<span class="sb-blob b1"></span><span class="sb-blob b2"></span><span class="sb-blob b3"></span><div class="sb-grid"></div>';
   document.body.prepend(bg);
+  // (the red glow that used to follow the mouse is gone; the cursor itself is a CSS reticle)
   // CRT / VHS texture on top of everything: film grain, scanlines, soft vignette
   const tex = document.createElement('div');
   tex.className = 'crt-tex'; tex.setAttribute('aria-hidden', 'true');
   tex.innerHTML = '<span class="ct-grain"></span><span class="ct-lines"></span><span class="ct-vig"></span>';
   document.body.append(tex);
-  if (reduceMotion() || !window.matchMedia('(hover: hover) and (pointer: fine)').matches) return;
-  const glow = bg.querySelector('.sb-glow');
-  let raf = 0, x = 0, y = 0;
-  addEventListener('pointermove', e => {
-    x = e.clientX; y = e.clientY;
-    if (!raf) raf = requestAnimationFrame(() => { raf = 0; glow.style.transform = `translate3d(${x}px,${y}px,0)`; bg.classList.add('pointer'); });
-  }, { passive: true });
-  document.addEventListener('pointerleave', () => bg.classList.remove('pointer'));
 })();
 
 
@@ -1301,5 +1294,69 @@ void main(){
   // the pinned stage changes classes a frame after scrolling stops (eased progress)
   if (pin && 'MutationObserver' in window) new MutationObserver(req).observe(pin, { attributes: true, attributeFilter: ['class'] });
   check();
+})();
+
+
+/* ---------- "Who I am?" types itself out the first time it appears ---------- */
+// The full text is laid out from the start (the untyped part is invisible),
+// so the card never changes size while it types. A blinking cursor leads.
+(function initTyping() {
+  const reduce = reduceMotion();
+  function prep(el) {
+    const text = el.textContent;
+    el.setAttribute('aria-label', text);
+    el.innerHTML = '<span class="ty-done" aria-hidden="true"></span><span class="ty-cursor" aria-hidden="true"></span><span class="ty-rest" aria-hidden="true"></span>';
+    const done = el.firstChild, rest = el.lastChild;
+    rest.textContent = text;
+    return { el, text, done, rest };
+  }
+  function type(t, cps, after) {
+    t.el.classList.add('ty-on');
+    let start = 0, shown = 0;
+    function step(now) {
+      if (!start) start = now;
+      const n = Math.min(t.text.length, Math.floor((now - start) / 1000 * cps));
+      if (n !== shown) { shown = n; t.done.textContent = t.text.slice(0, n); t.rest.textContent = t.text.slice(n); }
+      if (n < t.text.length) requestAnimationFrame(step);
+      else { t.el.classList.add('ty-end'); if (after) setTimeout(after, 250); }
+    }
+    requestAnimationFrame(step);
+  }
+  function setup(titleEl, bioEl, trigger) {
+    if (!titleEl || !bioEl || reduce) return;
+    let started = false, a = null, b = null;
+    const go = () => {
+      if (started) return; started = true;
+      a = prep(titleEl); b = prep(bioEl);
+      type(a, 16, () => { a.el.classList.add('ty-hide'); type(b, 75); });
+    };
+    trigger(go);
+  }
+  // wide screens: the pinned About stage
+  const pin = $('heroPin');
+  setup(document.querySelector('#aboutStage .as-title'), $('asBio'), go => {
+    if (!pin) return;
+    const t = document.querySelector('#aboutStage .as-title'), bio = $('asBio');
+    let primed = false;
+    const prime = () => { if (primed || !bio.textContent.trim()) return; primed = true; t.classList.add('ty-wait'); bio.classList.add('ty-wait'); };
+    const check = () => {
+      if (!document.documentElement.classList.contains('pin-on')) return;
+      prime();
+      if (pin.classList.contains('about-in')) { t.classList.remove('ty-wait'); bio.classList.remove('ty-wait'); go(); obs.disconnect(); }
+    };
+    const obs = new MutationObserver(check);
+    obs.observe(pin, { attributes: true, attributeFilter: ['class'] });
+    obs.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
+    check();
+  });
+  // phones / no pin: the About section, when it scrolls into view
+  const about = $('about');
+  setup(document.getElementById('aboutTitle'), $('bioText'), go => {
+    if (!about || !('IntersectionObserver' in window)) return;
+    const io = new IntersectionObserver(es => es.forEach(e => {
+      if (e.isIntersecting && !document.documentElement.classList.contains('pin-on')) { go(); io.disconnect(); }
+    }), { threshold: 0.35 });
+    io.observe(about);
+  });
 })();
 
