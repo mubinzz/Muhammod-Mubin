@@ -59,6 +59,7 @@ const fullName = () => `${DATA.hero.line1} ${DATA.hero.line2.replace(/\.$/, '')}
    Cards load thumbs/<folder>/<name>.webp. If that file is missing the image
    quietly switches to the original, so newly added photos still appear. */
 const thumb = src => 'thumbs/' + src.replace(/\.[^./]+$/, '.webp');
+const large = src => /^(projects|Certificates)\//.test(src) ? 'thumbs/large/' + src.replace(/\.[^./]+$/, '.webp') : src;
 const orbitThumb = src => 'thumbs/orbit/' + src.replace(/\.[^./]+$/, '.webp');
 const imgTag = (src, alt, { eager = false, deferred = false } = {}) =>
   `<img ${deferred ? 'data-src' : 'src'}="${esc(thumb(src))}" data-full="${esc(src)}" alt="${esc(alt)}" ${eager ? '' : 'loading="lazy" '}decoding="async">`;
@@ -141,7 +142,7 @@ function projectCard(p) {
   const imgs = (p.images || []).filter(Boolean);
   const g = imgs.length ? registerGallery(imgs, p.title) : null;
   const media = imgs.length
-    ? `<div class="media"${galleryAttrs(g, `Open ${imgs.length} photo${imgs.length > 1 ? 's' : ''} of ${p.title}`)}>${slidesFor(imgs, p.title)}${dotsFor(imgs)}${photoCount(imgs.length)}</div>`
+    ? `<div class="media"${galleryAttrs(g, `${imgs.length > 1 ? imgs.length + ' photos' : 'View'} of ${p.title}`)}>${slidesFor(imgs, p.title)}${dotsFor(imgs)}${photoCount(imgs.length)}</div>`
     : `<div class="media"><div class="ph">${ICONS.image}<span>Photos coming soon</span></div></div>`;
   const links = [
     `<a href="${projectUrl(p)}" class="details-link">${ICONS.arrowUR}Details<span class="sr-only"> about ${esc(p.title)}</span></a>`,
@@ -165,7 +166,7 @@ function compCard(c) {
   const imgs = (c.images || []).filter(Boolean);
   const g = imgs.length ? registerGallery(imgs, c.title) : null;
   const media = imgs.length
-    ? `<div class="media"${galleryAttrs(g, `Open certificate photo${imgs.length > 1 ? 's' : ''} for ${c.title}`)}>${slidesFor(imgs, c.title)}${dotsFor(imgs)}${photoCount(imgs.length)}</div>`
+    ? `<div class="media"${galleryAttrs(g, `${imgs.length > 1 ? imgs.length + ' photos' : 'View'} of the ${c.title} certificate`)}>${slidesFor(imgs, c.title)}${dotsFor(imgs)}${photoCount(imgs.length)}</div>`
     : `<div class="media"><div class="ph">${ICONS.award}</div></div>`;
   const win = isWin(c.place);
   return `
@@ -467,11 +468,13 @@ if ($('copyEmail')) {
   let gal = null, i = 0, lastFocus = null;
 
   img.addEventListener('load', () => img.classList.remove('loading'));
-  function preload(n) { const src = gal.images[(n + gal.images.length) % gal.images.length]; const p = new Image(); p.src = src; }
+  // the viewer shows a 1800px web copy (thumbs/large) and falls back to the original file
+  img.addEventListener('error', () => { const cur = img.getAttribute('src'), orig = gal && gal.images[i]; if (cur && orig && cur !== orig && lb.classList.contains('open')) img.src = orig; });
+  function preload(n) { const src = gal.images[(n + gal.images.length) % gal.images.length]; const p = new Image(); p.src = large(src); }
   function show(n) {
     i = (n + gal.images.length) % gal.images.length;
     img.classList.add('loading');
-    img.src = gal.images[i];
+    img.src = large(gal.images[i]);
     img.alt = `${gal.title}, photo ${i + 1} of ${gal.images.length}`;
     count.textContent = gal.images.length > 1 ? `${i + 1} / ${gal.images.length}` : '';
     thumbs.querySelectorAll('button').forEach((t, j) => { t.classList.toggle('active', j === i); t.setAttribute('aria-current', j === i ? 'true' : 'false'); });
