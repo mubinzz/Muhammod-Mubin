@@ -43,6 +43,7 @@ const fullName = () => `${DATA.hero.line1} ${DATA.hero.line2.replace(/\.$/, '')}
    Cards load thumbs/<folder>/<name>.webp. If that file is missing the image
    quietly switches to the original, so newly added photos still appear. */
 const thumb = src => 'thumbs/' + src.replace(/\.[^./]+$/, '.webp');
+const orbitThumb = src => 'thumbs/orbit/' + src.replace(/\.[^./]+$/, '.webp');
 const imgTag = (src, alt, { eager = false, deferred = false } = {}) =>
   `<img ${deferred ? 'data-src' : 'src'}="${esc(thumb(src))}" data-full="${esc(src)}" alt="${esc(alt)}" ${eager ? '' : 'loading="lazy" '}decoding="async">`;
 document.addEventListener('error', e => {
@@ -626,7 +627,11 @@ if ($('copyEmail')) {
     const el = document.createElement('a');
     el.className = 'orbit-poster';
     el.href = projectUrl(p);
-    el.innerHTML = `<span class="op-media">${imgs.map((src, j) => imgTag(src, '', { eager: j === 0 && i < 6, deferred: j > 0 }).replace('<img ', `<img class="op-slide${j === 0 ? ' active' : ''}" `)).join('')}</span><span class="op-body"><span class="op-title">${esc(p.title)}</span></span>`;
+    // small card-shaped copies (thumbs/orbit, 360x476, ~20 KB) so the spinning
+    // cards never decode big photos mid-animation; every photo a card cycles
+    // through is loaded and decoded up front
+    el.innerHTML = `<span class="op-media">${imgs.map((src, j) => `<img class="op-slide${j === 0 ? ' active' : ''}" src="${esc(orbitThumb(src))}" data-full="${esc(thumb(src))}" alt="" width="360" height="476" decoding="async"${j === 0 && i < 6 ? ' fetchpriority="high"' : ''}>`).join('')}</span><span class="op-body"><span class="op-title">${esc(p.title)}</span></span>`;
+    el.querySelectorAll('img').forEach(im => { if (im.decode) im.decode().catch(() => {}); });
     el.draggable = false;
     el.querySelectorAll('img').forEach(im => { im.draggable = false; });
     ring.appendChild(el);

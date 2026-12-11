@@ -1242,7 +1242,7 @@ html::-webkit-scrollbar,body::-webkit-scrollbar{width:0;height:0;display:none;}
 .lite .ct-lines{animation:none;}
 .lite .sb-blob,.lite .aurora{animation:none;}
 .lite .sb-grid{animation-duration:6.4s;}
-.lite .as-fact,.lite .pin-on .about-stage .as-card,.lite .hero-stats-side .hero-stat{animation:none;}
+.lite .as-fact,.lite .pin-on .about-stage .as-card{animation:none;}
 .lite .orbit-poster{box-shadow:none;}
 /* light mode: the three drifting glow blobs become one still glow */
 .lite .sb-blob{display:none;}
@@ -1260,3 +1260,12 @@ html::-webkit-scrollbar,body::-webkit-scrollbar{width:0;height:0;display:none;}
 .orbit-cards.fading{pointer-events:none;}
 .orbit-cards.fading .orbit-poster{pointer-events:none;}
 .orbit-cards.gone{visibility:hidden;}
+/* hero stats float on the GPU: the bob is a transform keyframe (always
+   composited) and the entrance uses the separate translate property, so the
+   two never fight; each box has its own layer and is never repainted */
+@keyframes stat-bob{0%,100%{transform:translate3d(0,4px,0);}50%{transform:translate3d(0,-14px,0);}}
+@keyframes stat-in{from{opacity:0;translate:0 26px;}}
+.js .hero .hero-stats-side .hero-stat{animation-name:stat-in,stat-bob;animation-duration:.7s,6.5s;animation-timing-function:cubic-bezier(.23,1,.32,1),ease-in-out;
+  animation-iteration-count:1,infinite;animation-fill-mode:backwards,none;will-change:transform;-webkit-backface-visibility:hidden;backface-visibility:hidden;}
+@media (hover:hover) and (pointer:fine){ .hero-stats-side .hero-stat:hover{transform:none;} }
+@media (prefers-reduced-motion: reduce){ .js .hero .hero-stats-side .hero-stat{animation:none !important;} }
