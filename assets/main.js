@@ -474,6 +474,7 @@ if ($('copyEmail')) {
     show(start || 0);
     lb.querySelector('.lb-close').focus();
   }
+  window.openGallery = open;   // used by the certificate strip on the home page
   function close() {
     lb.classList.remove('open');
     lb.inert = true;
@@ -957,10 +958,11 @@ if ($('copyEmail')) {
   const awTrack = $('awTrack');
   if (awTrack) {
     const items = (DATA.competitions || []).filter(c => c.images && c.images.length);
-    const card = (c, dup) => `<a class="aw-card" href="achievements.html"${dup ? ' aria-hidden="true" tabindex="-1"' : ''}>
+    const gal = items.map(c => registerGallery(c.images, c.title));
+    const card = (c, dup, i) => `<div class="aw-card"${dup ? ' aria-hidden="true" tabindex="-1" data-gallery="' + gal[i] + '"' : galleryAttrs(gal[i], 'View ' + c.title + ' certificate')}>
       <span class="aw-media">${imgTag(c.images[0], dup ? '' : c.title)}</span>
-      <span class="aw-body"><span class="aw-place">${esc([c.place, c.year].filter(Boolean).join(' · '))}</span><span class="aw-title">${esc(c.title)}</span><span class="aw-org">${esc(c.org || '')}</span></span></a>`;
-    awTrack.innerHTML = items.map(c => card(c, false)).join('') + items.map(c => card(c, true)).join('');
+      <span class="aw-body"><span class="aw-place">${esc([c.place, c.year].filter(Boolean).join(' · '))}</span><span class="aw-title">${esc(c.title)}</span><span class="aw-org">${esc(c.org || '')}</span></span></div>`;
+    awTrack.innerHTML = items.map((c, i) => card(c, false, i)).join('') + items.map((c, i) => card(c, true, i)).join('');
     awTrack.style.setProperty('--n', items.length);
   }
   const header = document.querySelector('.site-header');
@@ -1095,7 +1097,7 @@ void main(){
   const U = {}; ['uRes','uCx','uCw','uCh','uFlat','uZ','uTwist','uT','uTex','uHas','uHover','uUvScale'].forEach(n => U[n] = gl.getUniformLocation(prog, n));
   gl.enable(gl.DEPTH_TEST); gl.clearColor(0, 0, 0, 0);
 
-  const cards = items.map(c => ({ c, tex: null, aspect: 4 / 3, flat: 0, z: 0 }));
+  const cards = items.map(c => ({ c, tex: null, aspect: 4 / 3, flat: 0, z: 0, gal: registerGallery(c.images, c.title) }));
   cards.forEach(card => {
     const img = new Image();
     img.decoding = 'async';
@@ -1198,7 +1200,7 @@ void main(){
   };
   canvas.addEventListener('pointerup', endDrag); canvas.addEventListener('pointercancel', endDrag);
   canvas.addEventListener('pointerleave', () => { if (!drag) mx = my = -1e4; });
-  canvas.addEventListener('click', e => { if (dragMoved > 6) { dragMoved = 0; e.preventDefault(); return; } if (hover >= 0) location.href = 'achievements.html'; });
+  canvas.addEventListener('click', e => { if (dragMoved > 6) { dragMoved = 0; e.preventDefault(); return; } if (hover >= 0) { if (window.openGallery) window.openGallery(cards[hover].gal, 0); else location.href = 'achievements.html'; } });
   resize(); loop();
 })();
 
