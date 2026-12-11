@@ -888,7 +888,7 @@ if ($('copyEmail')) {
   bg.className = 'site-bg'; bg.setAttribute('aria-hidden', 'true');
   bg.innerHTML = '<span class="sb-blob b1"></span><span class="sb-blob b2"></span><span class="sb-blob b3"></span><div class="sb-grid"></div><span class="sb-glow"></span>';
   document.body.prepend(bg);
-  // CRT / VHS texture on top of everything: film grain, scanlines, a slow rolling band, soft vignette
+  // CRT / VHS texture on top of everything: film grain, scanlines, soft vignette
   const tex = document.createElement('div');
   tex.className = 'crt-tex'; tex.setAttribute('aria-hidden', 'true');
   tex.innerHTML = '<span class="ct-grain"></span><span class="ct-lines"></span><span class="ct-vig"></span>';
@@ -1241,7 +1241,7 @@ void main(){
 /* ---------- light mode for devices that can't keep up ---------- */
 // Watches the frame rate for a few seconds after load (and again whenever the
 // tab is shown). If frames regularly take much longer than a 60Hz frame, it
-// adds html.lite: the CRT grain and rolling band, the drifting glow blobs and
+// adds html.lite: the CRT grain, the drifting glow blobs and
 // the floating boxes stop, and the certificate canvas renders at 1x.
 (function initLiteMode() {
   const root = document.documentElement;
