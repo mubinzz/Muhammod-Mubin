@@ -694,7 +694,12 @@ if ($('copyEmail')) {
   let boost = 0, boostNow = 0;
   let angle = 0, vel = 0, speed = 0, paused = reduce, hovering = false, dragging = false, focusTarget = null;
   let fade = 0; // 0..1 while the pinned hero hands over to the About stage
-  document.addEventListener('hero:fade', e => { fade = e.detail; drawWrapped(); });
+  document.addEventListener('hero:fade', e => {
+    fade = e.detail; drawWrapped();
+    const hide = fade >= 0.999 ? 'hidden' : '';
+    if (posters[0] && posters[0].style.visibility !== hide) posters.forEach(el => { el.style.visibility = hide; });
+    if (fade < 0.999) loop();
+  });
   const BASE = 0.09; // radians per second, a slow drift
 
   const wrap = a => Math.atan2(Math.sin(a), Math.cos(a));
@@ -737,7 +742,7 @@ if ($('copyEmail')) {
       if (Math.abs(vel) < 0.0005) vel = 0;
     }
     drawWrapped();
-    if (visible) loop();
+    if (visible && fade < 0.999) loop();   // nothing to draw once the cards have faded away
   }
   const loop = () => { if (!raf) raf = requestAnimationFrame(frame); };
   drawWrapped();
@@ -1006,7 +1011,7 @@ if ($('copyEmail')) {
     pin.style.setProperty('--in', inn.toFixed(4));
     pin.style.setProperty('--ph', photo.toFixed(4));
     pin.style.setProperty('--aw', awE.toFixed(4));
-    pin._aw = awE; // read by the certificate strip each frame without forcing a style recalc
+    pin._aw = awE; pin._cta = cta; // read by the certificate strip each frame without forcing a style recalc
     pin.style.setProperty('--ao', aboutOut.toFixed(4));
     pin.style.setProperty('--tw', Math.sin(Math.PI * awE).toFixed(4)); // wipe edge glow, only mid-transition
     pin.classList.toggle('hero-out', out > 0.5);
@@ -1078,7 +1083,7 @@ void main(){
 }`;
   const fs = `
 precision mediump float;
-uniform sampler2D uTex; uniform float uHas, uHover; uniform vec2 uUvScale;
+uniform sampler2D uTex; uniform float uHas, uHover, uVw; uniform vec2 uUvScale;
 varying vec2 vUv; varying float vShade;
 void main(){
   vec2 q = abs(vUv - .5) - (.5 - .035);
@@ -1089,7 +1094,8 @@ void main(){
   if (!gl_FrontFacing) col = mix(vec3(.78, .74, .72), col * .5, .18);
   col *= sh;
   col += vec3(.9, .2, .25) * .08 * (1. - vShade);
-  gl_FragColor = vec4(col, 1.);
+  float ex = gl_FragCoord.x / uVw;               // soft fade at the left and right edges
+  gl_FragColor = vec4(col, smoothstep(0., .1, ex) * smoothstep(1., .9, ex));
 }`;
   const sh = (t, src) => { const o = gl.createShader(t); gl.shaderSource(o, src); gl.compileShader(o); if (!gl.getShaderParameter(o, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(o)); return o; };
   let prog;
@@ -1106,7 +1112,7 @@ void main(){
   gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(verts), gl.STATIC_DRAW);
   gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array(idx), gl.STATIC_DRAW);
   const aPos = gl.getAttribLocation(prog, 'aPos'); gl.enableVertexAttribArray(aPos); gl.vertexAttribPointer(aPos, 2, gl.FLOAT, false, 0, 0);
-  const U = {}; ['uRes','uCx','uCw','uCh','uFlat','uZ','uTwist','uT','uTex','uHas','uHover','uUvScale'].forEach(n => U[n] = gl.getUniformLocation(prog, n));
+  const U = {}; ['uRes','uCx','uCw','uCh','uFlat','uZ','uTwist','uT','uTex','uHas','uHover','uUvScale','uVw'].forEach(n => U[n] = gl.getUniformLocation(prog, n));
   gl.enable(gl.DEPTH_TEST); gl.clearColor(0, 0, 0, 0);
 
   const cards = items.map(c => ({ c, tex: null, aspect: 4 / 3, flat: 0, z: 0, gal: registerGallery(c.images, c.title) }));
@@ -1127,7 +1133,7 @@ void main(){
 
   let W = 0, H = 0, cw = 300, ch = 216, gap = 360, offset = 0, speed = 70, vel = 70, last = 0, raf = 0, hover = -1, mx = -1e4, my = -1e4, scrollKick = 0, lastY = scrollY;
   function resize() {
-    const r = wrap.getBoundingClientRect(), dpr = Math.min(devicePixelRatio || 1, 2);
+    const r = wrap.getBoundingClientRect(), dpr = Math.min(devicePixelRatio || 1, document.documentElement.classList.contains('lite') ? 1 : 1.5);
     W = r.width; H = r.height;
     canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
     gl.viewport(0, 0, canvas.width, canvas.height);
@@ -1143,7 +1149,7 @@ void main(){
   function frame(t) {
     raf = 0;
     const aw = typeof pin._aw === 'number' ? pin._aw : (parseFloat(getComputedStyle(pin).getPropertyValue('--aw')) || 0);
-    if (aw <= .001 || !document.documentElement.classList.contains('pin-on')) { last = 0; return; }
+    if (aw <= .001 || pin._cta >= .999 || !document.documentElement.classList.contains('pin-on')) { last = 0; return; }
     const dt = last ? Math.min(.05, (t - last) / 1000) : 0; last = t;
     if (W === 0) resize();
     if (drag) vel = 0;                                   // the pointer moves the strip directly
@@ -1166,7 +1172,7 @@ void main(){
     let near = 0; cards.forEach((c, i) => { if (Math.abs(c.x) < Math.abs(cards[near].x)) near = i; });
     setCaption(hover >= 0 ? hover : near);
     gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
-    gl.uniform2f(U.uRes, W, H); gl.uniform1f(U.uTwist, 1.25); gl.uniform1f(U.uT, t / 1000);
+    gl.uniform2f(U.uRes, W, H); gl.uniform1f(U.uVw, canvas.width); gl.uniform1f(U.uTwist, 1.25); gl.uniform1f(U.uT, t / 1000);
     const order = cards.map((c, i) => i).sort((a, b) => (a === hover) - (b === hover));
     order.forEach(i => {
       const card = cards[i], k = Math.min(1, dt * 7);
@@ -1228,3 +1234,32 @@ void main(){
     else { panel.classList.remove('open'); setTimeout(() => { if (btn.getAttribute('aria-expanded') !== 'true') panel.hidden = true; }, 260); }
   });
 })();
+
+
+/* ---------- light mode for devices that can't keep up ---------- */
+// Watches the frame rate for a few seconds after load (and again whenever the
+// tab is shown). If frames regularly take much longer than a 60Hz frame, it
+// adds html.lite: the CRT grain and rolling band, the drifting glow blobs and
+// the floating boxes stop, and the certificate canvas renders at 1x.
+(function initLiteMode() {
+  const root = document.documentElement;
+  try { if (sessionStorage.getItem('mm-lite') === '1') { root.classList.add('lite'); return; } } catch (_) {}
+  if (reduceMotion()) return;
+  let ts = [], raf = 0, start = 0;
+  function tick(t) {
+    if (!start) start = t;
+    ts.push(t);
+    if (t - start < 3500) { raf = requestAnimationFrame(tick); return; }
+    const d = ts.slice(1).map((x, i) => x - ts[i]).sort((a, b) => a - b);
+    if (d.length < 10) return;
+    const median = d[d.length >> 1], slow = d.filter(x => x > 34).length / d.length;
+    if (median > 22 || slow > 0.12) {
+      root.classList.add('lite');
+      try { sessionStorage.setItem('mm-lite', '1'); } catch (_) {}
+      dispatchEvent(new Event('resize'));   // the certificate canvas re-sizes at 1x
+    }
+  }
+  const run = () => { if (document.hidden || root.classList.contains('lite')) return; ts = []; start = 0; cancelAnimationFrame(raf); setTimeout(() => { raf = requestAnimationFrame(tick); }, 1200); };
+  if (document.readyState === 'complete') run(); else addEventListener('load', run);
+})();
+

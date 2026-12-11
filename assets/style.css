@@ -1206,3 +1206,47 @@ html::-webkit-scrollbar,body::-webkit-scrollbar{width:0;height:0;display:none;}
    a slightly denser red glass reads the same. Each card gets its own GPU layer. */
 .orbit-poster{will-change:transform,opacity;-webkit-backface-visibility:hidden;backface-visibility:hidden;}
 .orbit-poster .op-body{-webkit-backdrop-filter:none;backdrop-filter:none;background:linear-gradient(180deg,rgba(120,18,32,.72),rgba(80,10,22,.9));}
+
+/* =====================================================================
+   PERFORMANCE PASS
+   Live blurs are the most expensive thing a browser can draw, and here they
+   sat on moving things: glow blobs blurred by 80px while drifting, glass
+   boxes blurring whatever slid behind them while they floated, and scroll
+   fades that blurred whole columns. The look is kept with pre-softened
+   radial gradients and denser glass; motion is transform/opacity only.
+   ===================================================================== */
+/* glow blobs: soft by their gradient, no filter */
+.aurora{filter:none;}
+.aurora-1{background:radial-gradient(closest-side,var(--aurora-1),transparent);width:760px;height:760px;top:-300px;}
+.aurora-2{background:radial-gradient(closest-side,var(--aurora-2),transparent);width:640px;height:640px;bottom:-270px;right:-190px;}
+.aurora-3{background:radial-gradient(closest-side,var(--aurora-3),transparent);width:600px;height:600px;left:-270px;top:calc(20% - 110px);}
+.orbit-core::before{filter:none;background:radial-gradient(closest-side,rgba(215,38,61,.85),rgba(255,120,60,.25) 60%,transparent);opacity:.5;inset:0 -6% -4% -6%;}
+.photo-wrap::after{filter:none;background:radial-gradient(closest-side,rgba(215,38,61,.8),transparent);}
+.pin-on .about-stage .as-card::after{filter:none;}
+/* glass that moves (floats, marquees) or sits over moving things: denser, no backdrop blur */
+.hero-stats-side .hero-stat,.hs-track .chip,.as-fact,.pin-on .about-stage .as-card,.aw-all,.header-avail,.hero-top .avail-pill,.hero-corner .avail-pill,.hero-corner .btn,.beyond-toggle{-webkit-backdrop-filter:none;backdrop-filter:none;}
+.hero-stats-side .hero-stat{background:color-mix(in srgb,var(--surface) 92%,transparent);}
+.hs-track .chip{background:color-mix(in srgb,var(--surface) 94%,transparent);}
+.as-fact{background:linear-gradient(160deg,rgba(70,16,26,.94),rgba(20,8,12,.94) 60%);}
+.pin-on .about-stage .as-card{background:linear-gradient(155deg,rgba(72,16,26,.95),rgba(18,7,11,.95) 55%,rgba(18,7,11,.93));}
+.aw-all,.header-avail{background:rgba(20,8,12,.88);}
+/* scroll hand-offs: fade and slide, no blur */
+.pin-on .hero-orbit .hero-stats-side,.pin-on .hero-orbit .hero-skills,.as-panel,.pin-on .hero-pin .orbit-core,.pin-on .awards-stage,.pin-on .hero-pin .awards-stage{filter:none;}
+/* each continuously moving layer gets its own GPU layer */
+.hs-track,.sb-grid,.sb-blob,.aurora,.ct-roll,.ct-grain{will-change:transform;}
+.ct-lines{will-change:opacity;}
+/* the certificate canvas fades its own edges (see the shader); only the ticker strip is masked */
+.pin-on .aw-has-gl .aw-gl{-webkit-mask-image:none;mask-image:none;}
+.aw-ticker{-webkit-mask-image:linear-gradient(90deg,transparent,#000 10%,#000 90%,transparent);mask-image:linear-gradient(90deg,transparent,#000 10%,#000 90%,transparent);}
+
+/* light mode: switched on automatically when the device can't keep up
+   (html.lite, set in main.js). Same layout and colours, fewer moving layers. */
+.lite .crt-tex .ct-grain,.lite .crt-tex .ct-roll{display:none;}
+.lite .ct-lines{animation:none;}
+.lite .sb-blob,.lite .aurora{animation:none;}
+.lite .sb-grid{animation-duration:6.4s;}
+.lite .as-fact,.lite .pin-on .about-stage .as-card,.lite .hero-stats-side .hero-stat{animation:none;}
+.lite .orbit-poster{box-shadow:none;}
+/* light mode: the three drifting glow blobs become one still glow */
+.lite .sb-blob{display:none;}
+.lite .site-bg{background:radial-gradient(60vmax 60vmax at 10% 0%,rgba(230,40,70,.16),transparent 70%),radial-gradient(55vmax 55vmax at 100% 30%,rgba(255,140,60,.10),transparent 70%),radial-gradient(60vmax 60vmax at 40% 110%,rgba(190,30,90,.14),transparent 70%);}
