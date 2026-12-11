@@ -913,7 +913,7 @@ if ($('copyEmail')) {
   bg.innerHTML = '<span class="sb-blob b1"></span><span class="sb-blob b2"></span><span class="sb-blob b3"></span><div class="sb-grid"></div>';
   document.body.prepend(bg);
   // (the red glow that used to follow the mouse is gone; the cursor itself is a CSS reticle)
-  // CRT / VHS texture on top of everything: film grain, scanlines, soft vignette
+  // CRT / VHS texture behind the content (above .site-bg only): grain, scanlines, vignette
   const tex = document.createElement('div');
   tex.className = 'crt-tex'; tex.setAttribute('aria-hidden', 'true');
   tex.innerHTML = '<span class="ct-grain"></span><span class="ct-lines"></span><span class="ct-vig"></span>';

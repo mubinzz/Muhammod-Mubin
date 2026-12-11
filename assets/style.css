@@ -1304,3 +1304,7 @@ html::-webkit-scrollbar,body::-webkit-scrollbar{width:0;height:0;display:none;}
 .exp-list,.pin-on .as-exp{padding-left:34px;}
 .exp-list::before,.pin-on .as-exp::before{left:11px;}
 .ei-ic{left:-34px;top:-.1em;width:24px;height:24px;padding:5px;}
+
+/* TV texture sits behind the content (just above the moving background), so
+   project photos, certificates and text are never covered by it */
+.crt-tex{z-index:-1;}
