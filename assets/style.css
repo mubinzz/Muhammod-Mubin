@@ -1257,3 +1257,9 @@ html::-webkit-scrollbar,body::-webkit-scrollbar{width:0;height:0;display:none;}
 .header-cta-swap.contact .hc-projects{opacity:0;transform:translateY(6px);pointer-events:none;}
 .header-cta-swap.contact .hc-contact{opacity:1;transform:none;pointer-events:auto;}
 @media (prefers-reduced-motion: reduce){ .header-cta-swap .header-cta{transition:none;} }
+/* orbit cards: each rides a GPU-run animation on its slot (see initOrbit) */
+.orbit-cards{position:absolute;left:0;top:0;width:0;height:0;transform-style:preserve-3d;}
+.orbit-cards .op-media,.orbit-cards .op-body{opacity:calc(1 - var(--fade,0));}
+.orbit-cards.fading{pointer-events:none;}
+.orbit-cards.fading .orbit-poster{pointer-events:none;}
+.orbit-cards.gone{visibility:hidden;}

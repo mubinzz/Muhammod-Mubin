@@ -637,8 +637,23 @@ if ($('copyEmail')) {
   // Cards ride a closed spiral around the photo: two turns per loop, climbing
   // on the first turn and coming back down on the second, so the path has
   // no ends and no card ever has to fade in or out.
+  //
+  // The motion itself is a Web Animation (transform + opacity keyframes along
+  // that path), so the browser runs it on the GPU compositor: it keeps going
+  // smoothly even while the page's JavaScript is busy. JavaScript only steps
+  // in to change its speed (hover, scroll, drag) and to refit the path when
+  // the screen size changes.
   const N = posters.length, TAU = Math.PI * 2;
-  let R = 0, amp = 0, lift = 0, tR = 0, tAmp = 0, tLift = 0, measured = false;
+  const BASE = 0.09;                          // radians per second, a slow drift
+  const MS_PER_RAD = 1000 / BASE;
+  const PERIOD = 4 * Math.PI * MS_PER_RAD;    // one full loop of the path
+  const cards = document.createElement('div');
+  cards.className = 'orbit-cards';
+  ring.appendChild(cards);
+  posters.forEach(el => cards.appendChild(el));
+  const slots = posters;   // each card is animated directly (a wrapper here broke the 3D depth sorting)
+
+  let R = 0, amp = 0, lift = 0;
   const measure = () => {
     const w = box.clientWidth, h = box.clientHeight;
     R = Math.min(w > 1900 ? 720 : 600, Math.max(190, w * 0.4));
@@ -649,6 +664,7 @@ if ($('copyEmail')) {
     // edge must stay above the "Mechatronics engineering undergraduate" line.
     // Short screens get a flatter loop instead of cards over the text.
     const name = box.querySelector('.hero-name');
+    const p = parseFloat(getComputedStyle(stage).perspective) || 1200;
     if (name && posters.length) {
       // layout offsets, not bounding boxes, so load-in animations don't skew it
       const ringY = stage.offsetTop + ring.offsetTop;
@@ -663,7 +679,6 @@ if ($('copyEmail')) {
         amp = Math.max(0, (lo - hi) / 2); lift = (lo + hi) / 2;
       }
       // and narrow enough to pass between the stats and the skills columns
-      const p = parseFloat(getComputedStyle(stage).perspective) || 1200;
       const cols = [box.querySelector('.hero-stats-side'), box.querySelector('.hero-skills')].filter(el => el && el.offsetWidth);
       if (cols.length === 2) {
         const A = Math.min(w / 2 - (cols[0].offsetLeft + cols[0].offsetWidth), cols[1].offsetLeft - w / 2) - 18;
@@ -673,115 +688,103 @@ if ($('copyEmail')) {
     }
     // the photo sits at the centre of the spiral (R behind the front), so it
     // is drawn larger to make up for perspective shrinking it
-    const p = parseFloat(getComputedStyle(stage).perspective) || 1200;
     core.style.height = Math.round(h * (w < 720 ? 0.66 : 0.78) * (p + R) / p) + 'px';
-    // a re-measure (fonts arriving, a resize) glides to the new path instead of jumping
-    tR = R; tAmp = amp; tLift = lift;
-    if (measured) { R = cR; amp = cAmp; lift = cLift; } else { cR = R; cAmp = amp; cLift = lift; measured = true; }
-    core.style.transform = `translate(-50%,-46%) translateZ(${-tR}px)`;
+    core.style.transform = `translate(-50%,-46%) translateZ(${-R}px)`;
   };
-  let cR = 0, cAmp = 0, cLift = 0;
-  const settle = dt => {
-    const k = Math.min(1, dt * 3);
-    cR += (tR - cR) * k; cAmp += (tAmp - cAmp) * k; cLift += (tLift - cLift) * k;
-    R = cR; amp = cAmp; lift = cLift;
-  };
-  measure(); addEventListener('resize', measure);
-  if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { measure(); drawWrapped(); });
-  addEventListener('load', () => { measure(); drawWrapped(); });
-
-  let intro = reduce ? 1 : 0, introStart = 0; // posters fly out from behind the photo on load
-  let boost = 0, boostNow = 0;
-  let angle = 0, vel = 0, speed = 0, paused = reduce, hovering = false, dragging = false, focusTarget = null;
-  let fade = 0; // 0..1 while the pinned hero hands over to the About stage
-  document.addEventListener('hero:fade', e => {
-    fade = e.detail; drawWrapped();
-    const hide = fade >= 0.999 ? 'hidden' : '';
-    if (posters[0] && posters[0].style.visibility !== hide) posters.forEach(el => { el.style.visibility = hide; });
-    if (fade < 0.999) loop();
-  });
-  const BASE = 0.09; // radians per second, a slow drift
-
-  const wrap = a => Math.atan2(Math.sin(a), Math.cos(a));
-  const live = posters.map(() => true);
-  function drawWrapped() {
-    const k = 1 - Math.pow(1 - intro, 3);           // ease-out
-    const spinIn = (1 - k) * 2.2;
-    for (let i = 0; i < N; i++) {
-      const sp = (i / N) * TAU + (angle + spinIn) / 2; // position along the loop
-      const t = sp * 2;                               // two turns around the photo per loop
-      const s = Math.sin(t), c = Math.cos(t);
-      const r = R * (0.3 + 0.7 * k) * (1 + fade * 0.7);
-      const y = lift + Math.cos(sp) * amp * (0.35 + 0.65 * k);
-      const el = posters[i];
-      el.style.transform = `translate3d(${(r * s).toFixed(2)}px,${y.toFixed(2)}px,${(r * c - R).toFixed(2)}px) rotateY(${(s * 38).toFixed(2)}deg)`;
-      el.style.opacity = ((0.3 + 0.7 * (c + 1) / 2) * Math.min(1, k * 1.4) * (1 - fade)).toFixed(3);
-      const on = c > -0.25 && k > 0.9 && fade < 0.5;
-      if (on !== live[i]) { live[i] = on; el.style.pointerEvents = on ? '' : 'none'; }
+  const keyframes = () => {
+    const K = 120, out = [];
+    for (let j = 0; j <= K; j++) {
+      const sp = (j / K) * TAU, t = sp * 2, s = Math.sin(t), c = Math.cos(t);
+      out.push({
+        offset: j / K,
+        transform: `translate3d(${(R * s).toFixed(2)}px,${(lift + Math.cos(sp) * amp).toFixed(2)}px,${(R * c - R).toFixed(2)}px) rotateY(${(s * 38).toFixed(2)}deg)`,
+        opacity: (0.3 + 0.35 * (c + 1)).toFixed(3),
+      });
     }
-  }
-  drawWrapped(); core.classList.add('placed'); // place the photo (and the cards) before the first paint, so nothing slides in
+    return out;
+  };
+  measure();
+  const anims = slots.map((s, i) => {
+    const a = s.animate(keyframes(), { duration: PERIOD, iterations: Infinity, easing: 'linear' });
+    // spread the cards evenly along the loop; start many loops in, so spinning
+    // backwards (scrolling up, dragging right) never runs the clock below zero
+    a.currentTime = (1000 + i / N) * PERIOD;
+    return a;
+  });
+  const refit = () => { measure(); const kf = keyframes(); anims.forEach(a => a.effect.setKeyframes(kf)); };
+  let refitT = 0;
+  addEventListener('resize', () => { clearTimeout(refitT); refitT = setTimeout(refit, 120); });
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(refit);
+  addEventListener('load', refit);
+  core.classList.add('placed'); // the photo and the cards are placed before the first paint, so nothing slides in
 
-  let visible = false, raf = 0, last = 0;
+  // cards fly out from behind the photo on load
+  if (!reduce) posters.forEach((el, i) => el.querySelectorAll('.op-media, .op-body').forEach(part => part.animate(
+    [{ opacity: 0, transform: 'scale(.6)' }, { opacity: 1, transform: 'none' }],
+    { duration: 1300, delay: 80 + i * 35, easing: 'cubic-bezier(.2,.75,.2,1)', fill: 'backwards' })));
+
+  // ---- speed control: only runs while the speed is changing ----
+  let paused = reduce, hovering = false, dragging = false, visible = true, fade = 0;
+  let rate = reduce ? 0 : 1, vel = 0, boost = 0, raf = 0, last = 0;
+  const setRate = r => { if (Math.abs(r - (anims[0].playbackRate || 0)) > 0.0005) anims.forEach(a => a.updatePlaybackRate(r)); };
+  if (reduce) anims.forEach(a => a.updatePlaybackRate(0));
   function frame(now) {
     raf = 0;
     const dt = Math.min(0.05, (now - (last || now)) / 1000); last = now;
-    if (intro < 1) { introStart = introStart || now; intro = Math.min(1, (now - introStart) / 1400); }
-    settle(dt);
-    const target = paused || hovering || dragging ? 0 : BASE;
-    speed += (target - speed) * Math.min(1, dt * 2);
-    if (focusTarget !== null) {
-      const d = wrap(focusTarget - angle);
-      angle += d * Math.min(1, dt * 8);
-      if (Math.abs(d) < 0.002) focusTarget = null;
-    } else if (!dragging) {
-      boostNow += (boost - boostNow) * Math.min(1, dt * 3); // ease scroll spin in
-      boost *= Math.pow(0.15, dt);                           // and let it fade out
-      angle += (speed + vel + boostNow) * dt;
-      vel *= Math.pow(0.08, dt); // drag inertia fades out
-      if (Math.abs(vel) < 0.0005) vel = 0;
-    }
-    drawWrapped();
-    if (visible && fade < 0.999) loop();   // nothing to draw once the cards have faded away
+    const target = paused || hovering || dragging || !visible || fade >= 0.999 ? 0 : 1;
+    rate += (target - rate) * Math.min(1, dt * 2.2);
+    if (Math.abs(target - rate) < 0.002) rate = target;
+    if (!dragging) { vel *= Math.pow(0.08, dt); if (Math.abs(vel) < 0.0005) vel = 0; }
+    boost *= Math.pow(0.15, dt); if (Math.abs(boost) < 0.0005) boost = 0;
+    setRate(dragging ? 0 : rate + (vel + boost) / BASE);
+    if (anims[0].currentTime < 10 * PERIOD) anims.forEach(x => { x.currentTime += 1000 * PERIOD; });
+    if (rate !== target || vel || boost) loop(); else last = 0;
   }
   const loop = () => { if (!raf) raf = requestAnimationFrame(frame); };
-  drawWrapped();
+
+  document.addEventListener('hero:fade', e => {
+    fade = e.detail;
+    ring.style.setProperty('--fade', fade.toFixed(3));
+    cards.classList.toggle('gone', fade >= 0.999);
+    cards.classList.toggle('fading', fade > 0.5);
+    loop();
+  });
   if ('IntersectionObserver' in window) {
-    new IntersectionObserver(es => es.forEach(e => { visible = e.isIntersecting; last = 0; if (visible) loop(); }), { rootMargin: '100px' }).observe(box);
-  } else { visible = true; loop(); }
+    new IntersectionObserver(es => es.forEach(e => { visible = e.isIntersecting; loop(); }), { rootMargin: '100px' }).observe(box);
+  }
 
   // scroll adds spin (skipped under reduced motion)
   let lastY = scrollY;
   addEventListener('scroll', () => {
     const dy = scrollY - lastY; lastY = scrollY;
-    if (!visible || reduce) return;
+    if (!visible || reduce || fade >= 0.999) return;
     boost = Math.max(-0.8, Math.min(0.8, boost + dy * 0.0012));
     loop();
   }, { passive: true });
 
   // drag to spin, with a little inertia; a drag never counts as a click
   let startX = 0, prevX = 0, prevT = 0, moved = 0, pid = null;
+  const shift = da => { const d = da * MS_PER_RAD; anims.forEach(a => { a.currentTime = 1000 * PERIOD + (((a.currentTime + d) % PERIOD) + PERIOD) % PERIOD; }); };
   box.addEventListener('pointerdown', e => {
     if (e.button !== 0) return;
-    pid = e.pointerId; startX = prevX = e.clientX; prevT = performance.now(); moved = 0; vel = 0; focusTarget = null;
+    pid = e.pointerId; startX = prevX = e.clientX; prevT = performance.now(); moved = 0; vel = 0;
   });
   box.addEventListener('pointermove', e => {
     if (e.pointerId !== pid) return;
     const dx = e.clientX - prevX, now = performance.now();
     moved = Math.max(moved, Math.abs(e.clientX - startX));
-    if (!dragging && moved > 6) { dragging = true; box.classList.add('dragging'); try { box.setPointerCapture(pid); } catch (_) {} }
+    if (!dragging && moved > 6) { dragging = true; box.classList.add('dragging'); try { box.setPointerCapture(pid); } catch (_) {} loop(); }
     if (dragging) {
       const da = dx / R;
-      angle += da;
+      shift(da);
       vel = da / Math.max(0.008, (now - prevT) / 1000) * 0.6;
-      drawWrapped();
     }
     prevX = e.clientX; prevT = now;
   });
   const end = e => {
     if (e.pointerId !== pid) return;
     pid = null;
-    if (dragging) { dragging = false; box.classList.remove('dragging'); if (reduce) vel = 0; loop(); }
+    if (dragging) { dragging = false; box.classList.remove('dragging'); if (reduce || performance.now() - prevT > 90) vel = 0; loop(); }
   };
   box.addEventListener('pointerup', end); box.addEventListener('pointercancel', end);
   box.addEventListener('click', e => { if (moved > 6) { e.stopPropagation(); e.preventDefault(); moved = 0; } }, true);
@@ -790,9 +793,8 @@ if ($('copyEmail')) {
   box.addEventListener('pointerover', e => { if (e.pointerType === 'mouse' && e.target.closest('.orbit-poster')) { hovering = true; loop(); } });
   box.addEventListener('pointerout', e => { if (e.pointerType === 'mouse' && !e.relatedTarget?.closest?.('.orbit-poster')) { hovering = false; loop(); } });
 
-  // keyboard: a focused poster turns to the front
+  // keyboard: a focused poster holds still
   posters.forEach(el => { el.addEventListener('focus', () => { hovering = true; loop(); }); el.addEventListener('blur', () => { hovering = false; loop(); }); });
-
   // pause button (motion that runs on its own needs a way to stop it)
   const pauseBtn = $('orbitPause');
   if (pauseBtn) {
