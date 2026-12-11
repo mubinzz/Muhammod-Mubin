@@ -156,7 +156,7 @@ svg{flex-shrink:0;}
 /* ================= HERO ================= */
 .hero{padding:clamp(40px,7vw,88px) 0 clamp(56px,8vw,96px);overflow:hidden;isolation:isolate;}
 .hero-bg{position:absolute;inset:0;z-index:-1;pointer-events:none;}
-.hero-bg::before{content:"";position:absolute;inset:0;background-image:linear-gradient(var(--grid-line) 1px,transparent 1px),linear-gradient(90deg,var(--grid-line) 1px,transparent 1px);background-size:44px 44px;-webkit-mask-image:radial-gradient(ellipse 80% 70% at 60% 30%,#000 30%,transparent 75%);mask-image:radial-gradient(ellipse 80% 70% at 60% 30%,#000 30%,transparent 75%);}
+.hero-bg::before{content:"";position:absolute;inset:0;background-image:linear-gradient(var(--grid-line) 1px,transparent 1px),linear-gradient(90deg,var(--grid-line) 1px,transparent 1px);background-size:96px 96px;-webkit-mask-image:radial-gradient(ellipse 80% 70% at 60% 30%,#000 30%,transparent 75%);mask-image:radial-gradient(ellipse 80% 70% at 60% 30%,#000 30%,transparent 75%);}
 .aurora{position:absolute;border-radius:50%;filter:blur(80px);will-change:transform;}
 .aurora-1{width:520px;height:520px;background:var(--aurora-1);top:-180px;right:6%;animation:drift1 16s ease-in-out infinite alternate;}
 .aurora-2{width:420px;height:420px;background:var(--aurora-2);bottom:-160px;right:-80px;animation:drift2 18s ease-in-out infinite alternate;}
@@ -582,7 +582,7 @@ body.lb-lock{overflow:hidden;}
   -webkit-mask-image:linear-gradient(90deg,transparent,#000 18%,#000 82%,transparent);mask-image:linear-gradient(90deg,transparent,#000 18%,#000 82%,transparent);}
 /* fade at the bottom so the name always reads */
 .orbit::after{content:"";position:absolute;left:0;right:0;bottom:0;height:24%;z-index:2;pointer-events:none;background:linear-gradient(to bottom,transparent,color-mix(in srgb,var(--bg) 72%,transparent) 50%,color-mix(in srgb,var(--bg) 72%,transparent) 78%,transparent);}
-.orbit-poster{--ps:clamp(112px,13vw,196px);position:absolute;left:calc(var(--ps) / -2);top:calc(var(--ps) * -0.66);width:var(--ps);height:calc(var(--ps) * 1.32);display:flex;flex-direction:column;border-radius:18px;overflow:hidden;cursor:pointer;
+.orbit-poster{--ps:clamp(104px,min(13vw,21vh),236px);position:absolute;left:calc(var(--ps) / -2);top:calc(var(--ps) * -0.66);width:var(--ps);height:calc(var(--ps) * 1.32);display:flex;flex-direction:column;border-radius:18px;overflow:hidden;cursor:pointer;
   background:var(--surface);border:1px solid var(--line-strong);box-shadow:0 24px 50px -22px rgba(0,0,0,.8);will-change:transform,opacity;backface-visibility:visible;color:var(--text);}
 .orbit-poster .op-media{display:block;flex:1;min-height:0;overflow:hidden;background:var(--surface-2);}
 .orbit-poster img{width:100%;height:100%;object-fit:cover;display:block;pointer-events:none;transition:transform .5s var(--ease-out);-webkit-user-drag:none;}
@@ -714,7 +714,7 @@ body{background:transparent;}
 @keyframes sb-a{50%{transform:translate(28vw,18vh) scale(1.1);}100%{transform:translate(8vw,46vh) scale(.95);}}
 @keyframes sb-b{50%{transform:translate(-30vw,30vh) scale(.9);}100%{transform:translate(-10vw,-14vh) scale(1.12);}}
 @keyframes sb-c{50%{transform:translate(30vw,-26vh) scale(1.15);}100%{transform:translate(-14vw,-8vh) scale(1);}}
-.sb-grid{position:absolute;inset:-96px;background-image:linear-gradient(rgba(255,255,255,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.035) 1px,transparent 1px);background-size:48px 48px;animation:sb-grid 9s linear infinite;will-change:transform;
+.sb-grid{position:absolute;inset:-96px;background-image:linear-gradient(rgba(255,255,255,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.035) 1px,transparent 1px);background-size:96px 96px;animation:sb-grid 9s linear infinite;will-change:transform;
   -webkit-mask-image:radial-gradient(ellipse 75% 65% at 50% 40%,#000 20%,transparent 80%);mask-image:radial-gradient(ellipse 75% 65% at 50% 40%,#000 20%,transparent 80%);}
 @keyframes sb-grid{to{transform:translate(48px,48px);}}
 .sb-glow{position:absolute;left:0;top:0;width:520px;height:520px;margin:-260px 0 0 -260px;border-radius:50%;background:radial-gradient(circle,rgba(255,90,100,.10),transparent 65%);opacity:0;transition:opacity .4s ease;will-change:transform;}
@@ -1070,7 +1070,7 @@ body{background:transparent;}
 /* no visible page scrollbar (scrolling still works) */
 html{scrollbar-width:none;-ms-overflow-style:none;}
 html::-webkit-scrollbar,body::-webkit-scrollbar{width:0;height:0;display:none;}
-/* background grid: faster, clearly diagonal drift (two cells every 3.2s) */
+/* background grid: big cells (96px), clearly diagonal drift (one cell every 3.2s) */
 .sb-grid{animation:sb-grid-diag 3.2s linear infinite;}
 @keyframes sb-grid-diag{from{transform:translate3d(0,0,0);}to{transform:translate3d(96px,96px,0);}}
 @media (prefers-reduced-motion: reduce){ .sb-grid{animation:none;} }
@@ -1127,7 +1127,7 @@ html::-webkit-scrollbar,body::-webkit-scrollbar{width:0;height:0;display:none;}
 
 /* ===== Certificates -> footer: the name gives way to "Let's create something great." ===== */
 .hero-cta-line{display:none;}
-.pin-on .hero-pin{height:440vh;}
+.pin-on .hero-pin{height:380vh;}
 @media (min-width:961px){
   .pin-on .hero-pin .hero-name h1{opacity:calc(1 - var(--cta,0));transform:translateY(calc(var(--cta,0) * -18px));filter:blur(calc(var(--cta,0) * 8px));}
   .hero-h1wrap{position:relative;}
@@ -1157,5 +1157,46 @@ html::-webkit-scrollbar,body::-webkit-scrollbar{width:0;height:0;display:none;}
 @media (min-width:961px) and (max-width:1399px){ .pin-on .about-stage{--ux:max(calc(var(--rx) * 1.02), calc(var(--fw) / 2 + 12px));} }
 /* the contact box rides up over the fading certificates: no empty screen in between */
 @media (min-width:961px){
-  .pin-on #contact-preview{margin-top:-72vh;position:relative;z-index:6;}
+  .pin-on #contact-preview{margin-top:-58vh;position:relative;z-index:6;}
+}
+
+/* ===== About -> Certificates: a visible right-to-left wipe =====
+   --aw (0..1) moves a glowing red edge from the right side of the screen to
+   the left. The certificates are revealed behind it, the sheets ride in with
+   it, and the About content is pushed out to the left ahead of it (--ao).
+   --tw is the edge's glow, strongest mid-way. */
+@media (min-width:961px){
+  .pin-on .hero-pin .awards-stage{filter:none;
+    opacity:calc(min(1, var(--aw,0) * 6) * (1 - var(--cta,0)));
+    -webkit-clip-path:inset(0 0 0 calc((1 - var(--aw,0)) * 100%));clip-path:inset(0 0 0 calc((1 - var(--aw,0)) * 100%));}
+  .aw-wipe{display:none;}
+  .pin-on .aw-wipe{display:block;position:absolute;top:-9vh;bottom:-9vh;left:calc((1 - var(--aw,0)) * 100%);width:min(34vw,520px);z-index:5;pointer-events:none;
+    opacity:var(--tw,0);
+    background:linear-gradient(90deg,rgba(255,90,110,.95) 0,rgba(255,90,110,.95) 2px,rgba(215,38,61,.38) 3px,rgba(215,38,61,.12) 30%,transparent 100%);}
+  .pin-on .aw-wipe::before{content:"";position:absolute;left:-1px;top:0;bottom:0;width:4px;background:#ffd0d4;filter:blur(1.5px);opacity:.85;}
+  .pin-on .aw-wipe::after{content:"";position:absolute;left:-28px;top:0;bottom:0;width:56px;background:radial-gradient(closest-side,rgba(255,70,90,.6),transparent);filter:blur(10px);}
+  .pin-on .hero-pin .about-stage{transform:translateX(calc(var(--ao,0) * -14vw));}
+  .pin-on .hero-pin .orbit-stage{transform:translateX(calc(var(--ph,0) * -10vw));}
+  .aw-head{transform:translateX(calc((1 - var(--aw,0)) * 18vw));}
+  .aw-gl canvas{cursor:grab;touch-action:pan-y;}
+  .aw-gl canvas.on-sheet{cursor:pointer;}
+  .aw-gl canvas.dragging{cursor:grabbing;}
+}
+
+/* short screens (small laptops, 720-820px tall): keep the About boxes clear of the header and the name */
+@media (min-width:961px) and (max-height:820px){
+  .pin-on .about-stage .as-fact{padding:9px 14px;margin-top:-28px;}
+  .pin-on .about-stage .as-fact:nth-child(1),.pin-on .about-stage .as-fact:nth-child(2){top:12%;}
+  .pin-on .about-stage .as-fact:nth-child(3),.pin-on .about-stage .as-fact:nth-child(5){top:36%;}
+  .pin-on .about-stage .as-fact:nth-child(4),.pin-on .about-stage .as-fact:nth-child(6){top:58%;}
+  .pin-on .about-stage .as-panel{top:34%;}
+  .pin-on .about-stage .as-card{padding:18px 20px;}
+  .pin-on .about-stage .as-bio{font-size:.84rem;line-height:1.6;}
+  .pin-on .about-stage .as-cta{top:calc(100% + 16px);}
+}
+@media (min-width:961px) and (max-height:740px){
+  .pin-on .about-stage .as-fact:nth-child(1),.pin-on .about-stage .as-fact:nth-child(2){top:14%;}
+  .pin-on .about-stage .as-fact:nth-child(4),.pin-on .about-stage .as-fact:nth-child(6){top:55%;}
+  .pin-on .about-stage .as-panel{top:32%;}
+  .pin-on .about-stage .as-bio{font-size:.8rem;line-height:1.55;}
 }

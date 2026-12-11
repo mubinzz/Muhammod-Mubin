@@ -640,15 +640,44 @@ if ($('copyEmail')) {
   let R = 0, amp = 0, lift = 0;
   const measure = () => {
     const w = box.clientWidth, h = box.clientHeight;
-    R = Math.min(600, Math.max(190, w * 0.4));
-    amp = h * (w < 720 ? 0.24 : 0.24);
+    R = Math.min(w > 1900 ? 720 : 600, Math.max(190, w * 0.4));
+    amp = h * 0.24;
     lift = -h * 0.1;
+    // Keep the loop clear of the name block under it, whatever the screen:
+    // the lowest point of the path is a front card (full size), so its bottom
+    // edge must stay above the "Mechatronics engineering undergraduate" line.
+    // Short screens get a flatter loop instead of cards over the text.
+    const name = box.querySelector('.hero-name');
+    if (name && posters.length) {
+      // layout offsets, not bounding boxes, so load-in animations don't skew it
+      const ringY = stage.offsetTop + ring.offsetTop;
+      const eb = name.querySelector('.eyebrow');
+      const nameTop = name.offsetTop + (eb && eb.offsetHeight ? eb.offsetTop : 0);
+      const ph = posters[0].offsetHeight, pw = posters[0].offsetWidth;
+      const lowMax = nameTop - ringY - ph * 0.5 - Math.max(20, h * 0.035);
+      let hi = lift - amp, lo = lift + amp;
+      if (lo > lowMax) {
+        lo = lowMax;
+        hi = Math.min(hi, lo - h * 0.2);           // keep some climb in the spiral
+        amp = Math.max(0, (lo - hi) / 2); lift = (lo + hi) / 2;
+      }
+      // and narrow enough to pass between the stats and the skills columns
+      const p = parseFloat(getComputedStyle(stage).perspective) || 1200;
+      const cols = [box.querySelector('.hero-stats-side'), box.querySelector('.hero-skills')].filter(el => el && el.offsetWidth);
+      if (cols.length === 2) {
+        const A = Math.min(w / 2 - (cols[0].offsetLeft + cols[0].offsetWidth), cols[1].offsetLeft - w / 2) - 18;
+        // a side card sits R behind the front, shrunk by p / (p + R)
+        if (A > pw && p > A) R = Math.max(190, Math.min(R, p * (A - pw * 0.62) / (p - A)));
+      }
+    }
     // the photo sits at the centre of the spiral (R behind the front), so it
     // is drawn larger to make up for perspective shrinking it
     const p = parseFloat(getComputedStyle(stage).perspective) || 1200;
     core.style.height = Math.round(h * (w < 720 ? 0.66 : 0.78) * (p + R) / p) + 'px';
   };
   measure(); addEventListener('resize', measure);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { measure(); drawWrapped(); });
+  addEventListener('load', () => { measure(); drawWrapped(); });
 
   let intro = reduce ? 1 : 0, introStart = 0; // posters fly out from behind the photo on load
   let boost = 0, boostNow = 0;
@@ -947,22 +976,26 @@ if ($('copyEmail')) {
     const top = pin.offsetTop, run = pin.offsetHeight - innerHeight;
     const target = clamp01((scrollY - top) / Math.max(1, run));
     const dt = lastT && t ? Math.min(.05, (t - lastT) / 1000) : .016; lastT = t || 0;
-    ps = ps < 0 ? target : ps + (target - ps) * Math.min(1, dt * 9);
+    ps = ps < 0 ? target : ps + (target - ps) * Math.min(1, dt * 12);
     if (Math.abs(target - ps) < .0004) ps = target;
     const p = ps;
-    // timings in vh of the pinned run (340vh): hero out 0-56, About in 48-112,
-    // About out 150-176, photo out 150-166, awards in 156-190, name to CTA 286-316
+    // timings in vh of the pinned run (280vh): hero out 0-56, About in 48-112,
+    // About out 150-186 (pushed left by the wipe), photo out 150-170,
+    // certificates wipe in from the right 158-200, short hold, then the name
+    // and certificates hand over to the contact box 220-262
     const v = p * run / Math.max(1, innerHeight) * 100, seg = (a, b) => clamp01((v - a) / (b - a));
-    const out = ease(seg(0, 56)), aboutOut = ease(seg(150, 176));
+    const out = ease(seg(0, 56)), aboutOut = ease(seg(150, 186));
     const inn = ease(seg(48, 112)) * (1 - aboutOut);
-    const photo = ease(seg(150, 166));
-    const aw = seg(156, 190), awE = 1 - Math.pow(1 - aw, 2.2);
-    const cta = ease(seg(268, 318));
+    const photo = ease(seg(150, 170));
+    const aw = seg(158, 200), awE = ease(aw);
+    const cta = ease(seg(220, 262));
     pin.style.setProperty('--cta', cta.toFixed(4));
     pin.style.setProperty('--out', out.toFixed(4));
     pin.style.setProperty('--in', inn.toFixed(4));
     pin.style.setProperty('--ph', photo.toFixed(4));
     pin.style.setProperty('--aw', awE.toFixed(4));
+    pin.style.setProperty('--ao', aboutOut.toFixed(4));
+    pin.style.setProperty('--tw', Math.sin(Math.PI * awE).toFixed(4)); // wipe edge glow, only mid-transition
     pin.classList.toggle('hero-out', out > 0.5);
     pin.classList.toggle('about-in', inn > 0.5);
     pin.classList.toggle('aw-in', awE > 0.5);
@@ -978,7 +1011,7 @@ if ($('copyEmail')) {
     on = want;
     document.documentElement.classList.toggle('pin-on', on);
     if (!on) {
-      pin.style.removeProperty('--out'); pin.style.removeProperty('--in'); pin.style.removeProperty('--aw'); pin.style.removeProperty('--ph'); pin.style.removeProperty('--cta'); ps = -1;
+      pin.style.removeProperty('--out'); pin.style.removeProperty('--in'); pin.style.removeProperty('--aw'); pin.style.removeProperty('--ph'); pin.style.removeProperty('--cta'); pin.style.removeProperty('--ao'); pin.style.removeProperty('--tw'); ps = -1;
       pin.classList.remove('hero-out', 'about-in', 'aw-in');
       if (header) header.style.transform = '';
       document.dispatchEvent(new CustomEvent('hero:fade', { detail: 0 })); lastFade = 0;
@@ -1099,17 +1132,23 @@ void main(){
     if (aw <= .001 || !document.documentElement.classList.contains('pin-on')) { last = 0; return; }
     const dt = last ? Math.min(.05, (t - last) / 1000) : 0; last = t;
     if (W === 0) resize();
-    vel += ((hover >= 0 ? 0 : speed) - vel) * Math.min(1, dt * 4);
-    offset += (vel + scrollKick) * dt; scrollKick *= Math.pow(.02, dt);
+    if (drag) vel = 0;                                   // the pointer moves the strip directly
+    else {
+      vel += ((hover >= 0 ? 0 : speed) - vel) * Math.min(1, dt * (Math.abs(vel) > speed * 1.5 ? 1.6 : 4));
+      offset += (vel + scrollKick) * dt;
+    }
+    scrollKick *= Math.pow(.02, dt);
+    // while the wipe brings the section in, the sheets ride in from the right with it
+    const enter = (1 - aw) * W * .55;
     const L = gap * cards.length;
     // which sheet is under the pointer (centre line, pre-twist)
     let h = -1;
     const px = mx - W / 2, py = H / 2 - my;
     cards.forEach((card, i) => {
-      card.x = wrapX(i * gap - offset + L / 2, L) - L / 2;
-      if (Math.abs(px - card.x) < cw * .55 && Math.abs(py) < ch * .6) h = i;
+      card.x = wrapX(i * gap - offset + L / 2, L) - L / 2 + enter;
+      if (!drag && Math.abs(px - card.x) < cw * .55 && Math.abs(py) < ch * .6) h = i;
     });
-    if (h !== hover) { hover = h; canvas.style.cursor = h >= 0 ? 'pointer' : ''; }
+    if (h !== hover) { hover = h; canvas.classList.toggle('on-sheet', h >= 0); }
     let near = 0; cards.forEach((c, i) => { if (Math.abs(c.x) < Math.abs(cards[near].x)) near = i; });
     setCaption(hover >= 0 ? hover : near);
     gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
@@ -1133,9 +1172,33 @@ void main(){
   const loop = () => { if (!raf) raf = requestAnimationFrame(frame); };
   addEventListener('resize', () => { resize(); loop(); });
   addEventListener('scroll', () => { const dy = scrollY - lastY; lastY = scrollY; scrollKick = Math.max(-900, Math.min(900, scrollKick + dy * 6)); loop(); }, { passive: true });
-  canvas.addEventListener('pointermove', e => { const r = canvas.getBoundingClientRect(); mx = e.clientX - r.left; my = e.clientY - r.top; });
-  canvas.addEventListener('pointerleave', () => { mx = my = -1e4; });
-  canvas.addEventListener('click', () => { if (hover >= 0) location.href = 'achievements.html'; });
+  // drag (mouse or touch) to pull the strip either way; it glides on and
+  // then settles back to its own right-to-left drift. Vertical swipes still scroll.
+  let drag = null, dragVel = 0, dragMoved = 0;
+  canvas.addEventListener('pointerdown', e => {
+    if (e.button !== 0) return;
+    e.stopPropagation();                                 // don't spin the hero cards underneath
+    drag = { id: e.pointerId, x: e.clientX, t: performance.now() }; dragMoved = 0; dragVel = 0;
+    try { canvas.setPointerCapture(e.pointerId); } catch (_) {}
+    canvas.classList.add('dragging'); loop();
+  });
+  canvas.addEventListener('pointermove', e => {
+    const r = canvas.getBoundingClientRect(); mx = e.clientX - r.left; my = e.clientY - r.top;
+    if (!drag || e.pointerId !== drag.id) return;
+    const dx = e.clientX - drag.x, now = performance.now(), dts = Math.max(.008, (now - drag.t) / 1000);
+    offset -= dx; dragMoved += Math.abs(dx);
+    dragVel = dragVel * .5 + (-dx / dts) * .5;
+    drag.x = e.clientX; drag.t = now; loop();
+  });
+  const endDrag = e => {
+    if (!drag || e.pointerId !== drag.id) return;
+    if (performance.now() - drag.t > 90) dragVel = 0;    // held still before letting go: no fling
+    vel = Math.max(-2600, Math.min(2600, dragVel));
+    drag = null; canvas.classList.remove('dragging'); loop();
+  };
+  canvas.addEventListener('pointerup', endDrag); canvas.addEventListener('pointercancel', endDrag);
+  canvas.addEventListener('pointerleave', () => { if (!drag) mx = my = -1e4; });
+  canvas.addEventListener('click', e => { if (dragMoved > 6) { dragMoved = 0; e.preventDefault(); return; } if (hover >= 0) location.href = 'achievements.html'; });
   resize(); loop();
 })();
 
