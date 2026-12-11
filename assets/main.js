@@ -24,9 +24,25 @@ const ICONS = {
   chevLeft: svg('<path d="M15 5l-7 7 7 7"></path>', 2.2),
   chevRight: svg('<path d="M9 5l7 7-7 7"></path>', 2.2),
   sun: '<circle cx="12" cy="12" r="4.5"></circle><path d="M12 2v2M12 20v2M4.2 4.2l1.4 1.4M18.4 18.4l1.4 1.4M2 12h2M20 12h2M4.2 19.8l1.4-1.4M18.4 5.6l1.4-1.4"></path>',
+  code: svg('<path d="M8 7l-5 5 5 5M16 7l5 5-5 5M14 4l-4 16"></path>'),
+  users: svg('<circle cx="9" cy="8" r="3.5"></circle><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 4.5a3.5 3.5 0 0 1 0 7M18 14a6 6 0 0 1 3.5 6"></path>'),
+  rocket: svg('<path d="M5 15c-1.5 1.3-2 5-2 5s3.7-.5 5-2c.7-.8.7-2.1-.1-2.9a2.1 2.1 0 0 0-2.9-.1z"></path><path d="M12 15l-3-3a22 22 0 0 1 2-4A12.9 12.9 0 0 1 22 2c0 2.7-.8 7.5-6 11a22 22 0 0 1-4 2z"></path><path d="M9 12H4s.6-3 2-4c1.6-1.1 5 0 5 0M12 15v5s3-.6 4-2c1.1-1.6 0-5 0-5"></path>'),
+  clock: svg('<circle cx="12" cy="12" r="9"></circle><path d="M12 7v5l3 2"></path>'),
+  cap: svg('<path d="M22 9L12 4 2 9l10 5 10-5z"></path><path d="M6 11v5c0 1.7 2.7 3 6 3s6-1.3 6-3v-5M22 9v6"></path>'),
+  store: svg('<path d="M3 9l1.5-5h15L21 9"></path><path d="M3 9a3 3 0 0 0 6 0 3 3 0 0 0 6 0 3 3 0 0 0 6 0"></path><path d="M5 11.5V20h14v-8.5M10 20v-5h4v5"></path>'),
+  briefcase: svg('<rect x="3" y="7" width="18" height="13" rx="2"></rect><path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2M3 13h18"></path>'),
+  spark: svg('<path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"></path><path d="M19 16l.8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8z"></path>'),
+  plane: svg('<path d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z"></path>'),
+  bot: svg('<rect x="4" y="8" width="16" height="12" rx="3"></rect><path d="M12 8V4M9 4h6"></path><circle cx="9" cy="14" r="1.2" fill="currentColor"></circle><circle cx="15" cy="14" r="1.2" fill="currentColor"></circle><path d="M2 13v3M22 13v3"></path>'),
+  book: svg('<path d="M4 4.5A1.5 1.5 0 0 1 5.5 3H20v15H5.5A1.5 1.5 0 0 0 4 19.5z"></path><path d="M4 19.5A1.5 1.5 0 0 0 5.5 21H20v-3"></path>'),
   moon: '<path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"></path>'
 };
 
+const FACT_ICON = { 'based in':'pin', 'focus':'bot', 'currently':'book', 'open to':'spark', 'mentoring':'youtube', 'business':'box' };
+const EXP_ICON = t => /educat|study|school|universit/i.test(t) ? 'cap' : /owner|founder/i.test(t) ? 'store' : /trainee|member|team/i.test(t) ? 'plane' : 'briefcase';
+const ic = (name, cls = 'ico') => ICONS[name] ? `<span class="${cls}" aria-hidden="true">${ICONS[name]}</span>` : '';
+const factIcon = f => ic(f.icon || FACT_ICON[String(f.k).toLowerCase()], 'fi-ic');
+const expIcon = e => ic(e.icon || EXP_ICON(e.title + ' ' + e.sub), 'ei-ic');
 const $ = id => document.getElementById(id);
 const reduceMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const EASE_OUT = 'cubic-bezier(.22,1,.36,1)';
@@ -205,7 +221,7 @@ function render() {
     setText('ctaSecondary', DATA.hero.ctaSecondary);
     setText('badgeNum', DATA.hero.badgeNum);
     setText('badgeLbl', DATA.hero.badgeLbl);
-    const statsHTML = DATA.stats.map(s => `<li class="hero-stat"><span class="val">${esc(s.value)}</span><span class="lbl">${esc(s.label)}</span></li>`).join('');
+    const statsHTML = DATA.stats.map(s => `<li class="hero-stat">${ic(s.icon, 'st-ic')}<span class="val">${esc(s.value)}</span><span class="lbl">${esc(s.label)}</span></li>`).join('');
     setHTML('heroStats', statsHTML);      // left column beside the orbit (wide screens)
     setHTML('heroStatsBelow', statsHTML); // under the intro (tablets and phones)
     const photo = $('photoWrap');
@@ -219,8 +235,8 @@ function render() {
 
   // about
   setText('bioText', DATA.about.bio);
-  setHTML('factTable', DATA.about.facts.map(f => `<div class="fact-row"><span class="k">${esc(f.k)}</span><span class="v">${esc(f.v)}</span></div>`).join(''));
-  setHTML('expList', (DATA.about.experience || []).map(e => `<li><span class="t">${esc(e.title)}</span><span class="s">${esc(e.sub)}</span></li>`).join(''));
+  setHTML('factTable', DATA.about.facts.map(f => `<div class="fact-row"><span class="k">${factIcon(f)}${esc(f.k)}</span><span class="v">${esc(f.v)}</span></div>`).join(''));
+  setHTML('expList', (DATA.about.experience || []).map(e => `<li>${expIcon(e)}<span class="t">${esc(e.title)}</span><span class="s">${esc(e.sub)}</span></li>`).join(''));
   setHTML('chipRow', DATA.about.skills.map(s => `<span class="chip">${esc(s)}</span>`).join(''));
 
   // projects
@@ -966,9 +982,9 @@ if ($('copyEmail')) {
   $('asBio').textContent = about.bio || '';
   $('heroNameTag').textContent = (DATA.hero && DATA.hero.tagline) || '';
   $('asExp').innerHTML = (about.experience || []).map((e, i) =>
-    `<li style="--i:${i}"><span class="t">${esc(e.title)}</span><span class="s">${esc(e.sub)}</span></li>`).join('');
+    `<li style="--i:${i}">${expIcon(e)}<span class="t">${esc(e.title)}</span><span class="s">${esc(e.sub)}</span></li>`).join('');
   $('asFacts').innerHTML = (about.facts || []).map((f, i) =>
-    `<div class="as-fact" style="--i:${i}"><span class="k">${esc(f.k)}</span><span class="v">${esc(f.v)}</span></div>`).join('');
+    `<div class="as-fact" style="--i:${i}"><span class="k">${factIcon(f)}${esc(f.k)}</span><span class="v">${esc(f.v)}</span></div>`).join('');
   // competitions & certificates: one looping rail that slides behind the photo
   const awTrack = $('awTrack');
   if (awTrack) {
