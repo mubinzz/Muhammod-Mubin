@@ -913,11 +913,57 @@ if ($('copyEmail')) {
   bg.innerHTML = '<span class="sb-blob b1"></span><span class="sb-blob b2"></span><span class="sb-blob b3"></span><div class="sb-grid"></div>';
   document.body.prepend(bg);
   // (the red glow that used to follow the mouse is gone; the cursor itself is a CSS reticle)
-  // CRT / VHS texture behind the content (above .site-bg only): grain, scanlines, vignette
+  // CRT / VHS texture on top of everything: film grain, scanlines, soft vignette
   const tex = document.createElement('div');
   tex.className = 'crt-tex'; tex.setAttribute('aria-hidden', 'true');
   tex.innerHTML = '<span class="ct-grain"></span><span class="ct-lines"></span><span class="ct-vig"></span>';
   document.body.append(tex);
+
+  // ...except over project photos: the texture gets a mask with a hole cut
+  // out for every project photo on screen (orbit cards, project cards,
+  // project page photos). The orbit cards move, so holes follow each frame
+  // while any are on screen.
+  const PHOTO_SEL = '.orbit-poster, #projectGrid .media, .pd-media, .pd-thumb';
+  const FULL = 'linear-gradient(#000 0 0)';
+  let last = '', raf = 0;
+  function cut() {
+    raf = 0;
+    const vw = innerWidth, vh = innerHeight, imgs = [FULL], pos = ['0 0'], size = ['100% 100%'];
+    let moving = false;
+    document.querySelectorAll(PHOTO_SEL).forEach(el => {
+      const r = el.getBoundingClientRect();
+      if (r.width < 2 || r.height < 2 || r.bottom <= 0 || r.top >= vh || r.right <= 0 || r.left >= vw) return;
+      if (parseFloat(getComputedStyle(el).opacity) < 0.05) return;
+      if (el.classList.contains('orbit-poster')) moving = true;
+      imgs.push(FULL);
+      pos.push(`${Math.round(r.left)}px ${Math.round(r.top)}px`);
+      size.push(`${Math.round(r.width)}px ${Math.round(r.height)}px`);
+    });
+    const key = pos.join(',') + '|' + size.join(',');
+    if (key !== last) {
+      last = key;
+      const st = tex.style;
+      if (imgs.length === 1) { st.maskImage = st.webkitMaskImage = ''; }
+      else {
+        const comp = imgs.map((_, i) => i === 0 ? 'subtract' : 'add').join(',');
+        const wcomp = imgs.map((_, i) => i === 0 ? 'source-out' : 'source-over').join(',');
+        st.maskImage = st.webkitMaskImage = imgs.join(',');
+        st.maskPosition = st.webkitMaskPosition = pos.join(',');
+        st.maskSize = st.webkitMaskSize = size.join(',');
+        st.maskRepeat = st.webkitMaskRepeat = 'no-repeat';
+        st.maskComposite = comp; st.webkitMaskComposite = wcomp;
+      }
+    }
+    if (moving && !document.hidden) raf = requestAnimationFrame(cut);
+    else if (imgs.length > 1) setTimeout(kick, 400);   // catch cards that slide in or resize
+  }
+  const kick = () => { if (!raf) raf = requestAnimationFrame(cut); };
+  addEventListener('scroll', kick, { passive: true });
+  addEventListener('resize', kick);
+  document.addEventListener('visibilitychange', kick);
+  new MutationObserver(kick).observe(document.body, { childList: true, subtree: true });
+  addEventListener('load', kick);
+  setTimeout(kick, 300);
 })();
 
 
