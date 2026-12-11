@@ -1277,21 +1277,18 @@ html::-webkit-scrollbar,body::-webkit-scrollbar{width:0;height:0;display:none;}
 @media (prefers-reduced-motion: reduce){ .ty-cursor{display:none;} }
 
 /* ===== custom cursor: a simple triangle pointer (modelled on animaticss.com) =====
-   Off-white triangle with a thin dark outline, 32px. Over links and buttons it
-   tilts and turns red; pressed, it inverts. Mouse only (html.has-cursor is set
-   in main.js); touch screens and text fields keep their normal cursor. */
-html.has-cursor,html.has-cursor *{cursor:none !important;}
-html.has-cursor :is(input,textarea,select,[contenteditable="true"]){cursor:auto !important;}
-html.has-cursor :is(input[type="text"],input[type="email"],input[type="search"],input[type="url"],input[type="tel"],textarea,[contenteditable="true"]){cursor:text !important;}
-.m-cursor{position:fixed;left:0;top:0;z-index:2147483000;pointer-events:none;will-change:transform;}
-.m-cursor svg{display:block;width:32px;height:32px;overflow:visible;transform-origin:0 0;transition:transform .2s ease-out;}
-.m-cursor polygon{fill:#f4f1f1;stroke:#1f1f1f;stroke-width:.8;stroke-linejoin:miter;stroke-miterlimit:10;transition:fill .15s ease-out;}
-.m-cursor.is-link svg{transform:rotate(-15deg);}
-.m-cursor.is-link polygon{fill:#ff5a6e;}
-.m-cursor.is-down polygon{fill:#1f1f1f;stroke:#f4f1f1;}
-.m-cursor.is-hidden{visibility:hidden;}
-@media (prefers-reduced-motion: reduce){ .m-cursor svg,.m-cursor polygon{transition:none;} }
-
+   Native CSS cursors (32px SVG), so the OS draws them and they never lag.
+   Off-white with a thin dark outline; over links and buttons it tilts and turns
+   red; pressed, it inverts. Text fields keep the normal text cursor. */
+@media (hover: hover) and (pointer: fine){
+  html,body{cursor:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32'%3E%3Cpolygon points='1.5,1.5 29,10 13.5,13.5 10,29' fill='%23f4f1f1' stroke='%231f1f1f' stroke-width='1.2' stroke-linejoin='round'/%3E%3C/svg%3E") 1 1, auto;}
+  :is(a,button,[role="button"],label,select,summary,[data-gallery],.orbit-poster,.aw-gl canvas.on-sheet,.aw-card),
+  :is(a,button,[role="button"],label,summary,[data-gallery],.orbit-poster) *{cursor:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32'%3E%3Cpolygon points='1.5,1.5 29,10 13.5,13.5 10,29' fill='%23ff5a6e' stroke='%231f1f1f' stroke-width='1.2' stroke-linejoin='round' transform='rotate(-15 1.5 1.5)'/%3E%3C/svg%3E") 1 1, pointer !important;}
+  .orbit,.orbit.dragging,.aw-gl canvas,.aw-gl canvas.dragging{cursor:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32'%3E%3Cpolygon points='1.5,1.5 29,10 13.5,13.5 10,29' fill='%23f4f1f1' stroke='%231f1f1f' stroke-width='1.2' stroke-linejoin='round'/%3E%3C/svg%3E") 1 1, auto;}
+  html:active,body:active{cursor:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32'%3E%3Cpolygon points='1.5,1.5 29,10 13.5,13.5 10,29' fill='%231f1f1f' stroke='%23f4f1f1' stroke-width='1.2' stroke-linejoin='round'/%3E%3C/svg%3E") 1 1, auto;}
+  :is(a,button,[role="button"],[data-gallery],.orbit-poster):active,:is(a,button,[role="button"],[data-gallery],.orbit-poster):active *{cursor:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32'%3E%3Cpolygon points='1.5,1.5 29,10 13.5,13.5 10,29' fill='%231f1f1f' stroke='%23f4f1f1' stroke-width='1.2' stroke-linejoin='round' transform='rotate(-15 1.5 1.5)'/%3E%3C/svg%3E") 1 1, pointer !important;}
+  :is(input[type="text"],input[type="email"],input[type="search"],input[type="url"],input[type="tel"],textarea,[contenteditable="true"]){cursor:text !important;}
+}
 
 /* ---------- ICONS: one line-icon set (assets/main.js ICONS) on stats, facts, timeline ---------- */
 .hero-stat{position:relative;}
