@@ -442,7 +442,10 @@ if ($('copyEmail')) {
   if (!('IntersectionObserver' in window)) { els.forEach(el => el.classList.add('in')); return; }
   const io = new IntersectionObserver(entries => {
     entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } });
-  }, { threshold: 0.06, rootMargin: '0px 0px -40px 0px' });
+  // threshold 0: a block can be many screens tall (the projects list on a
+  // phone is ~8000px), so "6% of it visible" could take a long scroll or never
+  // happen on a short screen, leaving an empty page under the title
+  }, { threshold: 0, rootMargin: '0px 0px -40px 0px' });
   els.forEach(el => io.observe(el));
 })();
 
@@ -710,6 +713,13 @@ if ($('copyEmail')) {
         if (A > pw && p > A) R = Math.max(190, Math.min(R, p * (A - pw * 0.62) / (p - A)));
       }
     }
+    // phones: side cards stay on screen instead of being cut off at the edges
+    // (a side card sits R behind the front, so it is drawn p / (p + R) size)
+    if (w < 720 && posters.length) {
+      const pw = posters[0].offsetWidth, k = q => q * p / (p + q);
+      let r = R; while (r > 90 && k(r) + pw * 0.5 * p / (p + r) > w / 2 - 6) r -= 4;
+      R = Math.max(90, r);
+    }
     // the photo sits at the centre of the spiral (R behind the front), so it
     // is drawn larger to make up for perspective shrinking it
     core.style.height = Math.round(h * (w < 720 ? 0.66 : 0.78) * (p + R) / p) + 'px';
@@ -774,7 +784,19 @@ if ($('copyEmail')) {
     loop();
   });
   if ('IntersectionObserver' in window) {
-    new IntersectionObserver(es => es.forEach(e => { visible = e.isIntersecting; loop(); }), { rootMargin: '100px' }).observe(box);
+    // Off screen the cards are hidden as well as stopped, so the browser can
+    // drop their layers; coming back, the path is re-applied, which has the
+    // browser rebuild every card's layer. (Phones could otherwise come back
+    // to an orbit with only one card still drawn.)
+    let wasOff = false;
+    new IntersectionObserver(es => es.forEach(e => {
+      visible = e.isIntersecting;
+      cards.classList.toggle('off', !visible);
+      if (!visible) wasOff = true;
+      else if (wasOff) { wasOff = false; refit(); }
+      loop();
+    }), { rootMargin: '100px' }).observe(box);
+    addEventListener('pageshow', e => { if (e.persisted) refit(); });   // back/forward cache
   }
 
   // scroll adds spin (skipped under reduced motion)
@@ -923,11 +945,20 @@ if ($('copyEmail')) {
   // out for every project photo on screen (orbit cards, project cards,
   // project page photos). The orbit cards move, so holes follow each frame
   // while any are on screen.
-  const PHOTO_SEL = '.orbit-poster, #projectGrid .media, .pd-media, .pd-thumb';
+  // Mubin's own portrait is cut out in its exact shape (the photo's own
+  // transparency is the mask), so no lines run across it either.
+  //
+  // Phones and touch screens get no grain or scanlines at all (CSS hides
+  // them): on high-density screens the 1px lines shimmer over photos, and the
+  // full-screen layers cost too much GPU memory next to the spinning cards.
+  // There is nothing to cut out there, so this whole loop is skipped.
+  const PHONE = matchMedia('(max-width: 960px), (pointer: coarse)');
+  const PHOTO_SEL = '.orbit-poster, #projectGrid .media, .pd-media, .pd-thumb, .orbit-me';
   const FULL = 'linear-gradient(#000 0 0)';
   let last = '', raf = 0;
   function cut() {
     raf = 0;
+    if (PHONE.matches) { if (last) { last = ''; tex.style.maskImage = tex.style.webkitMaskImage = ''; } return; }
     const vw = innerWidth, vh = innerHeight, imgs = [FULL], pos = ['0 0'], size = ['100% 100%'];
     let moving = false;
     document.querySelectorAll(PHOTO_SEL).forEach(el => {
@@ -935,7 +966,7 @@ if ($('copyEmail')) {
       if (r.width < 2 || r.height < 2 || r.bottom <= 0 || r.top >= vh || r.right <= 0 || r.left >= vw) return;
       if (parseFloat(getComputedStyle(el).opacity) < 0.05) return;
       if (el.classList.contains('orbit-poster')) moving = true;
-      imgs.push(FULL);
+      imgs.push(el.tagName === 'IMG' ? `url("${el.currentSrc || el.src}")` : FULL);
       pos.push(`${Math.round(r.left)}px ${Math.round(r.top)}px`);
       size.push(`${Math.round(r.width)}px ${Math.round(r.height)}px`);
     });
@@ -957,7 +988,8 @@ if ($('copyEmail')) {
     if (moving && !document.hidden) raf = requestAnimationFrame(cut);
     else if (imgs.length > 1) setTimeout(kick, 400);   // catch cards that slide in or resize
   }
-  const kick = () => { if (!raf) raf = requestAnimationFrame(cut); };
+  const kick = () => { if (!raf && !(PHONE.matches && !last)) raf = requestAnimationFrame(cut); };
+  PHONE.addEventListener('change', () => { if (!raf) raf = requestAnimationFrame(cut); });
   addEventListener('scroll', kick, { passive: true });
   addEventListener('resize', kick);
   document.addEventListener('visibilitychange', kick);
@@ -1416,11 +1448,19 @@ void main(){
   });
   // phones / no pin: the About section, when it scrolls into view
   const about = $('about');
-  setup(document.getElementById('aboutTitle'), $('bioText'), go => {
+  // The title and bio are hidden straight away (not when typing starts), so
+  // the full text never flashes up first while the section fades in and is
+  // then wiped to be typed again. Typing starts when the bio itself is on
+  // screen: the whole section can be taller than a phone screen, so a share
+  // of it might never be visible at once.
+  const aTitle = document.getElementById('aboutTitle'), aBio = $('bioText');
+  setup(aTitle, aBio, go => {
     if (!about || !('IntersectionObserver' in window)) return;
+    const pinned = () => document.documentElement.classList.contains('pin-on');
+    if (!pinned() && aBio.textContent.trim()) { aTitle.classList.add('ty-wait'); aBio.classList.add('ty-wait'); }
     const io = new IntersectionObserver(es => es.forEach(e => {
-      if (e.isIntersecting && !document.documentElement.classList.contains('pin-on')) { go(); io.disconnect(); }
-    }), { threshold: 0.35 });
-    io.observe(about);
+      if (e.isIntersecting && !pinned()) { aTitle.classList.remove('ty-wait'); aBio.classList.remove('ty-wait'); go(); io.disconnect(); }
+    }), { threshold: 0, rootMargin: '0px 0px -12% 0px' });
+    io.observe(aBio);
   });
 })();
