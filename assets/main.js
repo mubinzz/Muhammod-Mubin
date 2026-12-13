@@ -45,6 +45,13 @@ const factIcon = f => ic(f.icon || FACT_ICON[String(f.k).toLowerCase()], 'fi-ic'
 const expIcon = e => ic(e.icon || EXP_ICON(e.title + ' ' + e.sub), 'ei-ic');
 const $ = id => document.getElementById(id);
 const reduceMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+// Home page: wide screens get the pinned 3D scene (orbit, About stage, paper
+// certificates); phones get a plain scrolling layout with swipeable rows.
+// The choice is made once per load, so crossing the line reloads the page.
+const WIDE_MQ = window.matchMedia('(min-width: 961px)');
+const PHONE_HOME = !WIDE_MQ.matches && !!document.getElementById('heroPin');
+if (document.getElementById('heroPin')) WIDE_MQ.addEventListener('change', () => location.reload());
+if (PHONE_HOME) document.documentElement.classList.add('m-home');
 const EASE_OUT = 'cubic-bezier(.22,1,.36,1)';
 const $$ = sel => Array.from(document.querySelectorAll(sel));
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]));
@@ -643,6 +650,8 @@ if ($('copyEmail')) {
   const reduce = reduceMotion();
   const core = ring.querySelector('.orbit-core');
   const stage = box.querySelector('.orbit-stage');
+  // phones: just the photo; the projects are a swipeable row below (initPhoneRails)
+  if (PHONE_HOME) { core.classList.add('placed'); return; }
 
   const posters = items.map((p, i) => {
     const imgs = p.images.filter(Boolean);
@@ -1148,7 +1157,7 @@ if ($('copyEmail')) {
 // plainly. Falls back to the plain sliding row if WebGL isn't available.
 (function initAwardsSpiral() {
   const stage = $('awardsStage'), wrap = $('awGl'), canvas = $('awCanvas'), pin = $('heroPin');
-  if (!stage || !canvas || !pin || typeof DATA === 'undefined') return;
+  if (!stage || !canvas || !pin || typeof DATA === 'undefined' || PHONE_HOME) return;
   const items = (DATA.competitions || []).filter(c => c.images && c.images.length);
   if (!items.length) return;
   const gl = canvas.getContext('webgl', { alpha: true, antialias: true, premultipliedAlpha: false });
@@ -1463,4 +1472,32 @@ void main(){
     }), { threshold: 0, rootMargin: '0px 0px -12% 0px' });
     io.observe(aBio);
   });
+})();
+
+
+/* ---------- home on phones: projects and certificates as swipeable rows ---------- */
+// Native horizontal scrolling with snap points: no animation runs, so it
+// stays smooth on any phone, and the next card peeking in shows it swipes.
+(function initPhoneRails() {
+  if (!PHONE_HOME || typeof DATA === 'undefined') return;
+  const work = $('mWorkRail');
+  if (work) {
+    work.innerHTML = DATA.projects.filter(p => (p.images || []).filter(Boolean).length).map(p => {
+      const src = p.images.filter(Boolean)[0];
+      const n = p.images.filter(Boolean).length;
+      return `<a class="m-card" href="${projectUrl(p)}">
+        <span class="m-media"><img src="${esc(orbitThumb(src))}" data-full="${esc(thumb(src))}" alt="" width="360" height="476" loading="lazy" decoding="async">${n > 1 ? `<span class="m-count">${ICONS.images}${n}</span>` : ''}</span>
+        <span class="m-body"><span class="m-title">${esc(p.title)}</span><span class="m-sub">${esc((p.stack || []).slice(0, 2).join(' · '))}</span></span></a>`;
+    }).join('');
+  }
+  const aw = $('mAwardsRail');
+  if (aw) {
+    aw.innerHTML = (DATA.competitions || []).filter(c => (c.images || []).filter(Boolean).length).map(c => {
+      const imgs = c.images.filter(Boolean), g = registerGallery(imgs, c.title), win = isWin(c.place);
+      return `<div class="m-cert"${galleryAttrs(g, 'View the ' + c.title + ' certificate')}>
+        <span class="m-cmedia">${imgTag(imgs[0], '')}</span>
+        <span class="m-cbody"><span class="m-place${win ? ' win' : ''}">${win ? ICONS.trophy : ICONS.award}${esc([c.place, c.year].filter(Boolean).join(' · '))}</span>
+        <span class="m-title">${esc(c.title)}</span><span class="m-sub">${esc(c.org || '')}</span></span></div>`;
+    }).join('');
+  }
 })();

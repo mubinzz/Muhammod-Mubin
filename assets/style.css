@@ -1325,6 +1325,7 @@ html::-webkit-scrollbar,body::-webkit-scrollbar{width:0;height:0;display:none;}
   .orbit-poster{box-shadow:0 14px 28px -18px rgba(0,0,0,.8);}
   /* the three drifting glow blobs become one still glow (the grid keeps moving) */
   .sb-blob{display:none;}
+  .sb-grid,.aurora{animation:none !important;}
   .site-bg{background:radial-gradient(60vmax 60vmax at 10% 0%,rgba(230,40,70,.16),transparent 70%),radial-gradient(55vmax 55vmax at 100% 30%,rgba(255,140,60,.10),transparent 70%),radial-gradient(60vmax 60vmax at 40% 110%,rgba(190,30,90,.14),transparent 70%);}
 }
 @media (max-width: 720px){
@@ -1352,3 +1353,63 @@ html::-webkit-scrollbar,body::-webkit-scrollbar{width:0;height:0;display:none;}
 @media (hover: none){
   .card:hover,.orbit-poster:hover{transform:none;}
 }
+
+/* ===== HOME ON PHONES (html.m-home, set in main.js below 961px) =====
+   No 3D orbit, no WebGL: the photo, then swipeable rows of projects and
+   certificates, and About styled like the desktop stage. Nothing animates
+   on its own except the skills strip, so scrolling stays smooth. */
+.m-only{display:none;}
+.m-home .m-only{display:block;}
+.m-home .orbit{height:auto;cursor:auto;touch-action:auto;user-select:auto;-webkit-user-select:auto;}
+.m-home .orbit-stage{position:relative;inset:auto;perspective:none;height:clamp(400px,66svh,600px);}
+.m-home .orbit::before{display:none;}
+.m-home .orbit::after{height:30%;}
+.m-home .orbit-ring{left:50%;top:0;height:100%;}
+.m-home .orbit-core{height:100%;transform:translateX(-50%);top:0;}
+.m-home .hero-orbit .hero-name{position:relative;inset:auto;margin-top:-64px;z-index:3;}
+/* still background on phones */
+
+/* section heads for the rows */
+.m-sec{padding:clamp(40px,10vw,64px) 0 8px;}
+.m-head{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin-bottom:18px;}
+.m-head h2{margin:0;font-size:clamp(1.5rem,7vw,2rem);line-height:1.1;}
+.m-head .eyebrow{margin-bottom:8px;}
+.m-all{flex:none;display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 4px;font-family:var(--font-mono);font-size:.78rem;color:#ff9a8a;text-decoration:none;}
+.m-all svg{width:14px;height:14px;}
+
+/* the swipeable row */
+.m-rail{display:flex;gap:12px;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;
+  padding:4px clamp(16px,4vw,40px) 18px;scroll-padding-inline:clamp(16px,4vw,40px);scrollbar-width:none;}
+.m-rail::-webkit-scrollbar{display:none;}
+.m-card,.m-cert{flex:none;scroll-snap-align:start;border-radius:18px;overflow:hidden;position:relative;text-decoration:none;color:var(--text);
+  background:#1a0b0f;border:1px solid rgba(255,90,110,.22);box-shadow:0 14px 28px -20px rgba(0,0,0,.9);-webkit-tap-highlight-color:transparent;}
+.m-card:active,.m-cert:active{transform:scale(.98);}
+.m-card{width:min(58vw,240px);aspect-ratio:3/4;}
+.m-media{position:absolute;inset:0;}
+.m-media img{width:100%;height:100%;object-fit:cover;display:block;}
+.m-count{position:absolute;top:10px;right:10px;display:inline-flex;align-items:center;gap:4px;padding:4px 8px;border-radius:8px;background:rgba(10,4,6,.7);font-family:var(--font-mono);font-size:.68rem;color:#fff;}
+.m-count svg{width:12px;height:12px;}
+.m-card .m-body{position:absolute;left:0;right:0;bottom:0;padding:12px 14px 14px;display:flex;flex-direction:column;gap:3px;
+  background:linear-gradient(180deg,rgba(120,18,32,.84),rgba(70,8,20,.95));border-top:1px solid rgba(255,120,130,.28);}
+.m-title{font-family:var(--font-display);font-weight:600;font-size:.92rem;line-height:1.25;color:#fff;}
+.m-sub{font-family:var(--font-mono);font-size:.68rem;color:#ffb8ae;opacity:.85;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.m-cert{width:min(78vw,320px);display:flex;flex-direction:column;cursor:pointer;}
+.m-cmedia{display:block;aspect-ratio:4/3;background:#f4efe9;overflow:hidden;}
+.m-cmedia img{width:100%;height:100%;object-fit:contain;display:block;}
+.m-cbody{display:flex;flex-direction:column;gap:5px;padding:14px 16px 16px;background:linear-gradient(160deg,rgba(70,16,26,.94),rgba(20,8,12,.96) 60%);flex:1;}
+.m-place{display:inline-flex;align-items:center;gap:6px;font-family:var(--font-mono);font-size:.7rem;letter-spacing:.06em;text-transform:uppercase;color:#ff9a8a;}
+.m-place.win{color:#ffd27a;}
+.m-place svg{width:14px;height:14px;flex:none;}
+
+/* About on phones: the same pieces as the desktop stage */
+.m-home #about .about-grid{gap:22px;}
+.m-home #about .bio{margin:0 0 22px;padding:18px 18px 20px;border-radius:18px;color:#e6d3d5;
+  background:linear-gradient(155deg,rgba(72,16,26,.95),rgba(18,7,11,.95) 55%);border:1px solid rgba(255,90,110,.22);
+  box-shadow:inset 0 1px 0 rgba(255,140,150,.08),0 14px 30px -18px rgba(215,38,61,.6);min-height:4.5em;}
+.m-home #about .fact-table{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;border:0;background:none;box-shadow:none;overflow:visible;border-radius:0;}
+.m-home #about .fact-row{display:flex;flex-direction:column;gap:6px;padding:12px 14px;border:1px solid rgba(255,90,110,.22);border-radius:14px;
+  background:linear-gradient(160deg,rgba(70,16,26,.94),rgba(20,8,12,.94) 60%);}
+.m-home #about .fact-row .k{font-size:.64rem;letter-spacing:.1em;text-transform:uppercase;color:#ff9a8a;padding:0;}
+.m-home #about .fact-row .v{font-family:var(--font-display);font-weight:500;font-size:.86rem;line-height:1.35;color:#fff;}
+.m-home #about .exp-list{margin-top:26px;}
+@media (max-width:360px){ .m-home #about .fact-table{grid-template-columns:1fr;} }
