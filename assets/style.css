@@ -1413,3 +1413,19 @@ html::-webkit-scrollbar,body::-webkit-scrollbar{width:0;height:0;display:none;}
 .m-home #about .fact-row .v{font-family:var(--font-display);font-weight:500;font-size:.86rem;line-height:1.35;color:#fff;}
 .m-home #about .exp-list{margin-top:26px;}
 @media (max-width:360px){ .m-home #about .fact-table{grid-template-columns:1fr;} }
+
+/* phones: About facts and timeline arrive as they scroll in (initPhoneAboutMotion) */
+.m-home .m-anim{opacity:0;transition:opacity .6s cubic-bezier(.23,1,.32,1) var(--d,0ms),transform .7s cubic-bezier(.23,1,.32,1) var(--d,0ms);}
+.m-home .m-anim.from-l{transform:translate3d(-28px,14px,0) scale(.94);}
+.m-home .m-anim.from-r{transform:translate3d(28px,14px,0) scale(.94);}
+.m-home .m-anim.from-tl{transform:translate3d(-22px,0,0);}
+.m-home .m-anim.m-in{opacity:1;transform:none;}
+/* fact icon pops after its box lands */
+.m-home .fact-row.m-anim .fi-ic{transform:scale(0) rotate(-30deg);transition:transform .5s cubic-bezier(.34,1.56,.64,1) calc(var(--d,0ms) + .3s);}
+.m-home .fact-row.m-anim.m-in .fi-ic{transform:none;}
+/* timeline: badge pops, the line draws downward */
+.m-home .exp-list.m-line::before{transform:scaleY(0);transform-origin:top;transition:transform 1.4s cubic-bezier(.23,1,.32,1);}
+.m-home .exp-list.m-line.m-in::before{transform:none;}
+.m-home .exp-list li.m-anim .ei-ic{transform:scale(.3);opacity:0;transition:transform .55s cubic-bezier(.34,1.56,.64,1) calc(var(--d,0ms) + .15s),opacity .3s ease calc(var(--d,0ms) + .15s);}
+.m-home .exp-list li.m-anim.m-in .ei-ic{transform:none;opacity:1;}
+@media (prefers-reduced-motion: reduce){ .m-home .m-anim,.m-home .m-anim .fi-ic,.m-home .m-anim .ei-ic,.m-home .exp-list.m-line::before{opacity:1 !important;transform:none !important;transition:none !important;} }

@@ -1501,3 +1501,31 @@ void main(){
     }).join('');
   }
 })();
+
+
+/* ---------- home on phones: About facts and timeline arrive as you reach them ---------- */
+// Each fact box and each timeline entry animates in when it scrolls onto the
+// screen (not all at once when the section starts), a few at a time.
+// Only opacity and transform move, so it stays smooth on phones.
+(function initPhoneAboutMotion() {
+  if (!PHONE_HOME || reduceMotion() || !('IntersectionObserver' in window)) return;
+  const facts = $$('#factTable .fact-row'), exp = $$('#expList li'), list = $('expList');
+  const items = [...facts, ...exp];
+  if (!items.length) return;
+  facts.forEach((el, i) => { el.classList.remove('stagger'); el.classList.add('m-anim', i % 2 ? 'from-r' : 'from-l'); });
+  exp.forEach(el => { el.classList.remove('stagger'); el.classList.add('m-anim', 'from-tl'); });
+  if (list) list.classList.add('m-line');
+  let batch = 0, t = 0;
+  const io = new IntersectionObserver(es => {
+    es.forEach(e => {
+      if (!e.isIntersecting) return;
+      io.unobserve(e.target);
+      if (e.target === list) { list.classList.add('m-in'); return; }
+      e.target.style.setProperty('--d', (batch++ * 90) + 'ms');   // ones that arrive together follow each other
+      e.target.classList.add('m-in');
+    });
+    clearTimeout(t); t = setTimeout(() => { batch = 0; }, 120);
+  }, { threshold: 0.2, rootMargin: '0px 0px -8% 0px' });
+  items.forEach(el => io.observe(el));
+  if (list) io.observe(list);
+})();
