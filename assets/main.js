@@ -1045,13 +1045,10 @@ void main(){
     // above them: nudge the strip down inside the canvas when they'd touch
     oy = 0;
     if (caption && padBottom) {
-      // fit the strip, hovered card included (scale 1.14, pushed forward), into the
-      // space between the caption (room for a two-line title) and the hint below
+      // centre the strip in the space between the caption and the hint below
       const c = caption.getBoundingClientRect();
       if (c.width) {
-        const capBot = Math.max(0, c.top - r.top + Math.max(c.height, 118) + 14);
-        const room = H - padBottom - capBot;
-        ch = Math.max(180, Math.min(ch, room / 1.26)); cw = ch / ratio; gap = cw * 1.18;
+        const capBot = Math.max(0, c.top - r.top + Math.max(c.height, 84) + 10);
         oy = Math.max(0, (capBot + H - padBottom) / 2 - H / 2);
       }
     } else if (caption) {
