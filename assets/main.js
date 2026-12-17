@@ -670,118 +670,126 @@ if ($('copyEmail')) {
     return el;
   });
 
-  // Cards ride a closed spiral around the photo: two turns per loop, climbing
-  // on the first turn and coming back down on the second, so the path has
-  // no ends and no card ever has to fade in or out.
+  // Cards rise from behind the photo: each one starts hidden low behind
+  // the portrait, slides out to a free spot on the left or right while it
+  // climbs, drifts up past the photo and fades out near the top. Then it
+  // waits a moment and comes up again in a new random spot, so the order
+  // and the timing keep changing.
   //
-  // The motion itself is a Web Animation (transform + opacity keyframes along
-  // that path), so the browser runs it on the GPU compositor: it keeps going
-  // smoothly even while the page's JavaScript is busy. JavaScript only steps
-  // in to change its speed (hover, scroll, drag) and to refit the path when
-  // the screen size changes.
-  const N = posters.length, TAU = Math.PI * 2;
-  const BASE = 0.09;                          // radians per second, a slow drift
-  const MS_PER_RAD = 1000 / BASE;
-  const PERIOD = 4 * Math.PI * MS_PER_RAD;    // one full loop of the path
+  // Each climb is one Web Animation (transform + opacity), so the browser
+  // runs it on the GPU compositor. JavaScript only picks the next spot and
+  // eases the speed down under the pointer.
+  const N = posters.length;
   const cards = document.createElement('div');
   cards.className = 'orbit-cards';
   ring.appendChild(cards);
   posters.forEach(el => cards.appendChild(el));
-  const slots = posters;   // each card is animated directly (a wrapper here broke the 3D depth sorting)
 
-  let R = 0, amp = 0, lift = 0;
+  let R = 0, P = 1200, lanes = [], yLow = 0, yTop = 0;
   const measure = () => {
     const w = box.clientWidth, h = box.clientHeight;
     R = Math.min(w > 1900 ? 720 : 600, Math.max(190, w * 0.4));
-    amp = h * 0.24;
-    lift = -h * 0.1;
-    // Keep the loop clear of the name block under it, whatever the screen:
-    // the lowest point of the path is a front card (full size), so its bottom
-    // edge must stay above the "Mechatronics engineering undergraduate" line.
-    // Short screens get a flatter loop instead of cards over the text.
+    P = parseFloat(getComputedStyle(stage).perspective) || 1200;
+    const pw = posters[0].offsetWidth, ph = posters[0].offsetHeight;
+    const ringY = stage.offsetTop + ring.offsetTop;
+    // lowest point: a card's bottom stays above the name block
     const name = box.querySelector('.hero-name');
-    const p = parseFloat(getComputedStyle(stage).perspective) || 1200;
-    if (name && posters.length) {
-      // layout offsets, not bounding boxes, so load-in animations don't skew it
-      const ringY = stage.offsetTop + ring.offsetTop;
-      const eb = name.querySelector('.eyebrow');
-      const nameTop = name.offsetTop + (eb && eb.offsetHeight ? eb.offsetTop : 0);
-      const ph = posters[0].offsetHeight, pw = posters[0].offsetWidth;
-      const lowMax = nameTop - ringY - ph * 0.5 - Math.max(20, h * 0.035);
-      let hi = lift - amp, lo = lift + amp;
-      if (lo > lowMax) {
-        lo = lowMax;
-        hi = Math.min(hi, lo - h * 0.2);           // keep some climb in the spiral
-        amp = Math.max(0, (lo - hi) / 2); lift = (lo + hi) / 2;
-      }
-      // and narrow enough to pass between the stats and the skills columns
-      const cols = [box.querySelector('.hero-stats-side'), box.querySelector('.hero-skills')].filter(el => el && el.offsetWidth);
-      if (cols.length === 2) {
-        const A = Math.min(w / 2 - (cols[0].offsetLeft + cols[0].offsetWidth), cols[1].offsetLeft - w / 2) - 18;
-        // a side card sits R behind the front, shrunk by p / (p + R)
-        if (A > pw && p > A) R = Math.max(190, Math.min(R, p * (A - pw * 0.62) / (p - A)));
-      }
-    }
-    // phones: side cards stay on screen instead of being cut off at the edges
-    // (a side card sits R behind the front, so it is drawn p / (p + R) size)
-    if (w < 720 && posters.length) {
-      const pw = posters[0].offsetWidth, k = q => q * p / (p + q);
-      let r = R; while (r > 90 && k(r) + pw * 0.5 * p / (p + r) > w / 2 - 6) r -= 4;
-      R = Math.max(90, r);
-    }
-    // the photo sits at the centre of the spiral (R behind the front), so it
-    // is drawn larger to make up for perspective shrinking it
-    core.style.height = Math.round(h * (w < 720 ? 0.66 : 0.78) * (p + R) / p) + 'px';
+    const eb = name && name.querySelector('.eyebrow');
+    const nameTop = name ? name.offsetTop + (eb && eb.offsetHeight ? eb.offsetTop : 0) : h;
+    yLow = nameTop - ringY - ph * 0.5 - Math.max(20, h * 0.035);
+    yTop = -ringY - ph * 0.15;                   // gone just past the top edge
+    // side room between the photo and the stats / skills columns
+    const cols = [box.querySelector('.hero-stats-side'), box.querySelector('.hero-skills')].filter(el => el && el.offsetWidth);
+    const room = cols.length === 2
+      ? Math.min(w / 2 - (cols[0].offsetLeft + cols[0].offsetWidth), cols[1].offsetLeft - w / 2) - 16
+      : w / 2 - 12;
+    // the photo sits R behind the front, drawn larger to make up for it
+    const coreH = h * 0.78 * (P + R) / P;
+    core.style.height = Math.round(coreH) + 'px';
     core.style.transform = `translate(-50%,-46%) translateZ(${-R}px)`;
-  };
-  const keyframes = () => {
-    const K = 120, out = [];
-    for (let j = 0; j <= K; j++) {
-      const sp = (j / K) * TAU, t = sp * 2, s = Math.sin(t), c = Math.cos(t);
-      out.push({
-        offset: j / K,
-        transform: `translate3d(${(R * s).toFixed(2)}px,${(lift + Math.cos(sp) * amp).toFixed(2)}px,${(R * c - R).toFixed(2)}px) rotateY(${(s * 38).toFixed(2)}deg)`,
-        opacity: (0.3 + 0.35 * (c + 1)).toFixed(3),
-      });
-    }
-    return out;
+    // how wide the person looks on screen (the cut-out is ~60% of its frame)
+    const personHalf = coreH * 0.75 * 0.3 * P / (P + R);
+    const inner = Math.min(personHalf + pw * 0.6, room - pw * 0.5);
+    const outer = Math.max(inner, room - pw * 0.5);
+    // lanes a card's width apart (up to three a side), screen x of the card centre
+    const n = Math.max(1, Math.min(3, Math.floor((outer - inner) / (pw * 1.08)) + 1));
+    lanes = [];
+    for (let k = 0; k < n; k++) { const x = n === 1 ? (inner + outer) / 2 : inner + (outer - inner) * (k / (n - 1)); lanes.push(-x, x); }
   };
   measure();
-  const anims = slots.map((s, i) => {
-    const a = s.animate(keyframes(), { duration: PERIOD, iterations: Infinity, easing: 'linear' });
-    // spread the cards evenly along the loop; start many loops in, so spinning
-    // backwards (scrolling up, dragging right) never runs the clock below zero
-    a.currentTime = (1000 + i / N) * PERIOD;
-    return a;
+
+  const busy = new Map();                      // lane -> the climb using it
+  const rnd = (a, b) => a + Math.random() * (b - a);
+  function pickLane(prev) {
+    // a lane is free again once its card has climbed past the photo's middle
+    const open = i => { const a = busy.get(i); return !a || a.currentTime / a.effect.getTiming().duration > 0.6; };
+    let free = lanes.map((_, i) => i).filter(i => open(i) && i !== prev);
+    if (!free.length) free = lanes.map((_, i) => i).filter(open);
+    return free.length ? free[Math.floor(Math.random() * free.length)] : -1;
+  }
+  function climb(x, z) {
+    // world x so the card lands on the lane's screen x at depth z
+    const wx = x * (P - z) / P, sx = Math.sign(x) || 1;
+    const bz = -R - 60, by = yLow + 10, rot = -sx * 16;
+    const f = (o, X, Y, Z, op, r) => ({ offset: o, opacity: op,
+      transform: `translate3d(${X.toFixed(1)}px,${Y.toFixed(1)}px,${Z.toFixed(1)}px) rotateY(${r.toFixed(1)}deg)` });
+    const wb = x * (P - bz) / P, Y = q => yLow + (yTop - yLow) * q;
+    return [
+      f(0, sx * 30, by, bz, 0, 0),                              // hidden behind the photo
+      f(0.05, sx * 40, by - 8, bz, 1, 0),
+      f(0.17, wb, Y(0.1), bz, 1, rot * 0.5),                    // slides out, still behind it
+      f(0.27, wx, Y(0.22), z, 1, rot),                          // then comes forward
+      f(0.8, wx + sx * 14, yLow + (yTop - yLow) * 0.86, z, 1, rot * 0.6),
+      f(1, wx + sx * 18, yTop, z, 0, rot * 0.5),                // fades out at the top
+    ];
+  }
+  let rate = reduce ? 0 : 1, raf = 0, last = 0, visible = true, fade = 0, hovering = false, paused = reduce;
+  const live = new Set();
+  function launch(el, startAt) {
+    const lane = pickLane(el._prev);
+    // every lane has a card in it: wait, so cards never stack on each other
+    if (lane < 0) { el._lane = null; el.style.opacity = '0'; el._t = setTimeout(() => launch(el), rnd(700, 1600)); return; }
+    el.style.opacity = '';
+    el._lane = lane;
+    const z = rnd(-R * 0.45, -R * 0.05);
+    const a = el.animate(climb(lanes[lane], z), { duration: rnd(9000, 12500), easing: 'linear', fill: 'both' });
+    a.updatePlaybackRate(rate);
+    if (startAt) a.currentTime = startAt * a.effect.getTiming().duration;
+    live.add(a); busy.set(lane, a);
+    a.onfinish = () => {
+      live.delete(a); if (busy.get(lane) === a) busy.delete(lane); el._lane = null; el._prev = lane;
+      // rest out of sight, then rise again somewhere else
+      el._t = setTimeout(() => launch(el), rnd(600, 4200) / Math.max(0.2, rate || 0.2));
+    };
+    el._a = a;
+  }
+  // start with the screen already populated: some cards mid-climb, the rest queued
+  const order = posters.map((el, i) => i).sort(() => Math.random() - 0.5);
+  order.forEach((i, k) => {
+    const el = posters[i];
+    if (k < lanes.length) launch(el, (k + rnd(0.1, 0.8)) / lanes.length * 0.85);
+    else { el.style.opacity = '0'; el._t = setTimeout(() => launch(el), 300 + (k - lanes.length) * rnd(500, 1100)); }
   });
-  const refit = () => { measure(); const kf = keyframes(); anims.forEach(a => a.effect.setKeyframes(kf)); };
+  if (reduce) live.forEach(a => a.pause());
+  const refit = () => {
+    measure();
+    posters.forEach(el => { if (el._a && el._lane != null) { const t = el._a.currentTime; el._a.effect.setKeyframes(climb(lanes[el._lane], rnd(-R * 0.45, -R * 0.05))); el._a.currentTime = t; } });
+  };
   let refitT = 0;
   addEventListener('resize', () => { clearTimeout(refitT); refitT = setTimeout(refit, 120); });
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(refit);
   addEventListener('load', refit);
   core.classList.add('placed'); // the photo and the cards are placed before the first paint, so nothing slides in
 
-  // cards fly out from behind the photo on load
-  if (!reduce) posters.forEach((el, i) => el.querySelectorAll('.op-media, .op-body').forEach(part => part.animate(
-    [{ opacity: 0, transform: 'scale(.6)' }, { opacity: 1, transform: 'none' }],
-    { duration: 1300, delay: 80 + i * 35, easing: 'cubic-bezier(.2,.75,.2,1)', fill: 'backwards' })));
-
-  // ---- speed control: only runs while the speed is changing ----
-  let paused = reduce, hovering = false, dragging = false, visible = true, fade = 0;
-  let rate = reduce ? 0 : 1, vel = 0, boost = 0, raf = 0, last = 0;
-  const setRate = r => { if (Math.abs(r - (anims[0].playbackRate || 0)) > 0.0005) anims.forEach(a => a.updatePlaybackRate(r)); };
-  if (reduce) anims.forEach(a => a.updatePlaybackRate(0));
+  // ---- speed: eases to a stop under the pointer, while hidden, or after the hero fades ----
   function frame(now) {
     raf = 0;
     const dt = Math.min(0.05, (now - (last || now)) / 1000); last = now;
-    const target = paused || hovering || dragging || !visible || fade >= 0.999 ? 0 : 1;
-    rate += (target - rate) * Math.min(1, dt * 2.2);
+    const target = paused || hovering || !visible || fade >= 0.999 ? 0 : 1;
+    rate += (target - rate) * Math.min(1, dt * 3);
     if (Math.abs(target - rate) < 0.002) rate = target;
-    if (!dragging) { vel *= Math.pow(0.08, dt); if (Math.abs(vel) < 0.0005) vel = 0; }
-    boost *= Math.pow(0.15, dt); if (Math.abs(boost) < 0.0005) boost = 0;
-    setRate(dragging ? 0 : rate + (vel + boost) / BASE);
-    if (anims[0].currentTime < 10 * PERIOD) anims.forEach(x => { x.currentTime += 1000 * PERIOD; });
-    if (rate !== target || vel || boost) loop(); else last = 0;
+    live.forEach(a => { if (Math.abs((a.playbackRate || 0) - rate) > 0.0005) a.updatePlaybackRate(rate); });
+    if (rate !== target) loop(); else last = 0;
   }
   const loop = () => { if (!raf) raf = requestAnimationFrame(frame); };
 
@@ -793,56 +801,12 @@ if ($('copyEmail')) {
     loop();
   });
   if ('IntersectionObserver' in window) {
-    // Off screen the cards are hidden as well as stopped, so the browser can
-    // drop their layers; coming back, the path is re-applied, which has the
-    // browser rebuild every card's layer. (Phones could otherwise come back
-    // to an orbit with only one card still drawn.)
-    let wasOff = false;
     new IntersectionObserver(es => es.forEach(e => {
       visible = e.isIntersecting;
       cards.classList.toggle('off', !visible);
-      if (!visible) wasOff = true;
-      else if (wasOff) { wasOff = false; refit(); }
       loop();
     }), { rootMargin: '100px' }).observe(box);
-    addEventListener('pageshow', e => { if (e.persisted) refit(); });   // back/forward cache
   }
-
-  // scroll adds spin (skipped under reduced motion)
-  let lastY = scrollY;
-  addEventListener('scroll', () => {
-    const dy = scrollY - lastY; lastY = scrollY;
-    if (!visible || reduce || fade >= 0.999) return;
-    boost = Math.max(-0.8, Math.min(0.8, boost + dy * 0.0012));
-    loop();
-  }, { passive: true });
-
-  // drag to spin, with a little inertia; a drag never counts as a click
-  let startX = 0, prevX = 0, prevT = 0, moved = 0, pid = null;
-  const shift = da => { const d = da * MS_PER_RAD; anims.forEach(a => { a.currentTime = 1000 * PERIOD + (((a.currentTime + d) % PERIOD) + PERIOD) % PERIOD; }); };
-  box.addEventListener('pointerdown', e => {
-    if (e.button !== 0) return;
-    pid = e.pointerId; startX = prevX = e.clientX; prevT = performance.now(); moved = 0; vel = 0;
-  });
-  box.addEventListener('pointermove', e => {
-    if (e.pointerId !== pid) return;
-    const dx = e.clientX - prevX, now = performance.now();
-    moved = Math.max(moved, Math.abs(e.clientX - startX));
-    if (!dragging && moved > 6) { dragging = true; box.classList.add('dragging'); try { box.setPointerCapture(pid); } catch (_) {} loop(); }
-    if (dragging) {
-      const da = dx / R;
-      shift(da);
-      vel = da / Math.max(0.008, (now - prevT) / 1000) * 0.6;
-    }
-    prevX = e.clientX; prevT = now;
-  });
-  const end = e => {
-    if (e.pointerId !== pid) return;
-    pid = null;
-    if (dragging) { dragging = false; box.classList.remove('dragging'); if (reduce || performance.now() - prevT > 90) vel = 0; loop(); }
-  };
-  box.addEventListener('pointerup', end); box.addEventListener('pointercancel', end);
-  box.addEventListener('click', e => { if (moved > 6) { e.stopPropagation(); e.preventDefault(); moved = 0; } }, true);
 
   // slow down under the pointer so a poster is easy to click
   box.addEventListener('pointerover', e => { if (e.pointerType === 'mouse' && e.target.closest('.orbit-poster')) { hovering = true; loop(); } });
