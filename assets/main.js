@@ -782,18 +782,21 @@ if ($('copyEmail')) {
 
 /* ---------- hero stats: 3D cards tilt toward the pointer ---------- */
 (function initStat3D() {
-  const list = $('heroStats');
-  if (!list || !matchMedia('(min-width: 961px) and (hover: hover) and (pointer: fine)').matches || reduceMotion()) return;
-  list.addEventListener('pointermove', e => {
-    const card = e.target.closest('.hero-stat'); if (!card) return;
-    const r = card.getBoundingClientRect();
-    const x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5;
-    card.style.setProperty('--ty', (x * 26 - 22).toFixed(1) + 'deg');   // turns to face you while hovered
-    card.style.setProperty('--tx', (-y * 18).toFixed(1) + 'deg');
-  });
-  list.addEventListener('pointerout', e => {
-    const card = e.target.closest('.hero-stat');
-    if (card && !card.contains(e.relatedTarget)) { card.style.removeProperty('--ty'); card.style.removeProperty('--tx'); }
+  if (!matchMedia('(min-width: 961px) and (hover: hover) and (pointer: fine)').matches || reduceMotion()) return;
+  // stat cards (left, base turn +22deg) and skill chips (right, base turn -24deg)
+  [['heroStats', '.hero-stat', 22, 18], ['heroSkills', '.chip', -30, 22]].forEach(([id, sel, base, tilt]) => {
+    const list = $(id); if (!list) return;
+    list.addEventListener('pointermove', e => {
+      const card = e.target.closest(sel); if (!card) return;
+      const r = card.getBoundingClientRect();
+      const x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5;
+      card.style.setProperty('--ty', (x * 26 - base).toFixed(1) + 'deg');   // turns to face you while hovered
+      card.style.setProperty('--tx', (-y * tilt).toFixed(1) + 'deg');
+    });
+    list.addEventListener('pointerout', e => {
+      const card = e.target.closest(sel);
+      if (card && !card.contains(e.relatedTarget)) { card.style.removeProperty('--ty'); card.style.removeProperty('--tx'); }
+    });
   });
 })();
 
