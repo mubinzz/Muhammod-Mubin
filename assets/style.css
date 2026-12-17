@@ -1527,3 +1527,8 @@ html:root[data-theme]{
   .pin-on .pj-head{top:32px;}
   .pin-on .pj-stage .aw-caption{top:calc(9vh + 12px);}
 }
+
+/* warm amber light tunnel behind everything (desktop) */
+.sb-tunnel{position:absolute;inset:0;width:100%;height:100%;display:block;}
+.tunnel-bg .site-bg .sb-blob,.tunnel-bg .site-bg .sb-grid{display:none;}
+.tunnel-bg .hero-bg{display:none;}
