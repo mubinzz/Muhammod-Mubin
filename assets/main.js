@@ -944,87 +944,14 @@ if ($('copyEmail')) {
   bg.innerHTML = '<span class="sb-blob b1"></span><span class="sb-blob b2"></span><span class="sb-blob b3"></span><div class="sb-grid"></div>';
   document.body.prepend(bg);
   // (the red glow that used to follow the mouse is gone; the cursor itself is a CSS reticle)
-  // CRT / VHS texture on top of everything: film grain, scanlines, soft vignette
+  // CRT / VHS texture in the background: film grain, scanlines, soft vignette
   const tex = document.createElement('div');
   tex.className = 'crt-tex'; tex.setAttribute('aria-hidden', 'true');
   tex.innerHTML = '<span class="ct-grain"></span><span class="ct-lines"></span><span class="ct-vig"></span>';
   document.body.append(tex);
 
-  // ...except over project photos: the texture gets a mask with a hole cut
-  // out for every project photo on screen (orbit cards, project cards,
-  // project page photos). The orbit cards move, so holes follow each frame
-  // while any are on screen.
-  // Mubin's own portrait is cut out in its exact shape (the photo's own
-  // transparency is the mask), so no lines run across it either.
-  //
-  // Phones and touch screens get no grain or scanlines at all (CSS hides
-  // them): on high-density screens the 1px lines shimmer over photos, and the
-  // full-screen layers cost too much GPU memory next to the spinning cards.
-  // There is nothing to cut out there, so this whole loop is skipped.
-  const PHONE = matchMedia('(max-width: 960px), (pointer: coarse)');
-  const PHOTO_SEL = '.orbit-poster, #projectGrid .media, .pd-media, .pd-thumb, .orbit-me';
-  const FULL = 'linear-gradient(#000 0 0)';
-  let last = '', raf = 0;
-  // A photo counts only while it can actually be seen: its own opacity times
-  // every ancestor's (the orbit fades out as a whole when the About and
-  // certificate stages come in), and not visibility:hidden. Otherwise the
-  // faded cards kept punching texture-free holes that drifted round the
-  // screen behind the certificates.
-  function shown(el) {
-    if (el.checkVisibility && !el.checkVisibility({ opacityProperty: true, visibilityProperty: true })) return false;
-    let o = 1;
-    for (let e = el; e && e !== document.body; e = e.parentElement) {
-      const cs = getComputedStyle(e);
-      if (cs.visibility === 'hidden' || cs.display === 'none') return false;
-      o *= parseFloat(cs.opacity);
-      if (o < 0.05) return false;
-    }
-    return true;
-  }
-  function cut() {
-    raf = 0;
-    if (PHONE.matches) { if (last) { last = ''; tex.style.maskImage = tex.style.webkitMaskImage = ''; } return; }
-    const vw = innerWidth, vh = innerHeight, imgs = [FULL], pos = ['0 0'], size = ['100% 100%'];
-    let moving = false;
-    document.querySelectorAll(PHOTO_SEL).forEach(el => {
-      const r = el.getBoundingClientRect();
-      if (r.width < 2 || r.height < 2 || r.bottom <= 0 || r.top >= vh || r.right <= 0 || r.left >= vw) return;
-      if (!shown(el)) return;
-      if (el.classList.contains('orbit-poster')) moving = true;
-      imgs.push(el.tagName === 'IMG' ? `url("${el.currentSrc || el.src}")` : FULL);
-      pos.push(`${Math.round(r.left)}px ${Math.round(r.top)}px`);
-      size.push(`${Math.round(r.width)}px ${Math.round(r.height)}px`);
-    });
-    const key = pos.join(',') + '|' + size.join(',');
-    if (key !== last) {
-      last = key;
-      const st = tex.style;
-      if (imgs.length === 1) { st.maskImage = st.webkitMaskImage = ''; }
-      else {
-        const comp = imgs.map((_, i) => i === 0 ? 'subtract' : 'add').join(',');
-        const wcomp = imgs.map((_, i) => i === 0 ? 'source-out' : 'source-over').join(',');
-        st.maskImage = st.webkitMaskImage = imgs.join(',');
-        st.maskPosition = st.webkitMaskPosition = pos.join(',');
-        st.maskSize = st.webkitMaskSize = size.join(',');
-        st.maskRepeat = st.webkitMaskRepeat = 'no-repeat';
-        st.maskComposite = comp; st.webkitMaskComposite = wcomp;
-      }
-    }
-    if (moving && !document.hidden) raf = requestAnimationFrame(cut);
-    else if (imgs.length > 1) setTimeout(kick, 400);   // catch cards that slide in or resize
-  }
-  const kick = () => { if (!raf && !(PHONE.matches && !last)) raf = requestAnimationFrame(cut); };
-  PHONE.addEventListener('change', () => { if (!raf) raf = requestAnimationFrame(cut); });
-  addEventListener('scroll', kick, { passive: true });
-  addEventListener('resize', kick);
-  document.addEventListener('visibilitychange', kick);
-  new MutationObserver(kick).observe(document.body, { childList: true, subtree: true });
-  addEventListener('load', kick);
-  // photos that fade in (scroll reveals, page entrance) only count once
-  // they're visible, so look again when a fade finishes
-  document.addEventListener('transitionend', kick, true);
-  document.addEventListener('animationend', kick, true);
-  setTimeout(kick, 300);
+  // It sits behind every bit of content (only the moving background is
+  // under it), so photos, cards and text are never covered by the lines.
 })();
 
 

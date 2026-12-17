@@ -1429,3 +1429,7 @@ html::-webkit-scrollbar,body::-webkit-scrollbar{width:0;height:0;display:none;}
 .m-home .exp-list li.m-anim .ei-ic{transform:scale(.3);opacity:0;transition:transform .55s cubic-bezier(.34,1.56,.64,1) calc(var(--d,0ms) + .15s),opacity .3s ease calc(var(--d,0ms) + .15s);}
 .m-home .exp-list li.m-anim.m-in .ei-ic{transform:none;opacity:1;}
 @media (prefers-reduced-motion: reduce){ .m-home .m-anim,.m-home .m-anim .fi-ic,.m-home .m-anim .ei-ic,.m-home .exp-list.m-line::before{opacity:1 !important;transform:none !important;transition:none !important;} }
+
+/* TV texture only in the background: it sits just above the moving
+   background and under all content, so photos, cards and text stay clean */
+.crt-tex{z-index:-1;}
