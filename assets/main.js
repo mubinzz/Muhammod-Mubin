@@ -647,181 +647,44 @@ if ($('copyEmail')) {
   const box = $('orbit3d'), ring = $('orbitRing');
   if (!box || !ring || typeof DATA === 'undefined') return;
   const items = DATA.projects.filter(p => (p.images || []).filter(Boolean).length);
-  const reduce = reduceMotion();
   const core = ring.querySelector('.orbit-core');
   const stage = box.querySelector('.orbit-stage');
   // phones: just the photo; the projects are a swipeable row below (initPhoneRails)
   if (PHONE_HOME) { core.classList.add('placed'); return; }
 
-  const posters = items.map((p, i) => {
-    const imgs = p.images.filter(Boolean);
-    const el = document.createElement('a');
-    el.className = 'orbit-poster';
-    el.href = projectUrl(p);
-    // small card-shaped copies (thumbs/orbit, 360x476, ~20 KB) so the spinning
-    // cards never decode big photos mid-animation; every photo a card cycles
-    // through is loaded and decoded up front
-    el.innerHTML = `<span class="op-media">${imgs.map((src, j) => `<img class="op-slide${j === 0 ? ' active' : ''}" src="${esc(orbitThumb(src))}" data-full="${esc(thumb(src))}" alt="" width="360" height="476" decoding="async"${j === 0 && i < 6 ? ' fetchpriority="high"' : ''}>`).join('')}</span><span class="op-body"><span class="op-title">${esc(p.title)}</span></span>`;
-    el.querySelectorAll('img').forEach(im => { if (im.decode) im.decode().catch(() => {}); });
-    el.draggable = false;
-    el.querySelectorAll('img').forEach(im => { im.draggable = false; });
-    ring.appendChild(el);
-    photoCycler(el.querySelector('.op-media'), Array.from(el.querySelectorAll('.op-slide')), { interval: 1200 });
-    return el;
-  });
-
-  // Cards rise from behind the photo: each one starts hidden low behind
-  // the portrait, slides out to a free spot on the left or right while it
-  // climbs, drifts up past the photo and fades out near the top. Then it
-  // waits a moment and comes up again in a new random spot, so the order
-  // and the timing keep changing.
-  //
-  // Each climb is one Web Animation (transform + opacity), so the browser
-  // runs it on the GPU compositor. JavaScript only picks the next spot and
-  // eases the speed down under the pointer.
-  const N = posters.length;
-  const cards = document.createElement('div');
-  cards.className = 'orbit-cards';
-  ring.appendChild(cards);
-  posters.forEach(el => cards.appendChild(el));
-
-  let R = 0, P = 1200, lanes = [], yLow = 0, yTop = 0;
+  // the photo: drawn at the centre of the stage, a little back in depth
   const measure = () => {
     const w = box.clientWidth, h = box.clientHeight;
-    R = Math.min(w > 1900 ? 720 : 600, Math.max(190, w * 0.4));
-    P = parseFloat(getComputedStyle(stage).perspective) || 1200;
-    const pw = posters[0].offsetWidth, ph = posters[0].offsetHeight;
-    const ringY = stage.offsetTop + ring.offsetTop;
-    // lowest point: a card's bottom stays above the name block
-    const name = box.querySelector('.hero-name');
-    const eb = name && name.querySelector('.eyebrow');
-    const nameTop = name ? name.offsetTop + (eb && eb.offsetHeight ? eb.offsetTop : 0) : h;
-    yLow = nameTop - ringY - ph * 0.5 - Math.max(20, h * 0.035);
-    yTop = -ringY - ph * 0.15;                   // gone just past the top edge
-    // side room: the stats and skills have left by the time the cards show
-    // (they get a screen of their own), so the cards can use the full width
-    const room = w / 2 - Math.max(24, w * 0.04);
-    // the photo sits R behind the front, drawn larger to make up for it
-    const coreH = h * 0.78 * (P + R) / P;
-    core.style.height = Math.round(coreH) + 'px';
+    const R = Math.min(w > 1900 ? 720 : 600, Math.max(190, w * 0.4));
+    const P = parseFloat(getComputedStyle(stage).perspective) || 1200;
+    core.style.height = Math.round(h * 0.78 * (P + R) / P) + 'px';
     core.style.transform = `translate(-50%,-46%) translateZ(${-R}px)`;
-    // how wide the person looks on screen (the cut-out is ~60% of its frame)
-    const personHalf = coreH * 0.75 * 0.3 * P / (P + R);
-    const inner = Math.min(personHalf + pw * 0.6, room - pw * 0.5);
-    const outer = Math.max(inner, room - pw * 0.5);
-    // lanes a card's width apart (up to three a side), screen x of the card centre
-    const n = Math.max(1, Math.min(3, Math.floor((outer - inner) / (pw * 1.08)) + 1));
-    lanes = [];
-    for (let k = 0; k < n; k++) { const x = n === 1 ? (inner + outer) / 2 : inner + (outer - inner) * (k / (n - 1)); lanes.push(-x, x); }
   };
   measure();
+  addEventListener('resize', measure);
+  core.classList.add('placed'); // placed before the first paint, so nothing slides in
 
-  const busy = new Map();                      // lane -> the climb using it
-  const rnd = (a, b) => a + Math.random() * (b - a);
-  function pickLane(prev) {
-    // a lane is free again once its card has climbed past the photo's middle
-    const open = i => { const a = busy.get(i); return !a || a.currentTime / a.effect.getTiming().duration > 0.6; };
-    let free = lanes.map((_, i) => i).filter(i => open(i) && i !== prev);
-    if (!free.length) free = lanes.map((_, i) => i).filter(open);
-    return free.length ? free[Math.floor(Math.random() * free.length)] : -1;
-  }
-  function climb(x, z) {
-    // world x so the card lands on the lane's screen x at depth z
-    const wx = x * (P - z) / P, sx = Math.sign(x) || 1;
-    const bz = -R - 60, by = yLow + 10, rot = -sx * 16;
-    const f = (o, X, Y, Z, op, r) => ({ offset: o, opacity: op,
-      transform: `translate3d(${X.toFixed(1)}px,${Y.toFixed(1)}px,${Z.toFixed(1)}px) rotateY(${r.toFixed(1)}deg)` });
-    const wb = x * (P - bz) / P, Y = q => yLow + (yTop - yLow) * q;
-    return [
-      f(0, sx * 30, by, bz, 0, 0),                              // hidden behind the photo
-      f(0.05, sx * 40, by - 8, bz, 1, 0),
-      f(0.17, wb, Y(0.1), bz, 1, rot * 0.5),                    // slides out, still behind it
-      f(0.27, wx, Y(0.22), z, 1, rot),                          // then comes forward
-      f(0.8, wx + sx * 14, yLow + (yTop - yLow) * 0.86, z, 1, rot * 0.6),
-      f(1, wx + sx * 18, yTop, z, 0, rot * 0.5),                // fades out at the top
-    ];
-  }
-  let rate = reduce ? 0 : 1, raf = 0, last = 0, visible = true, fade = 0, hovering = false, paused = reduce;
-  const live = new Set();
-  function launch(el, startAt) {
-    const lane = pickLane(el._prev);
-    // every lane has a card in it: wait, so cards never stack on each other
-    if (lane < 0) { el._lane = null; el.style.opacity = '0'; el._t = setTimeout(() => launch(el), rnd(700, 1600)); return; }
-    el.style.opacity = '';
-    el._lane = lane;
-    const z = rnd(-R * 0.45, -R * 0.05);
-    const a = el.animate(climb(lanes[lane], z), { duration: rnd(9000, 12500), easing: 'linear', fill: 'both' });
-    a.updatePlaybackRate(rate);
-    if (startAt) a.currentTime = startAt * a.effect.getTiming().duration;
-    live.add(a); busy.set(lane, a);
-    a.onfinish = () => {
-      live.delete(a); if (busy.get(lane) === a) busy.delete(lane); el._lane = null; el._prev = lane;
-      // rest out of sight, then rise again somewhere else
-      el._t = setTimeout(() => launch(el), rnd(600, 4200) / Math.max(0.2, rate || 0.2));
-    };
-    el._a = a;
-  }
-  // start with the screen already populated: some cards mid-climb, the rest queued
-  const order = posters.map((el, i) => i).sort(() => Math.random() - 0.5);
-  order.forEach((i, k) => {
-    const el = posters[i];
-    if (k < lanes.length) launch(el, (k + rnd(0.1, 0.8)) / lanes.length * 0.85);
-    else { el.style.opacity = '0'; el._t = setTimeout(() => launch(el), 300 + (k - lanes.length) * rnd(500, 1100)); }
-  });
-  if (reduce) live.forEach(a => a.pause());
-  const refit = () => {
-    measure();
-    posters.forEach(el => { if (el._a && el._lane != null) { const t = el._a.currentTime; el._a.effect.setKeyframes(climb(lanes[el._lane], rnd(-R * 0.45, -R * 0.05))); el._a.currentTime = t; } });
+  // The projects get a screen of their own (the second one): the photo and
+  // the name step aside and the project cards flow right to left in two rows
+  // at different speeds. Each row is one CSS animation over a doubled set of
+  // cards, so it loops seamlessly and runs on the compositor; hovering a row
+  // holds it still, and it only runs while that screen is showing.
+  const flow = document.createElement('div');
+  flow.className = 'pj-flow';
+  const card = (p, i, dup) => {
+    const imgs = p.images.filter(Boolean);
+    return `<a class="orbit-poster pj-card" href="${esc(projectUrl(p))}"${dup ? ' tabindex="-1" aria-hidden="true"' : ''} draggable="false"><span class="op-media">${imgs.map((src, j) => `<img class="op-slide${j === 0 ? ' active' : ''}" src="${esc(orbitThumb(src))}" data-full="${esc(thumb(src))}" alt="" width="360" height="476" loading="lazy" decoding="async" draggable="false">`).join('')}</span><span class="op-body"><span class="op-title">${esc(p.title)}</span></span></a>`;
   };
-  let refitT = 0;
-  addEventListener('resize', () => { clearTimeout(refitT); refitT = setTimeout(refit, 120); });
-  if (document.fonts && document.fonts.ready) document.fonts.ready.then(refit);
-  addEventListener('load', refit);
-  core.classList.add('placed'); // the photo and the cards are placed before the first paint, so nothing slides in
-
-  // ---- speed: eases to a stop under the pointer, while hidden, or after the hero fades ----
-  function frame(now) {
-    raf = 0;
-    const dt = Math.min(0.05, (now - (last || now)) / 1000); last = now;
-    const target = paused || hovering || !visible || fade >= 0.999 ? 0 : 1;
-    rate += (target - rate) * Math.min(1, dt * 3);
-    if (Math.abs(target - rate) < 0.002) rate = target;
-    live.forEach(a => { if (Math.abs((a.playbackRate || 0) - rate) > 0.0005) a.updatePlaybackRate(rate); });
-    if (rate !== target) loop(); else last = 0;
-  }
-  const loop = () => { if (!raf) raf = requestAnimationFrame(frame); };
-
-  document.addEventListener('hero:fade', e => {
-    fade = e.detail;
-    ring.style.setProperty('--fade', fade.toFixed(3));
-    cards.classList.toggle('gone', fade >= 0.999);
-    cards.classList.toggle('fading', fade > 0.5);
-    loop();
-  });
-  if ('IntersectionObserver' in window) {
-    new IntersectionObserver(es => es.forEach(e => {
-      visible = e.isIntersecting;
-      cards.classList.toggle('off', !visible);
-      loop();
-    }), { rootMargin: '100px' }).observe(box);
-  }
-
-  // slow down under the pointer so a poster is easy to click
-  box.addEventListener('pointerover', e => { if (e.pointerType === 'mouse' && e.target.closest('.orbit-poster')) { hovering = true; loop(); } });
-  box.addEventListener('pointerout', e => { if (e.pointerType === 'mouse' && !e.relatedTarget?.closest?.('.orbit-poster')) { hovering = false; loop(); } });
-
-  // keyboard: a focused poster holds still
-  posters.forEach(el => { el.addEventListener('focus', () => { hovering = true; loop(); }); el.addEventListener('blur', () => { hovering = false; loop(); }); });
-  // pause button (motion that runs on its own needs a way to stop it)
-  const pauseBtn = $('orbitPause');
-  if (pauseBtn) {
-    pauseBtn.addEventListener('click', () => {
-      paused = !paused;
-      pauseBtn.setAttribute('aria-pressed', String(paused));
-      pauseBtn.querySelector('span').textContent = paused ? 'Play' : 'Pause';
-      loop();
-    });
-  }
+  const half = Math.ceil(items.length / 2);
+  const rows = [items.slice(0, half), items.slice(half)].filter(r => r.length);
+  flow.innerHTML = rows.map((r, k) => {
+    const set = r.map((p, i) => card(p, i, false)).join(''), dup = r.map((p, i) => card(p, i, true)).join('');
+    return `<div class="pj-row" style="--dur:${(r.length * (k ? 7.5 : 6)).toFixed(1)}s"><div class="pj-track">${set}${dup}${set.replace(/<a class="orbit-poster pj-card"/g, '<a class="orbit-poster pj-card" tabindex="-1" aria-hidden="true"')}${dup}</div></div>`;
+  }).join('');
+  box.appendChild(flow);
+  flow.querySelectorAll('.pj-card').forEach(el => photoCycler(el.querySelector('.op-media'), Array.from(el.querySelectorAll('.op-slide')), { interval: 1200 }));
+  // a drag on the rows never counts as a click
+  flow.addEventListener('dragstart', e => e.preventDefault());
 })();
 
 
@@ -1013,14 +876,14 @@ if ($('copyEmail')) {
     const p = ps;
     // timings in vh of the pinned run (350vh):
     //   1. hero: photo, name, stats and skills (stats and skills leave 0-50)
-    //   2. projects: the cards rise from behind the photo (in 24-66, out 112-140)
-    //   3. About in 120-182, out 220-256 (pushed left by the wipe), photo out 220-240
+    //   2. projects: the photo and name step aside, the cards flow in (24-70, out 106-134)
+    //   3. About in 124-182, out 220-256 (pushed left by the wipe), photo out 220-240
     //   4. certificates wipe in from the right 228-270, short hold, then the
     //      name (274-302) and certificates (300-342) hand over to the contact box
     const v = p * run / Math.max(1, innerHeight) * 100, seg = (a, b) => clamp01((v - a) / (b - a));
     const out = ease(seg(0, 50)), aboutOut = ease(seg(220, 256));
-    const pj = ease(seg(24, 66)) * (1 - ease(seg(112, 140)));
-    const inn = ease(seg(120, 182)) * (1 - aboutOut);
+    const pj = ease(seg(24, 70)) * (1 - ease(seg(106, 134)));
+    const inn = ease(seg(124, 182)) * (1 - aboutOut);
     const photo = ease(seg(220, 240));
     const aw = seg(228, 270), awE = ease(aw);
     const nm = ease(seg(274, 302));
@@ -1043,6 +906,7 @@ if ($('copyEmail')) {
     const cf = 1 - pj;
     if (Math.abs(cf - lastFade) > 0.001 || (cf === 1 && lastFade !== 1)) { lastFade = cf; document.dispatchEvent(new CustomEvent('hero:fade', { detail: cf })); }
     pin.classList.toggle('pj-in', pj > 0.5);
+    pin.classList.toggle('pj-on', pj > 0.001);   // the rows only run while the projects screen shows
     // the header holds with the pinned screen, then leaves with it
     if (header) header.style.transform = `translateY(${-Math.max(0, scrollY - (top + run))}px)`;
     if (ps !== target) req();
@@ -1054,7 +918,7 @@ if ($('copyEmail')) {
     on = want;
     document.documentElement.classList.toggle('pin-on', on);
     if (!on) {
-      pin.style.removeProperty('--out'); pin.style.removeProperty('--in'); pin.style.removeProperty('--aw'); pin.style.removeProperty('--ph'); pin.style.removeProperty('--cta'); pin.style.removeProperty('--nm'); pin.style.removeProperty('--pj'); pin.classList.remove('pj-in'); pin._aw = 0; pin.style.removeProperty('--ao'); pin.style.removeProperty('--tw'); ps = -1;
+      pin.style.removeProperty('--out'); pin.style.removeProperty('--in'); pin.style.removeProperty('--aw'); pin.style.removeProperty('--ph'); pin.style.removeProperty('--cta'); pin.style.removeProperty('--nm'); pin.style.removeProperty('--pj'); pin.classList.remove('pj-in', 'pj-on'); pin._aw = 0; pin.style.removeProperty('--ao'); pin.style.removeProperty('--tw'); ps = -1;
       pin.classList.remove('hero-out', 'about-in', 'aw-in', 'aw-wiping');
       if (header) header.style.transform = '';
       document.dispatchEvent(new CustomEvent('hero:fade', { detail: 0 })); lastFade = 0;
