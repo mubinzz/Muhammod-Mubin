@@ -698,11 +698,9 @@ if ($('copyEmail')) {
     const nameTop = name ? name.offsetTop + (eb && eb.offsetHeight ? eb.offsetTop : 0) : h;
     yLow = nameTop - ringY - ph * 0.5 - Math.max(20, h * 0.035);
     yTop = -ringY - ph * 0.15;                   // gone just past the top edge
-    // side room between the photo and the stats / skills columns
-    const cols = [box.querySelector('.hero-stats-side'), box.querySelector('.hero-skills')].filter(el => el && el.offsetWidth);
-    const room = cols.length === 2
-      ? Math.min(w / 2 - (cols[0].offsetLeft + cols[0].offsetWidth), cols[1].offsetLeft - w / 2) - 16
-      : w / 2 - 12;
+    // side room: the stats and skills have left by the time the cards show
+    // (they get a screen of their own), so the cards can use the full width
+    const room = w / 2 - Math.max(24, w * 0.04);
     // the photo sits R behind the front, drawn larger to make up for it
     const coreH = h * 0.78 * (P + R) / P;
     core.style.height = Math.round(coreH) + 'px';
@@ -1013,20 +1011,21 @@ if ($('copyEmail')) {
     ps = ps < 0 ? target : ps + (target - ps) * Math.min(1, dt * 12);
     if (Math.abs(target - ps) < .0004) ps = target;
     const p = ps;
-    // timings in vh of the pinned run (280vh): hero out 0-56, About in 48-112,
-    // About out 150-186 (pushed left by the wipe), photo out 150-170,
-    // certificates wipe in from the right 158-200, short hold, then the name
-    // (204-232) and certificates (230-272) hand over to the contact box
+    // timings in vh of the pinned run (350vh):
+    //   1. hero: photo, name, stats and skills (stats and skills leave 0-50)
+    //   2. projects: the cards rise from behind the photo (in 24-66, out 112-140)
+    //   3. About in 120-182, out 220-256 (pushed left by the wipe), photo out 220-240
+    //   4. certificates wipe in from the right 228-270, short hold, then the
+    //      name (274-302) and certificates (300-342) hand over to the contact box
     const v = p * run / Math.max(1, innerHeight) * 100, seg = (a, b) => clamp01((v - a) / (b - a));
-    const out = ease(seg(0, 56)), aboutOut = ease(seg(150, 186));
-    const inn = ease(seg(48, 112)) * (1 - aboutOut);
-    const photo = ease(seg(150, 170));
-    const aw = seg(158, 200), awE = ease(aw);
-    // the name steps aside first (204-232) as the contact box starts to rise
-    // under it; then the certificates hand over to the box (230-272), which
-    // ends up centred as the pin releases, so there is never an empty screen
-    const nm = ease(seg(204, 232));
-    const cta = ease(seg(230, 272));
+    const out = ease(seg(0, 50)), aboutOut = ease(seg(220, 256));
+    const pj = ease(seg(24, 66)) * (1 - ease(seg(112, 140)));
+    const inn = ease(seg(120, 182)) * (1 - aboutOut);
+    const photo = ease(seg(220, 240));
+    const aw = seg(228, 270), awE = ease(aw);
+    const nm = ease(seg(274, 302));
+    const cta = ease(seg(300, 342));
+    pin.style.setProperty('--pj', pj.toFixed(4));
     pin.style.setProperty('--nm', nm.toFixed(4));
     pin.style.setProperty('--cta', cta.toFixed(4));
     pin.style.setProperty('--out', out.toFixed(4));
@@ -1040,7 +1039,10 @@ if ($('copyEmail')) {
     pin.classList.toggle('about-in', inn > 0.5);
     pin.classList.toggle('aw-in', awE > 0.5);
     pin.classList.toggle('aw-wiping', awE > 0.0005 && awE < 0.9995); // clip and wipe edge only while it moves, so the settled strip stays cheap to draw
-    if (Math.abs(out - lastFade) > 0.001) { lastFade = out; document.dispatchEvent(new CustomEvent('hero:fade', { detail: out })); }
+    // the project cards show only on the projects screen
+    const cf = 1 - pj;
+    if (Math.abs(cf - lastFade) > 0.001 || (cf === 1 && lastFade !== 1)) { lastFade = cf; document.dispatchEvent(new CustomEvent('hero:fade', { detail: cf })); }
+    pin.classList.toggle('pj-in', pj > 0.5);
     // the header holds with the pinned screen, then leaves with it
     if (header) header.style.transform = `translateY(${-Math.max(0, scrollY - (top + run))}px)`;
     if (ps !== target) req();
@@ -1052,7 +1054,7 @@ if ($('copyEmail')) {
     on = want;
     document.documentElement.classList.toggle('pin-on', on);
     if (!on) {
-      pin.style.removeProperty('--out'); pin.style.removeProperty('--in'); pin.style.removeProperty('--aw'); pin.style.removeProperty('--ph'); pin.style.removeProperty('--cta'); pin.style.removeProperty('--nm'); pin._aw = 0; pin.style.removeProperty('--ao'); pin.style.removeProperty('--tw'); ps = -1;
+      pin.style.removeProperty('--out'); pin.style.removeProperty('--in'); pin.style.removeProperty('--aw'); pin.style.removeProperty('--ph'); pin.style.removeProperty('--cta'); pin.style.removeProperty('--nm'); pin.style.removeProperty('--pj'); pin.classList.remove('pj-in'); pin._aw = 0; pin.style.removeProperty('--ao'); pin.style.removeProperty('--tw'); ps = -1;
       pin.classList.remove('hero-out', 'about-in', 'aw-in', 'aw-wiping');
       if (header) header.style.transform = '';
       document.dispatchEvent(new CustomEvent('hero:fade', { detail: 0 })); lastFade = 0;

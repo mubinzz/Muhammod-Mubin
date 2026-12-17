@@ -1010,7 +1010,7 @@ body{background:transparent;}
 
 /* ===== AWARDS STAGE: competitions & certificates loop behind the photo (pinned, wide screens) ===== */
 .awards-stage{display:none;}
-.pin-on .hero-pin{height:380vh;} /* pinned run: hero, About, certificates, then the contact box (timings in initAboutStage) */
+.pin-on .hero-pin{height:450vh;} /* pinned run: hero, projects, About, certificates, then the contact box (timings in initAboutStage) */
 @keyframes aw-marquee{from{transform:translate3d(0,0,0);}to{transform:translate3d(-50%,0,0);}}
 @media (min-width:961px){
   .pin-on .awards-stage{display:block;position:absolute;inset:-9vh 0 9vh 0;z-index:0;pointer-events:none;
@@ -1433,3 +1433,14 @@ html::-webkit-scrollbar,body::-webkit-scrollbar{width:0;height:0;display:none;}
 /* TV texture only in the background: it sits just above the moving
    background and under all content, so photos, cards and text stay clean */
 .crt-tex{z-index:-1;}
+
+/* ===== Home screen 2: the projects =====
+   The opening screen is just the photo, name, stats and skills. Scrolling on,
+   the stats and skills leave and the project cards rise from behind the photo
+   (--pj, 0..1), with a label top-left and a link to all projects top-right. */
+.pj-head{display:none;}
+@media (min-width:961px){
+  .pin-on .pj-head{display:flex;position:absolute;left:clamp(20px,4vw,64px);right:clamp(20px,4vw,64px);top:clamp(70px,12vh,120px);justify-content:space-between;align-items:center;z-index:2;
+    pointer-events:none;opacity:var(--pj,0);transform:translateY(calc((1 - var(--pj,0)) * 14px));}
+  .pin-on .pj-in .pj-head{pointer-events:auto;}
+}
