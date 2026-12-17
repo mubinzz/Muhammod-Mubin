@@ -946,7 +946,7 @@ if ($('copyEmail')) {
 // Optional: speed (px/s drift), ratio (sheet height / width), compose(img, item, i, n)
 // returns a canvas drawn as the sheet's face, and item.srcs lists extra photos
 // that wipe in one after another while the sheet is hovered.
-function makeSheets({ stage, wrap, canvas, ticker, caption, items, vis, enterOf, onOpen, speed: baseSpeed = 70, ratio = .72, compose = null, cycle = 1300, bend = 1 }) {
+function makeSheets({ stage, wrap, canvas, ticker, caption, items, vis, enterOf, onOpen, speed: baseSpeed = 70, ratio = .72, compose = null, cycle = 1300, bend = 1, padBottom = 0 }) {
   const gl = canvas.getContext('webgl', { alpha: true, antialias: true, premultipliedAlpha: false });
   if (!gl) return false;
   stage.classList.add('aw-has-gl');
@@ -1044,7 +1044,17 @@ void main(){
     // keep the sheets (even a hovered, enlarged one) clear of the caption
     // above them: nudge the strip down inside the canvas when they'd touch
     oy = 0;
-    if (caption) {
+    if (caption && padBottom) {
+      // fit the strip, hovered card included (scale 1.14, pushed forward), into the
+      // space between the caption (room for a two-line title) and the hint below
+      const c = caption.getBoundingClientRect();
+      if (c.width) {
+        const capBot = Math.max(0, c.top - r.top + Math.max(c.height, 118) + 14);
+        const room = H - padBottom - capBot;
+        ch = Math.max(180, Math.min(ch, room / 1.26)); cw = ch / ratio; gap = cw * 1.18;
+        oy = Math.max(0, (capBot + H - padBottom) / 2 - H / 2);
+      }
+    } else if (caption) {
       const c = caption.getBoundingClientRect();
       if (c.width) {
         const capBot = c.top + Math.max(c.height, 80) + 18 - r.top;
@@ -1214,7 +1224,7 @@ void main(){
     return c;
   }
   const ok = makeSheets({ stage, wrap: $('pjGl'), canvas, ticker: $('pjTicker'), caption: $('pjCaption'),
-    speed: 70, ratio: RATIO, compose, cycle: 1200, bend: .3,
+    speed: 70, ratio: RATIO, compose, cycle: 1200, bend: .3, padBottom: 40,
     items: projs.map(p => { const ims = p.images.filter(Boolean); return { srcs: ims.map(im => ({ src: thumb(im), full: im })), p: p.tag || '', t: p.title, o: (p.stack || []).join(' · '),
       tick: p.title.toUpperCase() }; }),
     vis: () => (pin._pj || 0) > .001,
