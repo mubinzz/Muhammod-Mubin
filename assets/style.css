@@ -1527,3 +1527,31 @@ html{background:#070608;}
   .site-bg{background:radial-gradient(90vmax 70vmax at 50% -30%,rgba(235,30,60,.30),transparent 62%);}
   .sb-blob.b1{display:none;}
 }
+
+/* ===== Hero stats as 3D cards (desktop) =====
+   Each stat is a thick glass slab turned toward the photo; it tilts toward
+   the pointer on hover (initStat3D sets --tx/--ty). */
+@media (min-width:961px){
+  .hero-orbit .hero-stats-side{perspective:900px;perspective-origin:120% 50%;}
+  .hero-stats-side .hero-stat{
+    --tx:0deg;--ty:0deg;--lift:0px;
+    transform:rotateY(calc(22deg + var(--ty))) rotateX(calc(4deg + var(--tx))) translateZ(var(--lift));
+    transform-style:preserve-3d;transform-origin:30% 50%;
+    border:1px solid rgba(255,120,130,.22);
+    background:linear-gradient(145deg,rgba(46,20,26,.96),rgba(20,12,15,.96) 60%,rgba(14,9,11,.98));
+    box-shadow:
+      1px 1px 0 #2a1217,2px 2px 0 #26101a,3px 3px 0 #220e14,4px 4px 0 #1e0c12,5px 5px 0 #1a0a10,6px 6px 0 #16090d,
+      14px 18px 28px rgba(0,0,0,.55),0 0 22px rgba(230,40,70,.10);
+    transition:transform .35s var(--ease-out),box-shadow .35s ease,border-color .25s ease;
+  }
+  /* a glossy light across the top of each slab */
+  .hero-stats-side .hero-stat::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
+    background:linear-gradient(160deg,rgba(255,255,255,.14),rgba(255,255,255,.03) 32%,transparent 55%);}
+  .hero-stats-side .hero-stat:hover{--lift:18px;border-color:rgba(255,90,110,.55);
+    box-shadow:
+      1px 1px 0 #2a1217,2px 2px 0 #26101a,3px 3px 0 #220e14,4px 4px 0 #1e0c12,5px 5px 0 #1a0a10,6px 6px 0 #16090d,7px 7px 0 #13080b,8px 8px 0 #10070a,
+      22px 26px 38px rgba(0,0,0,.6),0 0 30px rgba(230,40,70,.22);}
+}
+@media (prefers-reduced-motion: reduce){ .hero-stats-side .hero-stat{transition:none;} }
+/* the bob moves `translate`, so it stacks with the 3D `transform` above */
+@keyframes stat-bob{0%,100%{translate:0 4px;}50%{translate:0 -14px;}}

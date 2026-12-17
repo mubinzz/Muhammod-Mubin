@@ -780,6 +780,23 @@ if ($('copyEmail')) {
 })();
 
 
+/* ---------- hero stats: 3D cards tilt toward the pointer ---------- */
+(function initStat3D() {
+  const list = $('heroStats');
+  if (!list || !matchMedia('(min-width: 961px) and (hover: hover) and (pointer: fine)').matches || reduceMotion()) return;
+  list.addEventListener('pointermove', e => {
+    const card = e.target.closest('.hero-stat'); if (!card) return;
+    const r = card.getBoundingClientRect();
+    const x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5;
+    card.style.setProperty('--ty', (x * 26 - 22).toFixed(1) + 'deg');   // turns to face you while hovered
+    card.style.setProperty('--tx', (-y * 18).toFixed(1) + 'deg');
+  });
+  list.addEventListener('pointerout', e => {
+    const card = e.target.closest('.hero-stat');
+    if (card && !card.contains(e.relatedTarget)) { card.style.removeProperty('--ty'); card.style.removeProperty('--tx'); }
+  });
+})();
+
 /* ---------- hero: tools & skills drifting upward beside the orbit ---------- */
 (function initHeroSkills() {
   const track = $('heroSkills'), strip = $('heroSkillsStrip');
