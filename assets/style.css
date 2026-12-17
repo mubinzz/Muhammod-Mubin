@@ -1613,3 +1613,15 @@ html{background:#070608;}
       -20px 26px 40px rgba(0,0,0,.55),0 0 30px rgba(230,40,70,.14);}
 }
 @media (prefers-reduced-motion: reduce){ .pin-on .about-stage .as-fact{transition:none;} }
+
+/* ===== Certificates screen: caption and head up top, like the projects ===== */
+@media (min-width:961px){
+  .pin-on #awardsStage.aw-has-gl .aw-caption{top:calc(9vh + 14px);}
+  .pin-on .awards-stage .aw-head{top:calc(9vh + 22px);}
+}
+/* during the projects → certificates crossfade the two captions don't overlap:
+   each one shows only while its screen is mostly in */
+@media (min-width:961px){
+  .pin-on #awardsStage .aw-caption,.pin-on .awards-stage .aw-head{opacity:clamp(0, calc(var(--aw,0) * 2.5 - 1.5), 1);}
+  .pin-on .hero-pin .pj-head,.pin-on .hero-pin #pjCaption{opacity:clamp(0, calc(var(--pj,0) * 2.5 - 1.5), 1);}
+}

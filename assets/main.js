@@ -898,16 +898,18 @@ if ($('copyEmail')) {
     //   1. hero: photo (1.3x), name, stats and skills; a short scroll (0-40)
     //      zooms the photo back to 1x while the stats and skills leave
     //   2. About comes in around the photo 18-62, out 100-128 (photo out 100-122)
-    //   3. projects: the cards flow in 112-150, out 190-218
-    //   4. certificates wipe in from the right 204-246, short hold, then the
-    //      name (262-290) and certificates (288-330) hand over to the contact box
+    //   3. projects: the cards flow in 112-150, out 184-226
+    //   4. certificates crossfade in over the leaving projects 190-240 (sheets
+    //      ride in from the right), short hold, then hand over to the contact
+    //      box 288-330. The name leaves as the projects come (108-136) and
+    //      stays away from then on.
     const v = p * run / Math.max(1, innerHeight) * 100, seg = (a, b) => clamp01((v - a) / (b - a));
     const out = ease(seg(0, 40)), aboutOut = ease(seg(100, 128));
     const inn = ease(seg(18, 62)) * (1 - aboutOut);
-    const pj = ease(seg(112, 150)) * (1 - ease(seg(190, 218)));
+    const pj = ease(seg(112, 150)) * (1 - ease(seg(184, 226)));
     const photo = ease(seg(100, 122));
-    const aw = seg(204, 246), awE = ease(aw);
-    const nm = ease(seg(262, 290));
+    const aw = seg(190, 240), awE = ease(aw);
+    const nm = ease(seg(108, 136));
     const cta = ease(seg(288, 330));
     pin.style.setProperty('--pj', pj.toFixed(4)); pin._pj = pj;
     pin.style.setProperty('--nm', nm.toFixed(4));
@@ -922,7 +924,7 @@ if ($('copyEmail')) {
     pin.classList.toggle('hero-out', out > 0.5);
     pin.classList.toggle('about-in', inn > 0.5);
     pin.classList.toggle('aw-in', awE > 0.5);
-    pin.classList.toggle('aw-wiping', awE > 0.0005 && awE < 0.9995); // clip and wipe edge only while it moves, so the settled strip stays cheap to draw
+    // (the red right-to-left wipe was replaced by a soft crossfade; aw-wiping stays off)
     // the project cards show only on the projects screen
     const cf = 1 - pj;
     if (Math.abs(cf - lastFade) > 0.001 || (cf === 1 && lastFade !== 1)) { lastFade = cf; document.dispatchEvent(new CustomEvent('hero:fade', { detail: cf })); }
