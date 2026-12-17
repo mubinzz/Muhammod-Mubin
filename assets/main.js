@@ -783,8 +783,8 @@ if ($('copyEmail')) {
 /* ---------- hero stats: 3D cards tilt toward the pointer ---------- */
 (function initStat3D() {
   if (!matchMedia('(min-width: 961px) and (hover: hover) and (pointer: fine)').matches || reduceMotion()) return;
-  // stat cards (left, base turn +22deg) and skill chips (right, base turn -24deg)
-  [['heroStats', '.hero-stat', 22, 18], ['heroSkills', '.chip', -30, 22]].forEach(([id, sel, base, tilt]) => {
+  // stat cards (left, base turn +22deg); the skills column is warped as one plane in CSS
+  [['heroStats', '.hero-stat', 22, 18]].forEach(([id, sel, base, tilt]) => {
     const list = $(id); if (!list) return;
     list.addEventListener('pointermove', e => {
       const card = e.target.closest(sel); if (!card) return;
