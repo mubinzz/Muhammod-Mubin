@@ -1039,7 +1039,7 @@ void main(){
     W = r.width; H = r.height;
     canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
     gl.viewport(0, 0, canvas.width, canvas.height);
-    if (ratio > 1) { ch = Math.max(250, Math.min(H * .66, W * .22, 400)); cw = ch / ratio; gap = cw * 1.2; }
+    if (ratio > 1) { ch = Math.max(280, Math.min(H * .76, W * .255, 460)); cw = ch / ratio; gap = cw * 1.18; }
     else { cw = Math.max(240, Math.min(380, W * .24)); ch = cw * ratio; gap = cw * 1.16; }
     // keep the sheets (even a hovered, enlarged one) clear of the caption
     // above them: nudge the strip down inside the canvas when they'd touch
@@ -1214,7 +1214,7 @@ void main(){
     return c;
   }
   const ok = makeSheets({ stage, wrap: $('pjGl'), canvas, ticker: $('pjTicker'), caption: $('pjCaption'),
-    speed: 88, ratio: RATIO, compose, cycle: 1200, bend: .3,
+    speed: 70, ratio: RATIO, compose, cycle: 1200, bend: .3,
     items: projs.map(p => { const ims = p.images.filter(Boolean); return { srcs: ims.map(im => ({ src: thumb(im), full: im })), p: p.tag || '', t: p.title, o: (p.stack || []).join(' · '),
       tick: p.title.toUpperCase() }; }),
     vis: () => (pin._pj || 0) > .001,

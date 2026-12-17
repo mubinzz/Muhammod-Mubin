@@ -1513,3 +1513,6 @@ html:root[data-theme]{
 @media (max-width:960px){ .site-bg{background:radial-gradient(60vmax 60vmax at 10% 0%,rgba(255,255,255,.05),transparent 70%),radial-gradient(55vmax 55vmax at 100% 30%,rgba(150,165,190,.05),transparent 70%);} }
 /* a soft light behind the photo instead of a red glow */
 .orbit-core::before{background:radial-gradient(closest-side,rgba(255,255,255,.16),rgba(160,170,190,.06) 60%,transparent);opacity:.6;}
+
+/* projects: taller sheet area so the bigger cards clear the caption */
+.pin-on #pjStage .aw-gl{top:20%;height:74%;}
