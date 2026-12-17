@@ -1483,3 +1483,16 @@ html::-webkit-scrollbar,body::-webkit-scrollbar{width:0;height:0;display:none;}
 }
 @keyframes pj-flow{to{transform:translateX(-50%);}}
 @media (prefers-reduced-motion: reduce){ .pj-track{animation:none;} }
+
+/* ===== Projects screen: the certificates' bending-paper effect =====
+   #pjStage holds a sheet strip like the certificates (same .aw-gl and
+   .aw-caption parts), shown while --pj is in. The DOM rows (.pj-flow) stay
+   only as a fallback when WebGL isn't available (html.pj-gl hides them). */
+.pj-stage{display:none;}
+@media (min-width:961px){
+  .pin-on .pj-stage{display:block;position:absolute;inset:-9vh 0 9vh 0;z-index:2;pointer-events:none;
+    opacity:clamp(0, calc(var(--pj,0) * 1.6 - .6), 1);}
+  .pin-on .pj-in .pj-stage{pointer-events:auto;}
+  .pin-on .pj-stage .aw-caption{pointer-events:none;}
+  .pj-gl .pj-flow{display:none !important;}
+}

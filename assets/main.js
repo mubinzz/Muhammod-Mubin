@@ -888,7 +888,7 @@ if ($('copyEmail')) {
     const aw = seg(228, 270), awE = ease(aw);
     const nm = ease(seg(274, 302));
     const cta = ease(seg(300, 342));
-    pin.style.setProperty('--pj', pj.toFixed(4));
+    pin.style.setProperty('--pj', pj.toFixed(4)); pin._pj = pj;
     pin.style.setProperty('--nm', nm.toFixed(4));
     pin.style.setProperty('--cta', cta.toFixed(4));
     pin.style.setProperty('--out', out.toFixed(4));
@@ -937,17 +937,17 @@ if ($('copyEmail')) {
 // centre the sheet twists around the horizontal axis and curls, so the row
 // reads as a spiralling ribbon; hovering a sheet flattens it and shows it
 // plainly. Falls back to the plain sliding row if WebGL isn't available.
-(function initAwardsSpiral() {
-  const stage = $('awardsStage'), wrap = $('awGl'), canvas = $('awCanvas'), pin = $('heroPin');
-  if (!stage || !canvas || !pin || typeof DATA === 'undefined' || PHONE_HOME) return;
-  const items = (DATA.competitions || []).filter(c => c.images && c.images.length);
-  if (!items.length) return;
+// The bending-paper strip: sheets drift right to left and twist around the
+// horizontal axis; hovering one flattens it and names it in the caption.
+// Used for the certificates and for the projects screen.
+// items: [{ src, full, p, t, o, tick }]; vis(): how far the screen is in
+// (0 hides and stops it); enterOf(): 0..1, sheets ride in from the right
+// while it rises; onOpen(i): a click on sheet i.
+function makeSheets({ stage, wrap, canvas, ticker, caption, items, vis, enterOf, onOpen }) {
   const gl = canvas.getContext('webgl', { alpha: true, antialias: true, premultipliedAlpha: false });
-  if (!gl) return;
+  if (!gl) return false;
   stage.classList.add('aw-has-gl');
-  const ticker = $('awTicker'), caption = $('awCaption');
-  const tick = items.map(c => `${c.title.toUpperCase()} · ${(c.place || 'CERTIFICATE').toUpperCase()}`).join('  ✦  ') + '  ✦  ';
-  ticker.textContent = tick + tick;
+  if (ticker) { const tick = items.map(c => c.tick).join('  ✦  ') + '  ✦  '; ticker.textContent = tick + tick; }
 
   const vs = `
 attribute vec2 aPos;
@@ -991,7 +991,7 @@ void main(){
     prog = gl.createProgram();
     gl.attachShader(prog, sh(gl.VERTEX_SHADER, vs)); gl.attachShader(prog, sh(gl.FRAGMENT_SHADER, fs)); gl.linkProgram(prog);
     if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(prog));
-  } catch (e) { stage.classList.remove('aw-has-gl'); return; }
+  } catch (e) { stage.classList.remove('aw-has-gl'); return false; }
   gl.useProgram(prog);
   // a finely divided sheet so it can bend
   const SX = 48, SY = 18, verts = [], idx = [];
@@ -1003,7 +1003,7 @@ void main(){
   const U = {}; ['uRes','uCx','uCw','uCh','uFlat','uZ','uTwist','uT','uOy','uTex','uHas','uHover','uUvScale','uVw'].forEach(n => U[n] = gl.getUniformLocation(prog, n));
   gl.enable(gl.DEPTH_TEST); gl.clearColor(0, 0, 0, 0);
 
-  const cards = items.map(c => ({ c, tex: null, aspect: 4 / 3, flat: 0, z: 0, gal: registerGallery(c.images, c.title) }));
+  const cards = items.map(c => ({ c, tex: null, aspect: 4 / 3, flat: 0, z: 0 }));
   cards.forEach(card => {
     const img = new Image();
     img.decoding = 'async';
@@ -1015,8 +1015,8 @@ void main(){
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
       card.aspect = img.naturalWidth / img.naturalHeight;
     };
-    img.onerror = () => { if (!img.dataset.full) { img.dataset.full = 1; img.src = card.c.images[0]; } };
-    img.src = thumb(card.c.images[0]);
+    img.onerror = () => { if (!img.dataset.full && card.c.full) { img.dataset.full = 1; img.src = card.c.full; } };
+    img.src = card.c.src;
   });
 
   let W = 0, H = 0, oy = 0, cw = 300, ch = 216, gap = 360, offset = 0, speed = 70, vel = 70, last = 0, raf = 0, hover = -1, mx = -1e4, my = -1e4, scrollKick = 0, lastY = scrollY;
@@ -1042,13 +1042,13 @@ void main(){
   function setCaption(i) {
     if (!caption) return;
     const c = i >= 0 ? cards[i].c : null;
-    const html = c ? `<span class="p">${esc([c.place, c.year].filter(Boolean).join(' · '))}</span><span class="t">${esc(c.title)}</span><span class="o">${esc(c.org || '')}</span>` : '';
+    const html = c ? `<span class="p">${esc(c.p || '')}</span><span class="t">${esc(c.t)}</span><span class="o">${esc(c.o || '')}</span>` : '';
     if (caption.dataset.i !== String(i)) { caption.dataset.i = i; caption.innerHTML = html; caption.classList.toggle('on', !!c); }
   }
   function frame(t) {
     raf = 0;
-    const aw = typeof pin._aw === 'number' ? pin._aw : (parseFloat(getComputedStyle(pin).getPropertyValue('--aw')) || 0);
-    if (aw <= .001 || pin._cta >= .999 || !document.documentElement.classList.contains('pin-on')) { last = 0; return; }
+    if (!vis() || !document.documentElement.classList.contains('pin-on')) { last = 0; return; }
+    const aw = enterOf();
     const dt = last ? Math.min(.05, (t - last) / 1000) : 0; last = t;
     if (W === 0) resize();
     if (drag) vel = 0;                                   // the pointer moves the strip directly
@@ -1117,8 +1117,38 @@ void main(){
   };
   canvas.addEventListener('pointerup', endDrag); canvas.addEventListener('pointercancel', endDrag);
   canvas.addEventListener('pointerleave', () => { if (!drag) mx = my = -1e4; });
-  canvas.addEventListener('click', e => { if (dragMoved > 6) { dragMoved = 0; e.preventDefault(); return; } if (hover >= 0) { if (window.openGallery) window.openGallery(cards[hover].gal, 0); else location.href = 'achievements.html'; } });
+  canvas.addEventListener('click', e => { if (dragMoved > 6) { dragMoved = 0; e.preventDefault(); return; } if (hover >= 0) onOpen(hover); });
   resize(); loop();
+  return { kick: loop };
+}
+
+(function initAwardsSpiral() {
+  const stage = $('awardsStage'), canvas = $('awCanvas'), pin = $('heroPin');
+  if (!stage || !canvas || !pin || typeof DATA === 'undefined' || PHONE_HOME) return;
+  const comps = (DATA.competitions || []).filter(c => c.images && c.images.length);
+  if (!comps.length) return;
+  const gal = comps.map(c => registerGallery(c.images, c.title));
+  makeSheets({ stage, wrap: $('awGl'), canvas, ticker: $('awTicker'), caption: $('awCaption'),
+    items: comps.map(c => ({ src: thumb(c.images[0]), full: c.images[0], p: [c.place, c.year].filter(Boolean).join(' · '), t: c.title, o: c.org,
+      tick: `${c.title.toUpperCase()} · ${(c.place || 'CERTIFICATE').toUpperCase()}` })),
+    vis: () => (pin._aw || 0) > .001 && !(pin._cta >= .999),
+    enterOf: () => pin._aw || 0,
+    onOpen: i => { if (window.openGallery) window.openGallery(gal[i], 0); else location.href = 'achievements.html'; } });
+})();
+
+// the projects screen: the same bending sheets, one per project
+(function initProjectSheets() {
+  const stage = $('pjStage'), canvas = $('pjCanvas'), pin = $('heroPin');
+  if (!stage || !canvas || !pin || typeof DATA === 'undefined' || PHONE_HOME) return;
+  const projs = DATA.projects.filter(p => (p.images || []).filter(Boolean).length);
+  if (!projs.length) return;
+  const ok = makeSheets({ stage, wrap: $('pjGl'), canvas, ticker: $('pjTicker'), caption: $('pjCaption'),
+    items: projs.map(p => { const im = p.images.filter(Boolean)[0]; return { src: thumb(im), full: im, p: p.tag || '', t: p.title, o: (p.stack || []).join(' · '),
+      tick: p.title.toUpperCase() }; }),
+    vis: () => (pin._pj || 0) > .001,
+    enterOf: () => pin._pj || 0,
+    onOpen: i => { location.href = projectUrl(projs[i]); } });
+  if (ok) document.documentElement.classList.add('pj-gl');
 })();
 
 
