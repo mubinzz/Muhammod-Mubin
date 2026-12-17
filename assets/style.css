@@ -1509,3 +1509,21 @@ html::-webkit-scrollbar,body::-webkit-scrollbar{width:0;height:0;display:none;}
   .pin-on .pj-head{top:32px;}
   .pin-on .pj-stage .aw-caption{top:calc(9vh + 12px);}
 }
+
+/* ===== Red spotlight (Mubin picked R5) =====
+   A plain near-black background with one red light shining down from the
+   top centre. The side blobs and hero auroras are gone; red stays the accent. */
+html:root[data-theme]{--bg:#070608;--bg-2:#0c0a0d;--surface:#141115;--surface-2:#1c181d;
+  --aurora-1:transparent;--aurora-2:transparent;--aurora-3:transparent;}
+html{background:#070608;}
+.hero-bg{display:none;}
+.sb-blob.b2,.sb-blob.b3{display:none;}
+.sb-blob.b1{display:block;left:calc(50% - 35vmax);top:-36vmax;background:radial-gradient(circle,rgba(235,30,60,.36),transparent 58%);animation:none;}
+.orbit-core::before{background:radial-gradient(closest-side,rgba(235,40,65,.55),rgba(150,15,40,.2) 60%,transparent);}
+/* phones and lite mode draw the background as one gradient instead of blobs */
+.lite .site-bg,.m-home .site-bg{background:radial-gradient(90vmax 70vmax at 50% -30%,rgba(235,30,60,.30),transparent 62%);}
+.lite .sb-blob.b1,.m-home .sb-blob.b1{display:none;}
+@media (max-width:960px){
+  .site-bg{background:radial-gradient(90vmax 70vmax at 50% -30%,rgba(235,30,60,.30),transparent 62%);}
+  .sb-blob.b1{display:none;}
+}
