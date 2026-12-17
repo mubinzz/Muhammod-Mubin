@@ -1214,7 +1214,7 @@ void main(){
     return c;
   }
   const ok = makeSheets({ stage, wrap: $('pjGl'), canvas, ticker: $('pjTicker'), caption: $('pjCaption'),
-    speed: 105, ratio: RATIO, compose, cycle: 1200, bend: .3,
+    speed: 88, ratio: RATIO, compose, cycle: 1200, bend: .3,
     items: projs.map(p => { const ims = p.images.filter(Boolean); return { srcs: ims.map(im => ({ src: thumb(im), full: im })), p: p.tag || '', t: p.title, o: (p.stack || []).join(' · '),
       tick: p.title.toUpperCase() }; }),
     vis: () => (pin._pj || 0) > .001,
