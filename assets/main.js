@@ -965,6 +965,22 @@ if ($('copyEmail')) {
   const PHOTO_SEL = '.orbit-poster, #projectGrid .media, .pd-media, .pd-thumb, .orbit-me';
   const FULL = 'linear-gradient(#000 0 0)';
   let last = '', raf = 0;
+  // A photo counts only while it can actually be seen: its own opacity times
+  // every ancestor's (the orbit fades out as a whole when the About and
+  // certificate stages come in), and not visibility:hidden. Otherwise the
+  // faded cards kept punching texture-free holes that drifted round the
+  // screen behind the certificates.
+  function shown(el) {
+    if (el.checkVisibility && !el.checkVisibility({ opacityProperty: true, visibilityProperty: true })) return false;
+    let o = 1;
+    for (let e = el; e && e !== document.body; e = e.parentElement) {
+      const cs = getComputedStyle(e);
+      if (cs.visibility === 'hidden' || cs.display === 'none') return false;
+      o *= parseFloat(cs.opacity);
+      if (o < 0.05) return false;
+    }
+    return true;
+  }
   function cut() {
     raf = 0;
     if (PHONE.matches) { if (last) { last = ''; tex.style.maskImage = tex.style.webkitMaskImage = ''; } return; }
@@ -973,7 +989,7 @@ if ($('copyEmail')) {
     document.querySelectorAll(PHOTO_SEL).forEach(el => {
       const r = el.getBoundingClientRect();
       if (r.width < 2 || r.height < 2 || r.bottom <= 0 || r.top >= vh || r.right <= 0 || r.left >= vw) return;
-      if (parseFloat(getComputedStyle(el).opacity) < 0.05) return;
+      if (!shown(el)) return;
       if (el.classList.contains('orbit-poster')) moving = true;
       imgs.push(el.tagName === 'IMG' ? `url("${el.currentSrc || el.src}")` : FULL);
       pos.push(`${Math.round(r.left)}px ${Math.round(r.top)}px`);
@@ -1004,6 +1020,10 @@ if ($('copyEmail')) {
   document.addEventListener('visibilitychange', kick);
   new MutationObserver(kick).observe(document.body, { childList: true, subtree: true });
   addEventListener('load', kick);
+  // photos that fade in (scroll reveals, page entrance) only count once
+  // they're visible, so look again when a fade finishes
+  document.addEventListener('transitionend', kick, true);
+  document.addEventListener('animationend', kick, true);
   setTimeout(kick, 300);
 })();
 
@@ -1105,13 +1125,18 @@ if ($('copyEmail')) {
     // timings in vh of the pinned run (280vh): hero out 0-56, About in 48-112,
     // About out 150-186 (pushed left by the wipe), photo out 150-170,
     // certificates wipe in from the right 158-200, short hold, then the name
-    // and certificates hand over to the contact box 220-262
+    // (204-232) and certificates (230-272) hand over to the contact box
     const v = p * run / Math.max(1, innerHeight) * 100, seg = (a, b) => clamp01((v - a) / (b - a));
     const out = ease(seg(0, 56)), aboutOut = ease(seg(150, 186));
     const inn = ease(seg(48, 112)) * (1 - aboutOut);
     const photo = ease(seg(150, 170));
     const aw = seg(158, 200), awE = ease(aw);
-    const cta = ease(seg(220, 262));
+    // the name steps aside first (204-232) as the contact box starts to rise
+    // under it; then the certificates hand over to the box (230-272), which
+    // ends up centred as the pin releases, so there is never an empty screen
+    const nm = ease(seg(204, 232));
+    const cta = ease(seg(230, 272));
+    pin.style.setProperty('--nm', nm.toFixed(4));
     pin.style.setProperty('--cta', cta.toFixed(4));
     pin.style.setProperty('--out', out.toFixed(4));
     pin.style.setProperty('--in', inn.toFixed(4));
@@ -1136,7 +1161,7 @@ if ($('copyEmail')) {
     on = want;
     document.documentElement.classList.toggle('pin-on', on);
     if (!on) {
-      pin.style.removeProperty('--out'); pin.style.removeProperty('--in'); pin.style.removeProperty('--aw'); pin.style.removeProperty('--ph'); pin.style.removeProperty('--cta'); pin._aw = 0; pin.style.removeProperty('--ao'); pin.style.removeProperty('--tw'); ps = -1;
+      pin.style.removeProperty('--out'); pin.style.removeProperty('--in'); pin.style.removeProperty('--aw'); pin.style.removeProperty('--ph'); pin.style.removeProperty('--cta'); pin.style.removeProperty('--nm'); pin._aw = 0; pin.style.removeProperty('--ao'); pin.style.removeProperty('--tw'); ps = -1;
       pin.classList.remove('hero-out', 'about-in', 'aw-in', 'aw-wiping');
       if (header) header.style.transform = '';
       document.dispatchEvent(new CustomEvent('hero:fade', { detail: 0 })); lastFade = 0;
@@ -1169,7 +1194,7 @@ if ($('copyEmail')) {
 
   const vs = `
 attribute vec2 aPos;
-uniform vec2 uRes; uniform float uCx, uCw, uCh, uFlat, uZ, uTwist, uT;
+uniform vec2 uRes; uniform float uCx, uCw, uCh, uFlat, uZ, uTwist, uT, uOy;
 varying vec2 vUv; varying float vShade;
 void main(){
   vUv = vec2(aPos.x + .5, .5 - aPos.y);
@@ -1181,7 +1206,7 @@ void main(){
   float curl = clamp(abs(d), 0., 1.) * (1. - uFlat);
   float z = -curl * aPos.x * aPos.x * uCw * .55 + curl * sin(aPos.y * 3.1416) * uCh * .12;
   float c = cos(th), s = sin(th);
-  vec3 p = vec3(x, y * c - z * s, y * s + z * c + uZ);
+  vec3 p = vec3(x, y * c - z * s - uOy, y * s + z * c + uZ);
   vShade = abs(c);
   float D = (uRes.y * .5) / tan(radians(15.));
   float w = D - p.z;
@@ -1201,7 +1226,7 @@ void main(){
   col *= sh;
   col += vec3(.9, .2, .25) * .08 * (1. - vShade);
   float ex = gl_FragCoord.x / uVw;               // soft fade at the left and right edges
-  gl_FragColor = vec4(col, smoothstep(0., .1, ex) * smoothstep(1., .9, ex));
+  gl_FragColor = vec4(col, smoothstep(0., .1, ex) * (1. - smoothstep(.9, 1., ex)));
 }`;
   const sh = (t, src) => { const o = gl.createShader(t); gl.shaderSource(o, src); gl.compileShader(o); if (!gl.getShaderParameter(o, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(o)); return o; };
   let prog;
@@ -1218,7 +1243,7 @@ void main(){
   gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(verts), gl.STATIC_DRAW);
   gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array(idx), gl.STATIC_DRAW);
   const aPos = gl.getAttribLocation(prog, 'aPos'); gl.enableVertexAttribArray(aPos); gl.vertexAttribPointer(aPos, 2, gl.FLOAT, false, 0, 0);
-  const U = {}; ['uRes','uCx','uCw','uCh','uFlat','uZ','uTwist','uT','uTex','uHas','uHover','uUvScale','uVw'].forEach(n => U[n] = gl.getUniformLocation(prog, n));
+  const U = {}; ['uRes','uCx','uCw','uCh','uFlat','uZ','uTwist','uT','uOy','uTex','uHas','uHover','uUvScale','uVw'].forEach(n => U[n] = gl.getUniformLocation(prog, n));
   gl.enable(gl.DEPTH_TEST); gl.clearColor(0, 0, 0, 0);
 
   const cards = items.map(c => ({ c, tex: null, aspect: 4 / 3, flat: 0, z: 0, gal: registerGallery(c.images, c.title) }));
@@ -1237,13 +1262,24 @@ void main(){
     img.src = thumb(card.c.images[0]);
   });
 
-  let W = 0, H = 0, cw = 300, ch = 216, gap = 360, offset = 0, speed = 70, vel = 70, last = 0, raf = 0, hover = -1, mx = -1e4, my = -1e4, scrollKick = 0, lastY = scrollY;
+  let W = 0, H = 0, oy = 0, cw = 300, ch = 216, gap = 360, offset = 0, speed = 70, vel = 70, last = 0, raf = 0, hover = -1, mx = -1e4, my = -1e4, scrollKick = 0, lastY = scrollY;
   function resize() {
     const r = wrap.getBoundingClientRect(), dpr = Math.min(devicePixelRatio || 1, document.documentElement.classList.contains('lite') ? 1 : 1.5);
     W = r.width; H = r.height;
     canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
     gl.viewport(0, 0, canvas.width, canvas.height);
     cw = Math.max(240, Math.min(380, W * .24)); ch = cw * .72; gap = cw * 1.16;
+    // keep the sheets (even a hovered, enlarged one) clear of the caption
+    // above them: nudge the strip down inside the canvas when they'd touch
+    oy = 0;
+    if (caption) {
+      const c = caption.getBoundingClientRect();
+      if (c.width) {
+        const capBot = c.top + Math.max(c.height, 80) + 18 - r.top;
+        const top = (H - ch * 1.24) / 2;
+        oy = Math.max(0, Math.min(capBot - top, top - 6));
+      }
+    }
   }
   const wrapX = (x, L) => ((x % L) + L) % L;
   function setCaption(i) {
@@ -1269,7 +1305,7 @@ void main(){
     const L = gap * cards.length;
     // which sheet is under the pointer (centre line, pre-twist)
     let h = -1;
-    const px = mx - W / 2, py = H / 2 - my;
+    const px = mx - W / 2, py = H / 2 - my + oy;
     cards.forEach((card, i) => {
       card.x = wrapX(i * gap - offset + L / 2, L) - L / 2 + enter;
       if (!drag && Math.abs(px - card.x) < cw * .55 && Math.abs(py) < ch * .6) h = i;
@@ -1278,7 +1314,7 @@ void main(){
     let near = 0; cards.forEach((c, i) => { if (Math.abs(c.x) < Math.abs(cards[near].x)) near = i; });
     setCaption(hover >= 0 ? hover : near);
     gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
-    gl.uniform2f(U.uRes, W, H); gl.uniform1f(U.uVw, canvas.width); gl.uniform1f(U.uTwist, 1.25); gl.uniform1f(U.uT, t / 1000);
+    gl.uniform2f(U.uRes, W, H); gl.uniform1f(U.uVw, canvas.width); gl.uniform1f(U.uTwist, 1.25); gl.uniform1f(U.uT, t / 1000); gl.uniform1f(U.uOy, oy);
     const order = cards.map((c, i) => i).sort((a, b) => (a === hover) - (b === hover));
     order.forEach(i => {
       const card = cards[i], k = Math.min(1, dt * 7);

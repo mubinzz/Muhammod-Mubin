@@ -1138,7 +1138,7 @@ html::-webkit-scrollbar,body::-webkit-scrollbar{width:0;height:0;display:none;}
 /* certificates -> contact box & footer: the spiral and the name leave together */
 @media (min-width:961px){
   .pin-on .hero-pin .awards-stage{opacity:calc(var(--aw,0) * (1 - var(--cta,0)));}
-  .pin-on .hero-pin .hero-name h1{opacity:calc(1 - var(--cta,0));transform:translateY(calc(var(--cta,0) * -14px));filter:blur(calc(var(--cta,0) * 6px));}
+  .pin-on .hero-pin .hero-name h1{opacity:calc(1 - var(--nm,0));transform:translateY(calc(var(--nm,0) * -14px));filter:none;}
   /* facts: spread sideways (top and bottom pairs reach past the photo), not further up/down */
   .pin-on .about-stage{--ux:calc(var(--rx) * 1.3);}
 }
@@ -1157,7 +1157,7 @@ html::-webkit-scrollbar,body::-webkit-scrollbar{width:0;height:0;display:none;}
 @media (min-width:961px) and (max-width:1399px){ .pin-on .about-stage{--ux:max(calc(var(--rx) * 1.02), calc(var(--fw) / 2 + 12px));} }
 /* the contact box rides up over the fading certificates: no empty screen in between */
 @media (min-width:961px){
-  .pin-on #contact-preview{margin-top:-58vh;position:relative;z-index:6;}
+  .pin-on #contact-preview{margin-top:-72vh;position:relative;z-index:6;}
 }
 
 /* ===== About -> Certificates: a visible right-to-left wipe =====
