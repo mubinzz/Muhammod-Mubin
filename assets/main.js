@@ -943,7 +943,10 @@ if ($('copyEmail')) {
 // items: [{ src, full, p, t, o, tick }]; vis(): how far the screen is in
 // (0 hides and stops it); enterOf(): 0..1, sheets ride in from the right
 // while it rises; onOpen(i): a click on sheet i.
-function makeSheets({ stage, wrap, canvas, ticker, caption, items, vis, enterOf, onOpen }) {
+// Optional: speed (px/s drift), ratio (sheet height / width), compose(img, item, i, n)
+// returns a canvas drawn as the sheet's face, and item.srcs lists extra photos
+// that wipe in one after another while the sheet is hovered.
+function makeSheets({ stage, wrap, canvas, ticker, caption, items, vis, enterOf, onOpen, speed: baseSpeed = 70, ratio = .72, compose = null, cycle = 1300 }) {
   const gl = canvas.getContext('webgl', { alpha: true, antialias: true, premultipliedAlpha: false });
   if (!gl) return false;
   stage.classList.add('aw-has-gl');
@@ -971,13 +974,17 @@ void main(){
 }`;
   const fs = `
 precision mediump float;
-uniform sampler2D uTex; uniform float uHas, uHover, uVw; uniform vec2 uUvScale;
+uniform sampler2D uTex, uTexB; uniform float uHas, uHover, uVw, uWipe; uniform vec2 uUvScale;
 varying vec2 vUv; varying float vShade;
 void main(){
   vec2 q = abs(vUv - .5) - (.5 - .035);
   if (length(max(q, 0.)) > .035) discard;
   vec2 uv = (vUv - .5) * uUvScale + .5;
   vec3 col = uHas > .5 ? texture2D(uTex, uv).rgb : vec3(.16, .07, .09);
+  if (uWipe >= 0.) {                             // next photo wipes in from the left behind a red light
+    if (vUv.x < uWipe) col = texture2D(uTexB, uv).rgb;
+    col += vec3(1., .22, .28) * smoothstep(.07, 0., abs(vUv.x - uWipe)) * .85;
+  }
   float sh = mix(.35, 1., vShade);
   if (!gl_FrontFacing) col = mix(vec3(.78, .74, .72), col * .5, .18);
   col *= sh;
@@ -1000,32 +1007,40 @@ void main(){
   gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(verts), gl.STATIC_DRAW);
   gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array(idx), gl.STATIC_DRAW);
   const aPos = gl.getAttribLocation(prog, 'aPos'); gl.enableVertexAttribArray(aPos); gl.vertexAttribPointer(aPos, 2, gl.FLOAT, false, 0, 0);
-  const U = {}; ['uRes','uCx','uCw','uCh','uFlat','uZ','uTwist','uT','uOy','uTex','uHas','uHover','uUvScale','uVw'].forEach(n => U[n] = gl.getUniformLocation(prog, n));
+  const U = {}; ['uRes','uCx','uCw','uCh','uFlat','uZ','uTwist','uT','uOy','uTex','uTexB','uHas','uHover','uUvScale','uVw','uWipe'].forEach(n => U[n] = gl.getUniformLocation(prog, n));
   gl.enable(gl.DEPTH_TEST); gl.clearColor(0, 0, 0, 0);
 
-  const cards = items.map(c => ({ c, tex: null, aspect: 4 / 3, flat: 0, z: 0 }));
-  cards.forEach(card => {
-    const img = new Image();
+  const cards = items.map(c => ({ c, srcs: c.srcs && c.srcs.length ? c.srcs : [{ src: c.src, full: c.full }], texs: [], tex: null, aspect: 4 / 3, flat: 0, z: 0, cur: 0, to: -1, wipe: -1, shownAt: 0 }));
+  const fontsReady = compose && document.fonts ? Promise.race([document.fonts.ready, new Promise(r => setTimeout(r, 2500))]) : Promise.resolve();
+  function loadTex(card, k) {
+    if (card.texs[k] !== undefined) return;
+    card.texs[k] = null;                                 // loading
+    const s = card.srcs[k], img = new Image();
     img.decoding = 'async';
-    img.onload = () => {
-      card.tex = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, card.tex);
+    img.onload = () => fontsReady.then(() => {
+      const face = compose ? compose(img, card.c, k, card.srcs.length) : img;
+      const tex = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, tex);
       gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
-      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, img);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, face);
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
-      card.aspect = img.naturalWidth / img.naturalHeight;
-    };
-    img.onerror = () => { if (!img.dataset.full && card.c.full) { img.dataset.full = 1; img.src = card.c.full; } };
-    img.src = card.c.src;
-  });
+      card.texs[k] = tex;
+      if (k === 0) { card.tex = tex; card.aspect = (face.naturalWidth || face.width) / (face.naturalHeight || face.height); }
+      loop();
+    });
+    img.onerror = () => { if (!img.dataset.full && s.full) { img.dataset.full = 1; img.src = s.full; } };
+    img.src = s.src;
+  }
+  cards.forEach(card => loadTex(card, 0));
 
-  let W = 0, H = 0, oy = 0, cw = 300, ch = 216, gap = 360, offset = 0, speed = 70, vel = 70, last = 0, raf = 0, hover = -1, mx = -1e4, my = -1e4, scrollKick = 0, lastY = scrollY;
+  let W = 0, H = 0, oy = 0, cw = 300, ch = 216, gap = 360, offset = 0, speed = baseSpeed, vel = baseSpeed, press = -1, last = 0, raf = 0, hover = -1, mx = -1e4, my = -1e4, scrollKick = 0, lastY = scrollY;
   function resize() {
     const r = wrap.getBoundingClientRect(), dpr = Math.min(devicePixelRatio || 1, document.documentElement.classList.contains('lite') ? 1 : 1.5);
     W = r.width; H = r.height;
     canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
     gl.viewport(0, 0, canvas.width, canvas.height);
-    cw = Math.max(240, Math.min(380, W * .24)); ch = cw * .72; gap = cw * 1.16;
+    if (ratio > 1) { ch = Math.max(250, Math.min(H * .66, W * .22, 400)); cw = ch / ratio; gap = cw * 1.2; }
+    else { cw = Math.max(240, Math.min(380, W * .24)); ch = cw * ratio; gap = cw * 1.16; }
     // keep the sheets (even a hovered, enlarged one) clear of the caption
     // above them: nudge the strip down inside the canvas when they'd touch
     oy = 0;
@@ -1033,7 +1048,7 @@ void main(){
       const c = caption.getBoundingClientRect();
       if (c.width) {
         const capBot = c.top + Math.max(c.height, 80) + 18 - r.top;
-        const top = (H - ch * 1.24) / 2;
+        const top = (H - ch * 1.14 - 20) / 2;
         oy = Math.max(0, Math.min(capBot - top, top - 6));
       }
     }
@@ -1077,6 +1092,21 @@ void main(){
       const card = cards[i], k = Math.min(1, dt * 7);
       card.flat += ((i === hover ? 1 : 0) - card.flat) * k;
       card.z += ((i === hover ? 60 : 0) - card.z) * k;
+      // hovered: run through the photos, a new one every `cycle` ms; on leave, back to the cover
+      if (card.srcs.length > 1) {
+        const want = i === hover;
+        if (card.wipe < 0) {
+          let to = -1;
+          if (want && t - card.shownAt > (card.cur === 0 && card.hoverAt && t - card.hoverAt < 400 ? 120 : cycle)) to = (card.cur + 1) % card.srcs.length;
+          else if (!want && card.cur !== 0) to = 0;
+          if (to >= 0) { loadTex(card, to); if (want) loadTex(card, (to + 1) % card.srcs.length); if (card.texs[to]) { card.to = to; card.wipe = 0; } }
+        } else {
+          card.wipe += dt / .55;
+          if (card.wipe >= 1) { card.cur = card.to; card.tex = card.texs[card.cur]; card.wipe = -1; card.shownAt = t; }
+        }
+        if (want && !card.hoverOn) { card.hoverOn = true; card.hoverAt = t; card.shownAt = t; }
+        if (!want) card.hoverOn = false;
+      }
       const s = 1 + card.flat * .14;
       gl.uniform1f(U.uCx, card.x); gl.uniform1f(U.uCw, cw * s); gl.uniform1f(U.uCh, ch * s);
       gl.uniform1f(U.uFlat, card.flat); gl.uniform1f(U.uZ, card.z); gl.uniform1f(U.uHover, card.flat);
@@ -1084,6 +1114,8 @@ void main(){
       gl.uniform2f(U.uUvScale, ia > ca ? ca / ia : 1, ia > ca ? 1 : ia / ca);
       gl.uniform1f(U.uHas, card.tex ? 1 : 0);
       if (card.tex) { gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, card.tex); gl.uniform1i(U.uTex, 0); }
+      gl.uniform1f(U.uWipe, card.wipe >= 0 ? Math.min(1.08, card.wipe * 1.08) : -1);
+      if (card.wipe >= 0) { gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, card.texs[card.to]); gl.uniform1i(U.uTexB, 1); gl.activeTexture(gl.TEXTURE0); }
       gl.drawElements(gl.TRIANGLES, idx.length, gl.UNSIGNED_SHORT, 0);
     });
     loop();
@@ -1097,7 +1129,7 @@ void main(){
   canvas.addEventListener('pointerdown', e => {
     if (e.button !== 0) return;
     e.stopPropagation();                                 // don't spin the hero cards underneath
-    drag = { id: e.pointerId, x: e.clientX, t: performance.now() }; dragMoved = 0; dragVel = 0;
+    press = hover; drag = { id: e.pointerId, x: e.clientX, t: performance.now() }; dragMoved = 0; dragVel = 0;
     try { canvas.setPointerCapture(e.pointerId); } catch (_) {}
     canvas.classList.add('dragging'); loop();
   });
@@ -1117,7 +1149,7 @@ void main(){
   };
   canvas.addEventListener('pointerup', endDrag); canvas.addEventListener('pointercancel', endDrag);
   canvas.addEventListener('pointerleave', () => { if (!drag) mx = my = -1e4; });
-  canvas.addEventListener('click', e => { if (dragMoved > 6) { dragMoved = 0; e.preventDefault(); return; } if (hover >= 0) onOpen(hover); });
+  canvas.addEventListener('click', e => { if (dragMoved > 6) { dragMoved = 0; e.preventDefault(); return; } const i = press >= 0 ? press : hover; press = -1; if (i >= 0) onOpen(i); });
   resize(); loop();
   return { kick: loop };
 }
@@ -1142,8 +1174,48 @@ void main(){
   if (!stage || !canvas || !pin || typeof DATA === 'undefined' || PHONE_HOME) return;
   const projs = DATA.projects.filter(p => (p.images || []).filter(Boolean).length);
   if (!projs.length) return;
+  const RATIO = 1.25, FW = 600, FH = FW * RATIO;
+  const css = getComputedStyle(document.documentElement);
+  const accent = (css.getPropertyValue('--accent') || '').trim() || '#e5484d';
+  // the face of each sheet: the photo, a translucent accent label strip with
+  // the title (like the old cards), and a photo counter in the corner
+  function compose(img, item, k, n) {
+    const c = document.createElement('canvas'); c.width = FW; c.height = FH;
+    const x = c.getContext('2d');
+    x.fillStyle = '#141416'; x.fillRect(0, 0, FW, FH);
+    const iw = img.naturalWidth, ih = img.naturalHeight, sc = Math.max(FW / iw, FH / ih);
+    x.drawImage(img, (FW - iw * sc) / 2, (FH - ih * sc) / 2, iw * sc, ih * sc);
+    // title, wrapped to two lines
+    x.font = '600 38px Unbounded, "Segoe UI", sans-serif';
+    const words = item.t.split(/\s+/), lines = [];
+    let line = '';
+    words.forEach(w => { const tt = line ? line + ' ' + w : w; if (x.measureText(tt).width > FW - 64 && line) { lines.push(line); line = w; } else line = tt; });
+    if (line) lines.push(line);
+    if (lines.length > 2) { lines.length = 2; while (x.measureText(lines[1] + '…').width > FW - 64 && lines[1].length) lines[1] = lines[1].slice(0, -1); lines[1] += '…'; }
+    const stripH = 44 + lines.length * 48 + 18;
+    const g = x.createLinearGradient(0, FH - stripH, 0, FH);
+    x.save(); x.fillStyle = accent; x.globalAlpha = .78; x.fillRect(0, FH - stripH, FW, stripH); x.restore();
+    g.addColorStop(0, 'rgba(0,0,0,.05)'); g.addColorStop(1, 'rgba(0,0,0,.42)');
+    x.fillStyle = g; x.fillRect(0, FH - stripH, FW, stripH);
+    x.fillStyle = 'rgba(255,255,255,.28)'; x.fillRect(0, FH - stripH, FW, 2);
+    x.font = '500 20px "JetBrains Mono", ui-monospace, monospace';
+    x.fillStyle = 'rgba(255,225,220,.9)'; x.textBaseline = 'alphabetic';
+    x.fillText((item.p || 'Project').toUpperCase(), 32, FH - stripH + 40);
+    x.font = '600 38px Unbounded, "Segoe UI", sans-serif'; x.fillStyle = '#fff';
+    lines.forEach((l, j) => x.fillText(l, 32, FH - stripH + 40 + 50 + j * 48));
+    if (n > 1) {
+      const label = `${k + 1}/${n}`;
+      x.font = '500 22px "JetBrains Mono", ui-monospace, monospace';
+      const w = x.measureText(label).width + 28;
+      x.fillStyle = 'rgba(10,10,11,.62)';
+      x.beginPath(); (x.roundRect ? x.roundRect(FW - w - 22, 22, w, 40, 20) : x.rect(FW - w - 22, 22, w, 40)); x.fill();
+      x.fillStyle = '#fff'; x.fillText(label, FW - w - 8, 49);
+    }
+    return c;
+  }
   const ok = makeSheets({ stage, wrap: $('pjGl'), canvas, ticker: $('pjTicker'), caption: $('pjCaption'),
-    items: projs.map(p => { const im = p.images.filter(Boolean)[0]; return { src: thumb(im), full: im, p: p.tag || '', t: p.title, o: (p.stack || []).join(' · '),
+    speed: 105, ratio: RATIO, compose, cycle: 1200,
+    items: projs.map(p => { const ims = p.images.filter(Boolean); return { srcs: ims.map(im => ({ src: thumb(im), full: im })), p: p.tag || '', t: p.title, o: (p.stack || []).join(' · '),
       tick: p.title.toUpperCase() }; }),
     vis: () => (pin._pj || 0) > .001,
     enterOf: () => pin._pj || 0,
