@@ -1573,3 +1573,43 @@ html{background:#070608;}
     box-shadow:-1px 1px 0 #2a1217,-2px 2px 0 #22101a,-3px 3px 0 #1a0a10,-12px 14px 22px rgba(0,0,0,.5),0 0 20px rgba(230,40,70,.25);}
 }
 @media (prefers-reduced-motion: reduce){ .hs-track .chip{transition:none;} }
+
+/* ===== About screen as 3D slabs (desktop) =====
+   Same look as the hero stat cards: each fact box, the timeline and the bio
+   card are thick glass slabs turned toward the photo. Boxes left of the photo
+   turn right, boxes on the right turn left. The float moves `translate`, so
+   it stacks with these transforms. */
+@media (min-width:961px){
+  .pin-on .about-stage .as-fact{--ry:20deg;--lift:0px;--edge:1;
+    transform:translateX(calc((1 - var(--fi)) * var(--dx))) scale(calc(.9 + var(--fi) * .1)) perspective(800px) rotateY(var(--ry)) rotateX(4deg) translateZ(var(--lift));
+    transform-origin:50% 50%;border:1px solid rgba(255,120,130,.24);
+    background:linear-gradient(145deg,rgba(52,20,27,.97),rgba(22,12,15,.97) 60%,rgba(14,9,11,.98));
+    box-shadow:
+      1px 1px 0 #2a1217,2px 2px 0 #26101a,3px 3px 0 #220e14,4px 4px 0 #1e0c12,5px 5px 0 #1a0a10,6px 6px 0 #16090d,
+      14px 18px 28px rgba(0,0,0,.55),0 0 22px rgba(230,40,70,.10);
+    transition:box-shadow .35s ease,border-color .25s ease;}
+  .pin-on .about-stage .as-fact:nth-child(2),.pin-on .about-stage .as-fact:nth-child(5),.pin-on .about-stage .as-fact:nth-child(6){--ry:-20deg;
+    box-shadow:
+      -1px 1px 0 #2a1217,-2px 2px 0 #26101a,-3px 3px 0 #220e14,-4px 4px 0 #1e0c12,-5px 5px 0 #1a0a10,-6px 6px 0 #16090d,
+      -14px 18px 28px rgba(0,0,0,.55),0 0 22px rgba(230,40,70,.10);}
+  .pin-on .about-stage .as-fact::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
+    background:linear-gradient(160deg,rgba(255,255,255,.13),rgba(255,255,255,.03) 32%,transparent 55%);}
+  .pin-on .about-in .about-stage .as-fact{pointer-events:auto;}
+  .pin-on .about-stage .as-fact:hover{--lift:16px;border-color:rgba(255,90,110,.55);}
+
+  /* the timeline: the whole column on one plane, like the stats beside it */
+  .pin-on .about-stage .as-exp{transform:translateY(-50%) perspective(900px) rotateY(20deg) rotateX(3deg);transform-origin:0% 50%;gap:clamp(8px,1.4vh,14px);}
+  .pin-on .about-stage .as-exp li{padding:9px 14px;border-radius:12px;border:1px solid rgba(255,120,130,.2);
+    background:linear-gradient(145deg,rgba(46,20,26,.95),rgba(20,12,15,.95) 60%,rgba(14,9,11,.97));
+    box-shadow:1px 1px 0 #2a1217,2px 2px 0 #26101a,3px 3px 0 #220e14,4px 4px 0 #1e0c12,5px 5px 0 #16090d,10px 14px 22px rgba(0,0,0,.5);}
+  .pin-on .about-stage .as-exp li::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
+    background:linear-gradient(160deg,rgba(255,255,255,.11),transparent 45%);}
+
+  /* the bio card turns toward the photo from the right */
+  .pin-on .about-stage .as-card{transform:perspective(1000px) rotateY(-16deg) rotateX(3deg);transform-origin:100% 50%;
+    border-color:rgba(255,120,130,.26);
+    box-shadow:
+      -1px 1px 0 #2a1217,-2px 2px 0 #26101a,-3px 3px 0 #220e14,-4px 4px 0 #1e0c12,-5px 5px 0 #1a0a10,-6px 6px 0 #16090d,-7px 7px 0 #13080b,-8px 8px 0 #10070a,
+      -20px 26px 40px rgba(0,0,0,.55),0 0 30px rgba(230,40,70,.14);}
+}
+@media (prefers-reduced-motion: reduce){ .pin-on .about-stage .as-fact{transition:none;} }

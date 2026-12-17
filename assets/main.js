@@ -895,19 +895,20 @@ if ($('copyEmail')) {
     if (Math.abs(target - ps) < .0004) ps = target;
     const p = ps;
     // timings in vh of the pinned run (350vh):
-    //   1. hero: photo, name, stats and skills (stats and skills leave 0-50)
-    //   2. projects: the photo and name step aside, the cards flow in (24-70, out 106-134)
-    //   3. About in 124-182, out 220-256 (pushed left by the wipe), photo out 220-240
-    //   4. certificates wipe in from the right 228-270, short hold, then the
-    //      name (274-302) and certificates (300-342) hand over to the contact box
+    //   1. hero: photo (1.3x), name, stats and skills; a short scroll (0-40)
+    //      zooms the photo back to 1x while the stats and skills leave
+    //   2. About comes in around the photo 18-62, out 100-128 (photo out 100-122)
+    //   3. projects: the cards flow in 112-150, out 190-218
+    //   4. certificates wipe in from the right 204-246, short hold, then the
+    //      name (262-290) and certificates (288-330) hand over to the contact box
     const v = p * run / Math.max(1, innerHeight) * 100, seg = (a, b) => clamp01((v - a) / (b - a));
-    const out = ease(seg(0, 50)), aboutOut = ease(seg(220, 256));
-    const pj = ease(seg(24, 70)) * (1 - ease(seg(106, 134)));
-    const inn = ease(seg(124, 182)) * (1 - aboutOut);
-    const photo = ease(seg(220, 240));
-    const aw = seg(228, 270), awE = ease(aw);
-    const nm = ease(seg(274, 302));
-    const cta = ease(seg(300, 342));
+    const out = ease(seg(0, 40)), aboutOut = ease(seg(100, 128));
+    const inn = ease(seg(18, 62)) * (1 - aboutOut);
+    const pj = ease(seg(112, 150)) * (1 - ease(seg(190, 218)));
+    const photo = ease(seg(100, 122));
+    const aw = seg(204, 246), awE = ease(aw);
+    const nm = ease(seg(262, 290));
+    const cta = ease(seg(288, 330));
     pin.style.setProperty('--pj', pj.toFixed(4)); pin._pj = pj;
     pin.style.setProperty('--nm', nm.toFixed(4));
     pin.style.setProperty('--cta', cta.toFixed(4));
@@ -1294,7 +1295,7 @@ void main(){
 
 /* ---------- home header: View all projects, then Get in touch ---------- */
 // Over the opening screen and the About stage the top-right button offers the
-// projects; from the certificates onward it becomes Get in touch.
+// projects; from the projects screen onward it becomes Get in touch.
 (function initHeaderSwap() {
   const box = $('headerCtaSwap'), pin = $('heroPin');
   if (!box) return;
@@ -1311,7 +1312,7 @@ void main(){
   function check() {
     raf = 0;
     if (document.documentElement.classList.contains('pin-on') && pin) {
-      set(pin.classList.contains('aw-in') || scrollY > pin.offsetTop + pin.offsetHeight - innerHeight);
+      set(pin.classList.contains('pj-in') || scrollY > pin.offsetTop + innerHeight * 1.3);   // from the projects screen on
     } else {
       const end = about && about.offsetHeight ? about : pin;   // phones: once the About section has scrolled by
       set(!!end && end.getBoundingClientRect().bottom < innerHeight * 0.35);
