@@ -1435,6 +1435,53 @@ void main(){
     }), { threshold: 0, rootMargin: '0px 0px -12% 0px' });
     io.observe(aBio);
   });
+
+  // Education and roles: each entry types itself in, the role first and
+  // then where. The text is hidden until its turn and keeps its full size
+  // while it types, so nothing below it moves.
+  function typeEntry(li) {
+    if (li.dataset.typed) return; li.dataset.typed = '1';
+    const t = li.querySelector('.t'), sub = li.querySelector('.s');
+    if (!t) return;
+    t.classList.remove('ty-wait'); const a = prep(t);
+    type(a, 42, () => {
+      a.el.classList.add('ty-hide');
+      if (!sub) return;
+      sub.classList.remove('ty-wait'); const b = prep(sub); type(b, 95, () => b.el.classList.add('ty-hide'));
+    });
+    // the "where" line stays hidden (keeping its space) until the role is typed
+    if (sub) sub.classList.add('ty-wait');
+  }
+  function holdEntries(list) {
+    if (!list || reduce) return [];
+    const lis = [...list.querySelectorAll('li')];
+    lis.forEach(li => li.querySelectorAll('.t,.s').forEach(el => el.classList.add('ty-wait')));
+    return lis;
+  }
+  // wide screens: the timeline on the pinned About stage, one after another
+  const asLis = holdEntries($('asExp'));
+  if (asLis.length && pin) {
+    const check = () => {
+      if (!document.documentElement.classList.contains('pin-on') || !pin.classList.contains('about-in')) return;
+      obs.disconnect();
+      asLis.forEach((li, i) => setTimeout(() => typeEntry(li), 250 + i * 420));
+    };
+    const obs = new MutationObserver(check);
+    obs.observe(pin, { attributes: true, attributeFilter: ['class'] });
+    check();
+  }
+  // phones / no pin: each entry types when it scrolls onto the screen
+  const exLis = holdEntries($('expList'));
+  if (exLis.length && 'IntersectionObserver' in window) {
+    let batch = 0, bt = 0;
+    const io = new IntersectionObserver(es => es.forEach(e => {
+      if (!e.isIntersecting || document.documentElement.classList.contains('pin-on')) return;
+      io.unobserve(e.target);
+      setTimeout(() => typeEntry(e.target), 200 + batch++ * 380);
+      clearTimeout(bt); bt = setTimeout(() => { batch = 0; }, 150);
+    }), { threshold: 0.2, rootMargin: '0px 0px -8% 0px' });
+    exLis.forEach(li => io.observe(li));
+  } else exLis.forEach(li => li.querySelectorAll('.ty-wait').forEach(el => el.classList.remove('ty-wait')));
 })();
 
 
