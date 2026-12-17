@@ -946,7 +946,7 @@ if ($('copyEmail')) {
 // Optional: speed (px/s drift), ratio (sheet height / width), compose(img, item, i, n)
 // returns a canvas drawn as the sheet's face, and item.srcs lists extra photos
 // that wipe in one after another while the sheet is hovered.
-function makeSheets({ stage, wrap, canvas, ticker, caption, items, vis, enterOf, onOpen, speed: baseSpeed = 70, ratio = .72, compose = null, cycle = 1300 }) {
+function makeSheets({ stage, wrap, canvas, ticker, caption, items, vis, enterOf, onOpen, speed: baseSpeed = 70, ratio = .72, compose = null, cycle = 1300, bend = 1 }) {
   const gl = canvas.getContext('webgl', { alpha: true, antialias: true, premultipliedAlpha: false });
   if (!gl) return false;
   stage.classList.add('aw-has-gl');
@@ -954,16 +954,16 @@ function makeSheets({ stage, wrap, canvas, ticker, caption, items, vis, enterOf,
 
   const vs = `
 attribute vec2 aPos;
-uniform vec2 uRes; uniform float uCx, uCw, uCh, uFlat, uZ, uTwist, uT, uOy;
+uniform vec2 uRes; uniform float uCx, uCw, uCh, uFlat, uZ, uTwist, uT, uOy, uBend;
 varying vec2 vUv; varying float vShade;
 void main(){
   vUv = vec2(aPos.x + .5, .5 - aPos.y);
   float x = uCx + aPos.x * uCw, y = aPos.y * uCh;
   float flatZone = uCw * .55;
   float d = sign(x) * max(0., abs(x) - flatZone) / uCw;
-  float th = d * uTwist * (1. - uFlat);
-  th += sin(x * .004 + uT * .6) * .18 * (1. - uFlat) * clamp(abs(d), 0., 1.);
-  float curl = clamp(abs(d), 0., 1.) * (1. - uFlat);
+  float th = d * uTwist * (1. - uFlat) * uBend;
+  th += sin(x * .004 + uT * .6) * .18 * (1. - uFlat) * clamp(abs(d), 0., 1.) * uBend;
+  float curl = clamp(abs(d), 0., 1.) * (1. - uFlat) * uBend;
   float z = -curl * aPos.x * aPos.x * uCw * .55 + curl * sin(aPos.y * 3.1416) * uCh * .12;
   float c = cos(th), s = sin(th);
   vec3 p = vec3(x, y * c - z * s - uOy, y * s + z * c + uZ);
@@ -1007,7 +1007,7 @@ void main(){
   gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(verts), gl.STATIC_DRAW);
   gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array(idx), gl.STATIC_DRAW);
   const aPos = gl.getAttribLocation(prog, 'aPos'); gl.enableVertexAttribArray(aPos); gl.vertexAttribPointer(aPos, 2, gl.FLOAT, false, 0, 0);
-  const U = {}; ['uRes','uCx','uCw','uCh','uFlat','uZ','uTwist','uT','uOy','uTex','uTexB','uHas','uHover','uUvScale','uVw','uWipe'].forEach(n => U[n] = gl.getUniformLocation(prog, n));
+  const U = {}; ['uBend','uRes','uCx','uCw','uCh','uFlat','uZ','uTwist','uT','uOy','uTex','uTexB','uHas','uHover','uUvScale','uVw','uWipe'].forEach(n => U[n] = gl.getUniformLocation(prog, n));
   gl.enable(gl.DEPTH_TEST); gl.clearColor(0, 0, 0, 0);
 
   const cards = items.map(c => ({ c, srcs: c.srcs && c.srcs.length ? c.srcs : [{ src: c.src, full: c.full }], texs: [], tex: null, aspect: 4 / 3, flat: 0, z: 0, cur: 0, to: -1, wipe: -1, shownAt: 0 }));
@@ -1086,7 +1086,7 @@ void main(){
     let near = 0; cards.forEach((c, i) => { if (Math.abs(c.x) < Math.abs(cards[near].x)) near = i; });
     setCaption(hover >= 0 ? hover : near);
     gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
-    gl.uniform2f(U.uRes, W, H); gl.uniform1f(U.uVw, canvas.width); gl.uniform1f(U.uTwist, 1.25); gl.uniform1f(U.uT, t / 1000); gl.uniform1f(U.uOy, oy);
+    gl.uniform2f(U.uRes, W, H); gl.uniform1f(U.uVw, canvas.width); gl.uniform1f(U.uTwist, 1.25); gl.uniform1f(U.uT, t / 1000); gl.uniform1f(U.uOy, oy); gl.uniform1f(U.uBend, bend);
     const order = cards.map((c, i) => i).sort((a, b) => (a === hover) - (b === hover));
     order.forEach(i => {
       const card = cards[i], k = Math.min(1, dt * 7);
@@ -1214,7 +1214,7 @@ void main(){
     return c;
   }
   const ok = makeSheets({ stage, wrap: $('pjGl'), canvas, ticker: $('pjTicker'), caption: $('pjCaption'),
-    speed: 105, ratio: RATIO, compose, cycle: 1200,
+    speed: 105, ratio: RATIO, compose, cycle: 1200, bend: .3,
     items: projs.map(p => { const ims = p.images.filter(Boolean); return { srcs: ims.map(im => ({ src: thumb(im), full: im })), p: p.tag || '', t: p.title, o: (p.stack || []).join(' · '),
       tick: p.title.toUpperCase() }; }),
     vis: () => (pin._pj || 0) > .001,
