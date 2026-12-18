@@ -1001,10 +1001,16 @@ body{background:transparent;}
 .ct-vig{inset:0;background:radial-gradient(ellipse 125% 105% at 50% 50%,transparent 62%,rgba(0,0,0,.32) 100%);}
 @media (prefers-reduced-motion: reduce){ .ct-grain,.ct-lines{animation:none;} }
 @media print{ .crt-tex{display:none;} }
+/* phones and touch screens: only the soft vignette. The 1px scanlines alias
+   into shimmering bands on high-density screens (worst over the photos), and
+   the flickering full-screen layers took GPU memory the spinning cards need. */
+@media (max-width: 960px), (pointer: coarse){
+  .crt-tex .ct-grain,.crt-tex .ct-lines{display:none;animation:none;}
+}
 
 /* ===== AWARDS STAGE: competitions & certificates loop behind the photo (pinned, wide screens) ===== */
 .awards-stage{display:none;}
-.pin-on .hero-pin{height:380vh;} /* pinned run: hero, About, certificates, then the contact box (timings in initAboutStage) */
+.pin-on .hero-pin{height:450vh;} /* pinned run: hero, projects, About, certificates, then the contact box (timings in initAboutStage) */
 @keyframes aw-marquee{from{transform:translate3d(0,0,0);}to{transform:translate3d(-50%,0,0);}}
 @media (min-width:961px){
   .pin-on .awards-stage{display:block;position:absolute;inset:-9vh 0 9vh 0;z-index:0;pointer-events:none;
@@ -1132,7 +1138,7 @@ html::-webkit-scrollbar,body::-webkit-scrollbar{width:0;height:0;display:none;}
 /* certificates -> contact box & footer: the spiral and the name leave together */
 @media (min-width:961px){
   .pin-on .hero-pin .awards-stage{opacity:calc(var(--aw,0) * (1 - var(--cta,0)));}
-  .pin-on .hero-pin .hero-name h1{opacity:calc(1 - var(--cta,0));transform:translateY(calc(var(--cta,0) * -14px));filter:blur(calc(var(--cta,0) * 6px));}
+  .pin-on .hero-pin .hero-name h1{opacity:calc(1 - var(--nm,0));transform:translateY(calc(var(--nm,0) * -14px));filter:none;}
   /* facts: spread sideways (top and bottom pairs reach past the photo), not further up/down */
   .pin-on .about-stage{--ux:calc(var(--rx) * 1.3);}
 }
@@ -1151,7 +1157,7 @@ html::-webkit-scrollbar,body::-webkit-scrollbar{width:0;height:0;display:none;}
 @media (min-width:961px) and (max-width:1399px){ .pin-on .about-stage{--ux:max(calc(var(--rx) * 1.02), calc(var(--fw) / 2 + 12px));} }
 /* the contact box rides up over the fading certificates: no empty screen in between */
 @media (min-width:961px){
-  .pin-on #contact-preview{margin-top:-58vh;position:relative;z-index:6;}
+  .pin-on #contact-preview{margin-top:-72vh;position:relative;z-index:6;}
 }
 
 /* ===== About -> Certificates: a visible right-to-left wipe =====
@@ -1199,7 +1205,10 @@ html::-webkit-scrollbar,body::-webkit-scrollbar{width:0;height:0;display:none;}
 /* smooth orbit: the card labels no longer blur what's behind them (a live blur on
    13 moving 3D cards was re-rendered every frame and made the spin stutter);
    a slightly denser red glass reads the same. Each card gets its own GPU layer. */
-.orbit-poster{will-change:transform,opacity;-webkit-backface-visibility:hidden;backface-visibility:hidden;}
+/* no backface-visibility:hidden here: the cards never turn more than 38deg,
+   and in a preserve-3d scene it made mobile browsers drop cards after scrolling */
+.orbit-poster{will-change:transform,opacity;}
+.orbit-cards.off{visibility:hidden;}
 .orbit-poster .op-body{-webkit-backdrop-filter:none;backdrop-filter:none;background:linear-gradient(180deg,rgba(120,18,32,.72),rgba(80,10,22,.9));}
 
 /* =====================================================================
@@ -1304,3 +1313,347 @@ html::-webkit-scrollbar,body::-webkit-scrollbar{width:0;height:0;display:none;}
 .exp-list,.pin-on .as-exp{padding-left:34px;}
 .exp-list::before,.pin-on .as-exp::before{left:11px;}
 .ei-ic{left:-34px;top:-.1em;width:24px;height:24px;padding:5px;}
+
+
+/* ===== PHONES & TOUCH: mobile pass =====
+   Same look, lighter to draw, easier to tap. */
+@media (max-width: 960px), (pointer: coarse){
+  /* no live blur over the spinning cards or on them: a backdrop blur inside the
+     3D orbit is redrawn every frame and made phones drop cards from the scene */
+  .orbit-poster .op-body{-webkit-backdrop-filter:none;backdrop-filter:none;background:linear-gradient(180deg,rgba(120,18,32,.82),rgba(80,10,22,.92));}
+  .hero-stat,.hs-track .chip,.photo-count{-webkit-backdrop-filter:none;backdrop-filter:none;}
+  .orbit-poster{box-shadow:0 14px 28px -18px rgba(0,0,0,.8);}
+  /* the three drifting glow blobs become one still glow (the grid keeps moving) */
+  .sb-blob{display:none;}
+  .sb-grid,.aurora{animation:none !important;}
+  .site-bg{background:radial-gradient(60vmax 60vmax at 10% 0%,rgba(230,40,70,.16),transparent 70%),radial-gradient(55vmax 55vmax at 100% 30%,rgba(255,140,60,.10),transparent 70%),radial-gradient(60vmax 60vmax at 40% 110%,rgba(190,30,90,.14),transparent 70%);}
+}
+@media (max-width: 720px){
+  /* small buttons and links keep their look but get a 44px tap area */
+  .header-cta,.breadcrumb a,.card h3 a,.foot-nav a{position:relative;}
+  .header-cta::after,.breadcrumb a::after,.foot-nav a::after{content:"";position:absolute;inset:-8px -6px;}
+  .card h3 a::after{content:"";position:absolute;inset:-10px 0;}
+  .header-cta{min-height:36px;padding-block:8px;}
+  /* the home header sits over the spinning cards: a soft shade keeps the logo
+     and button readable as cards pass behind them */
+  .site-header::before{content:"";position:absolute;left:0;right:0;top:0;height:calc(100% + 24px);z-index:-1;pointer-events:none;
+    background:linear-gradient(to bottom,rgba(9,7,10,.78),rgba(9,7,10,.4) 60%,transparent);}
+  .site-header{padding-top:env(safe-area-inset-top);}
+  /* the hero eyebrow stays on one line on narrow phones */
+  .hero-orbit .hero-name .eyebrow{letter-spacing:.08em;font-size:clamp(.6rem,3.1vw,.76rem);white-space:nowrap;}
+  /* readable line lengths and comfortable spacing */
+  .hero-orbit .hero-name p,.bio{font-size:1rem;line-height:1.65;}
+  section{scroll-margin-top:72px;}
+  .card{border-radius:16px;}
+  /* text never forces sideways scrolling */
+  h1,h2,h3{overflow-wrap:anywhere;hyphens:auto;}
+  input,select,textarea{font-size:16px;}
+}
+/* touch screens: hover-only lifts don't stick after a tap */
+@media (hover: none){
+  .card:hover,.orbit-poster:hover{transform:none;}
+}
+
+/* ===== HOME ON PHONES (html.m-home, set in main.js below 961px) =====
+   No 3D orbit, no WebGL: the photo, then swipeable rows of projects and
+   certificates, and About styled like the desktop stage. Nothing animates
+   on its own except the skills strip, so scrolling stays smooth. */
+.m-only{display:none;}
+.m-home .m-only{display:block;}
+.m-home .orbit{height:auto;cursor:auto;touch-action:auto;user-select:auto;-webkit-user-select:auto;}
+.m-home .orbit-stage{position:relative;inset:auto;perspective:none;height:clamp(400px,66svh,600px);}
+.m-home .orbit::before{display:none;}
+.m-home .orbit::after{height:30%;}
+.m-home .orbit-ring{left:50%;top:0;height:100%;}
+.m-home .orbit-core{height:100%;transform:translateX(-50%);top:0;}
+.m-home .hero-orbit .hero-name{position:relative;inset:auto;margin-top:-64px;z-index:3;}
+/* still background on phones */
+
+/* section heads for the rows */
+.m-sec{padding:clamp(40px,10vw,64px) 0 8px;}
+.m-head{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin-bottom:18px;}
+.m-head h2{margin:0;font-size:clamp(1.5rem,7vw,2rem);line-height:1.1;}
+.m-head .eyebrow{margin-bottom:8px;}
+.m-all{flex:none;display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 4px;font-family:var(--font-mono);font-size:.78rem;color:#ff9a8a;text-decoration:none;}
+.m-all svg{width:14px;height:14px;}
+
+/* the swipeable row */
+.m-rail{display:flex;gap:12px;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;
+  padding:4px clamp(16px,4vw,40px) 18px;scroll-padding-inline:clamp(16px,4vw,40px);scrollbar-width:none;}
+.m-rail::-webkit-scrollbar{display:none;}
+.m-card,.m-cert{flex:none;scroll-snap-align:start;border-radius:18px;overflow:hidden;position:relative;text-decoration:none;color:var(--text);
+  background:#1a0b0f;border:1px solid rgba(255,90,110,.22);box-shadow:0 14px 28px -20px rgba(0,0,0,.9);-webkit-tap-highlight-color:transparent;}
+.m-card:active,.m-cert:active{transform:scale(.98);}
+.m-card{width:min(58vw,240px);aspect-ratio:3/4;}
+.m-media{position:absolute;inset:0;}
+.m-media img{width:100%;height:100%;object-fit:cover;display:block;}
+.m-count{position:absolute;top:10px;right:10px;display:inline-flex;align-items:center;gap:4px;padding:4px 8px;border-radius:8px;background:rgba(10,4,6,.7);font-family:var(--font-mono);font-size:.68rem;color:#fff;}
+.m-count svg{width:12px;height:12px;}
+.m-card .m-body{position:absolute;left:0;right:0;bottom:0;padding:12px 14px 14px;display:flex;flex-direction:column;gap:3px;
+  background:linear-gradient(180deg,rgba(120,18,32,.84),rgba(70,8,20,.95));border-top:1px solid rgba(255,120,130,.28);}
+.m-title{font-family:var(--font-display);font-weight:600;font-size:.92rem;line-height:1.25;color:#fff;}
+.m-sub{font-family:var(--font-mono);font-size:.68rem;color:#ffb8ae;opacity:.85;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.m-cert{width:min(78vw,320px);display:flex;flex-direction:column;cursor:pointer;}
+.m-cmedia{display:block;aspect-ratio:4/3;background:#f4efe9;overflow:hidden;}
+.m-cmedia img{width:100%;height:100%;object-fit:contain;display:block;}
+.m-cbody{display:flex;flex-direction:column;gap:5px;padding:14px 16px 16px;background:linear-gradient(160deg,rgba(70,16,26,.94),rgba(20,8,12,.96) 60%);flex:1;}
+.m-place{display:inline-flex;align-items:center;gap:6px;font-family:var(--font-mono);font-size:.7rem;letter-spacing:.06em;text-transform:uppercase;color:#ff9a8a;}
+.m-place.win{color:#ffd27a;}
+.m-place svg{width:14px;height:14px;flex:none;}
+
+/* About on phones: the same pieces as the desktop stage */
+.m-home #about .about-grid{gap:22px;}
+.m-home #about .bio{margin:0 0 22px;padding:18px 18px 20px;border-radius:18px;color:#e6d3d5;
+  background:linear-gradient(155deg,rgba(72,16,26,.95),rgba(18,7,11,.95) 55%);border:1px solid rgba(255,90,110,.22);
+  box-shadow:inset 0 1px 0 rgba(255,140,150,.08),0 14px 30px -18px rgba(215,38,61,.6);min-height:4.5em;}
+.m-home #about .fact-table{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;border:0;background:none;box-shadow:none;overflow:visible;border-radius:0;}
+.m-home #about .fact-row{display:flex;flex-direction:column;gap:6px;padding:12px 14px;border:1px solid rgba(255,90,110,.22);border-radius:14px;
+  background:linear-gradient(160deg,rgba(70,16,26,.94),rgba(20,8,12,.94) 60%);}
+.m-home #about .fact-row .k{font-size:.64rem;letter-spacing:.1em;text-transform:uppercase;color:#ff9a8a;padding:0;}
+.m-home #about .fact-row .v{font-family:var(--font-display);font-weight:500;font-size:.86rem;line-height:1.35;color:#fff;}
+.m-home #about .exp-list{margin-top:26px;}
+@media (max-width:360px){ .m-home #about .fact-table{grid-template-columns:1fr;} }
+
+/* phones: About facts and timeline arrive as they scroll in (initPhoneAboutMotion) */
+.m-home .m-anim{opacity:0;transition:opacity .6s cubic-bezier(.23,1,.32,1) var(--d,0ms),transform .7s cubic-bezier(.23,1,.32,1) var(--d,0ms);}
+.m-home .m-anim.from-l{transform:translate3d(-28px,14px,0) scale(.94);}
+.m-home .m-anim.from-r{transform:translate3d(28px,14px,0) scale(.94);}
+.m-home .m-anim.from-tl{transform:translate3d(-22px,0,0);}
+.m-home .m-anim.m-in{opacity:1;transform:none;}
+/* fact icon pops after its box lands */
+.m-home .fact-row.m-anim .fi-ic{transform:scale(0) rotate(-30deg);transition:transform .5s cubic-bezier(.34,1.56,.64,1) calc(var(--d,0ms) + .3s);}
+.m-home .fact-row.m-anim.m-in .fi-ic{transform:none;}
+/* timeline: badge pops, the line draws downward */
+.m-home .exp-list.m-line::before{transform:scaleY(0);transform-origin:top;transition:transform 1.4s cubic-bezier(.23,1,.32,1);}
+.m-home .exp-list.m-line.m-in::before{transform:none;}
+.m-home .exp-list li.m-anim .ei-ic{transform:scale(.3);opacity:0;transition:transform .55s cubic-bezier(.34,1.56,.64,1) calc(var(--d,0ms) + .15s),opacity .3s ease calc(var(--d,0ms) + .15s);}
+.m-home .exp-list li.m-anim.m-in .ei-ic{transform:none;opacity:1;}
+@media (prefers-reduced-motion: reduce){ .m-home .m-anim,.m-home .m-anim .fi-ic,.m-home .m-anim .ei-ic,.m-home .exp-list.m-line::before{opacity:1 !important;transform:none !important;transition:none !important;} }
+
+/* TV texture only in the background: it sits just above the moving
+   background and under all content, so photos, cards and text stay clean */
+.crt-tex{z-index:-1;}
+
+/* ===== Home screen 2: the projects =====
+   The opening screen is just the photo, name, stats and skills. Scrolling on,
+   the stats and skills leave and the project cards rise from behind the photo
+   (--pj, 0..1), with a label top-left and a link to all projects top-right. */
+.pj-head{display:none;}
+@media (min-width:961px){
+  .pin-on .pj-head{--pj2:clamp(0, calc(var(--pj,0) * 1.6 - .6), 1);display:flex;position:absolute;left:clamp(20px,4vw,64px);right:clamp(20px,4vw,64px);top:clamp(70px,12vh,120px);justify-content:space-between;align-items:center;z-index:2;
+    pointer-events:none;opacity:var(--pj2);transform:translateY(calc((1 - var(--pj2)) * 14px));}
+  .pin-on .pj-in .pj-head{pointer-events:auto;}
+}
+
+/* ===== Home screen 1: a fuller opening =====
+   The photo is drawn larger on the opening screen (it settles to its usual
+   size as the stats and skills leave, --out), growing up from its base so
+   it stays on the name. The stats and skills sit close in on either side of
+   it instead of at the screen edges, and the old orbit floor ring is gone. */
+@media (min-width:961px){
+  .pin-on .hero-pin .orbit-me{transform-origin:50% 88%;
+    transform:translateY(calc(var(--ph,0) * -24px)) scale(calc((1 - var(--ph,0) * .08) * (1 + .3 * (1 - var(--out,0)))));}
+  .pin-on .orbit::before{display:none;}
+  .pin-on .hero-orbit .hero-stats-side{left:max(clamp(16px,4vw,40px), calc(50% - 36vh - 60px - 190px));width:190px;gap:14px;}
+  .pin-on .hero-orbit .hero-skills{right:max(clamp(16px,4vw,40px), calc(50% - 36vh - 60px - 200px));}
+  .pin-on .hero-stats-side .hero-stat{padding:14px 18px;}
+  .pin-on .hero-stats-side .hero-stat .val{font-size:1.55rem;}
+}
+
+/* ===== Home screen 2: projects flowing right to left =====
+   No photo and no name here: just the cards, in two rows that drift right
+   to left at different speeds (--pj fades the screen in and out). */
+.pj-flow{display:none;}
+@media (min-width:961px){
+  .pin-on .pj-flow{display:flex;flex-direction:column;justify-content:center;gap:clamp(16px,2.4vh,28px);position:absolute;left:0;right:0;
+    top:calc(clamp(70px,12vh,120px) + 52px);bottom:clamp(12px,3vh,36px);z-index:2;overflow:hidden;
+    --ps:clamp(150px,min(14vw,25vh),280px);
+    opacity:clamp(0, calc(var(--pj,0) * 1.6 - .6), 1);pointer-events:none;
+    -webkit-mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent);mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent);}
+  .pin-on .pj-in .pj-flow{pointer-events:auto;}
+  .pj-row{overflow:visible;}
+  .pj-row:nth-child(2) .pj-track{margin-left:calc(var(--ps) * -0.55);}
+  .pj-track{display:flex;gap:clamp(14px,1.4vw,24px);width:max-content;animation:pj-flow var(--dur,40s) linear infinite;animation-play-state:paused;will-change:transform;}
+  .pin-on .pj-on .pj-track{animation-play-state:running;}
+  .pin-on .pj-on .pj-row:hover .pj-track{animation-play-state:paused;}
+  .pj-flow .pj-card{position:relative;left:auto;top:auto;flex:none;width:var(--ps);height:calc(var(--ps) * 1.32);}
+  /* the photo and the name step aside for this screen, and come back for About */
+  .pin-on .hero-pin .orbit-core{opacity:calc((1 - var(--ph,0)) * clamp(0, 1 - var(--pj,0) * 1.6, 1));}
+  .pin-on .hero-pin .hero-name{opacity:clamp(0, 1 - var(--pj,0) * 1.6, 1);}
+}
+@keyframes pj-flow{to{transform:translateX(-50%);}}
+@media (prefers-reduced-motion: reduce){ .pj-track{animation:none;} }
+
+/* ===== Projects screen: the certificates' bending-paper effect =====
+   #pjStage holds a sheet strip like the certificates (same .aw-gl and
+   .aw-caption parts), shown while --pj is in. The DOM rows (.pj-flow) stay
+   only as a fallback when WebGL isn't available (html.pj-gl hides them). */
+.pj-stage{display:none;}
+@media (min-width:961px){
+  .pin-on .pj-stage{display:block;position:absolute;inset:-9vh 0 9vh 0;z-index:2;pointer-events:none;
+    opacity:clamp(0, calc(var(--pj,0) * 1.6 - .6), 1);}
+  .pin-on .pj-in .pj-stage{pointer-events:auto;}
+  .pin-on .pj-stage .aw-caption{pointer-events:none;}
+  .pj-gl .pj-flow{display:none !important;}
+}
+/* projects: taller sheet area so the bigger cards clear the caption */
+.pin-on #pjStage .aw-gl{top:20%;height:74%;}
+
+/* projects: small hint under the strip */
+.pj-hint{display:none;}
+.pin-on .pj-stage .pj-hint{display:block;position:absolute;left:0;right:0;bottom:8px;margin:0;z-index:2;text-align:center;pointer-events:none;
+  font-family:var(--font-mono);font-size:.72rem;letter-spacing:.08em;color:var(--muted);opacity:.8;}
+
+/* projects: title and side labels sit higher so the full-size cards clear them */
+@media (min-width:961px){
+  .pin-on .pj-head{top:32px;}
+  .pin-on .pj-stage .aw-caption{top:calc(9vh + 12px);}
+}
+
+/* ===== Red spotlight (Mubin picked R5) =====
+   A plain near-black background with one red light shining down from the
+   top centre. The side blobs and hero auroras are gone; red stays the accent. */
+html:root[data-theme]{--bg:#070608;--bg-2:#0c0a0d;--surface:#141115;--surface-2:#1c181d;
+  --aurora-1:transparent;--aurora-2:transparent;--aurora-3:transparent;}
+html{background:#070608;}
+.hero-bg{display:none;}
+.sb-blob.b2,.sb-blob.b3{display:none;}
+.sb-blob.b1{display:block;left:calc(50% - 35vmax);top:-36vmax;background:radial-gradient(circle,rgba(235,30,60,.36),transparent 58%);animation:none;}
+.orbit-core::before{background:radial-gradient(closest-side,rgba(235,40,65,.55),rgba(150,15,40,.2) 60%,transparent);}
+/* phones and lite mode draw the background as one gradient instead of blobs */
+.lite .site-bg,.m-home .site-bg{background:radial-gradient(90vmax 70vmax at 50% -30%,rgba(235,30,60,.30),transparent 62%);}
+.lite .sb-blob.b1,.m-home .sb-blob.b1{display:none;}
+@media (max-width:960px){
+  .site-bg{background:radial-gradient(90vmax 70vmax at 50% -30%,rgba(235,30,60,.30),transparent 62%);}
+  .sb-blob.b1{display:none;}
+}
+
+/* ===== Hero stats as 3D cards (desktop) =====
+   Each stat is a thick glass slab turned toward the photo; it tilts toward
+   the pointer on hover (initStat3D sets --tx/--ty). */
+@media (min-width:961px){
+  .hero-orbit .hero-stats-side{perspective:900px;perspective-origin:120% 50%;}
+  .hero-stats-side .hero-stat{
+    --tx:0deg;--ty:0deg;--lift:0px;
+    transform:rotateY(calc(22deg + var(--ty))) rotateX(calc(4deg + var(--tx))) translateZ(var(--lift));
+    transform-style:preserve-3d;transform-origin:30% 50%;
+    border:1px solid rgba(255,120,130,.22);
+    background:linear-gradient(145deg,rgba(46,20,26,.96),rgba(20,12,15,.96) 60%,rgba(14,9,11,.98));
+    box-shadow:
+      1px 1px 0 #2a1217,2px 2px 0 #26101a,3px 3px 0 #220e14,4px 4px 0 #1e0c12,5px 5px 0 #1a0a10,6px 6px 0 #16090d,
+      14px 18px 28px rgba(0,0,0,.55),0 0 22px rgba(230,40,70,.10);
+    transition:transform .35s var(--ease-out),box-shadow .35s ease,border-color .25s ease;
+  }
+  /* a glossy light across the top of each slab */
+  .hero-stats-side .hero-stat::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
+    background:linear-gradient(160deg,rgba(255,255,255,.14),rgba(255,255,255,.03) 32%,transparent 55%);}
+  .hero-stats-side .hero-stat:hover{--lift:18px;border-color:rgba(255,90,110,.55);
+    box-shadow:
+      1px 1px 0 #2a1217,2px 2px 0 #26101a,3px 3px 0 #220e14,4px 4px 0 #1e0c12,5px 5px 0 #1a0a10,6px 6px 0 #16090d,7px 7px 0 #13080b,8px 8px 0 #10070a,
+      22px 26px 38px rgba(0,0,0,.6),0 0 30px rgba(230,40,70,.22);}
+}
+@media (prefers-reduced-motion: reduce){ .hero-stats-side .hero-stat{transition:none;} }
+/* the bob moves `translate`, so it stacks with the 3D `transform` above */
+@keyframes stat-bob{0%,100%{translate:0 4px;}50%{translate:0 -14px;}}
+
+/* ===== Tools & skills: the whole column warped in perspective (desktop) =====
+   Like the stat cards on the left, mirrored: the list sits on one plane
+   turned toward the photo, so its far (right) side is larger and the near
+   side recedes. A hovered chip lifts with a red glow. */
+@media (min-width:961px){
+  .hero-orbit .hero-skills{transform:translateY(-54%) perspective(900px) rotateY(-24deg) rotateX(3deg);transform-origin:0% 50%;}
+  .pin-on .hero-orbit .hero-skills{transform:translateY(-54%) translateX(calc(var(--out,0) * 110px)) perspective(900px) rotateY(-24deg) rotateX(3deg);}
+  .hs-track .chip{position:relative;border:1px solid rgba(255,120,130,.22);
+    background:linear-gradient(145deg,rgba(46,20,26,.96),rgba(20,12,15,.96) 60%,rgba(14,9,11,.98));
+    box-shadow:-1px 1px 0 #2a1217,-2px 2px 0 #22101a,-3px 3px 0 #1a0a10,-8px 10px 16px rgba(0,0,0,.45);
+    transition:transform .3s var(--ease-out),box-shadow .3s ease,border-color .25s ease;}
+  .hs-track .chip::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
+    background:linear-gradient(160deg,rgba(255,255,255,.12),transparent 55%);}
+  .hs-track .chip:hover{transform:translateX(-6px) scale(1.06);border-color:rgba(255,90,110,.55);
+    box-shadow:-1px 1px 0 #2a1217,-2px 2px 0 #22101a,-3px 3px 0 #1a0a10,-12px 14px 22px rgba(0,0,0,.5),0 0 20px rgba(230,40,70,.25);}
+}
+@media (prefers-reduced-motion: reduce){ .hs-track .chip{transition:none;} }
+
+/* ===== About screen as 3D slabs (desktop) =====
+   Same look as the hero stat cards: each fact box, the timeline and the bio
+   card are thick glass slabs turned toward the photo. Boxes left of the photo
+   turn right, boxes on the right turn left. The float moves `translate`, so
+   it stacks with these transforms. */
+@media (min-width:961px){
+  .pin-on .about-stage .as-fact{--ry:20deg;--lift:0px;--edge:1;
+    transform:translateX(calc((1 - var(--fi)) * var(--dx))) scale(calc(.9 + var(--fi) * .1)) perspective(800px) rotateY(var(--ry)) rotateX(4deg) translateZ(var(--lift));
+    transform-origin:50% 50%;border:1px solid rgba(255,120,130,.24);
+    background:linear-gradient(145deg,rgba(52,20,27,.97),rgba(22,12,15,.97) 60%,rgba(14,9,11,.98));
+    box-shadow:
+      1px 1px 0 #2a1217,2px 2px 0 #26101a,3px 3px 0 #220e14,4px 4px 0 #1e0c12,5px 5px 0 #1a0a10,6px 6px 0 #16090d,
+      14px 18px 28px rgba(0,0,0,.55),0 0 22px rgba(230,40,70,.10);
+    transition:box-shadow .35s ease,border-color .25s ease;}
+  .pin-on .about-stage .as-fact:nth-child(2),.pin-on .about-stage .as-fact:nth-child(5),.pin-on .about-stage .as-fact:nth-child(6){--ry:-20deg;
+    box-shadow:
+      -1px 1px 0 #2a1217,-2px 2px 0 #26101a,-3px 3px 0 #220e14,-4px 4px 0 #1e0c12,-5px 5px 0 #1a0a10,-6px 6px 0 #16090d,
+      -14px 18px 28px rgba(0,0,0,.55),0 0 22px rgba(230,40,70,.10);}
+  .pin-on .about-stage .as-fact::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
+    background:linear-gradient(160deg,rgba(255,255,255,.13),rgba(255,255,255,.03) 32%,transparent 55%);}
+  .pin-on .about-in .about-stage .as-fact{pointer-events:auto;}
+  .pin-on .about-stage .as-fact:hover{--lift:16px;border-color:rgba(255,90,110,.55);}
+
+  /* the timeline: the whole column on one plane, like the stats beside it */
+  .pin-on .about-stage .as-exp{transform:translateY(-50%) perspective(900px) rotateY(20deg) rotateX(3deg);transform-origin:0% 50%;gap:clamp(8px,1.4vh,14px);}
+  .pin-on .about-stage .as-exp li{padding:9px 14px;border-radius:12px;border:1px solid rgba(255,120,130,.2);
+    background:linear-gradient(145deg,rgba(46,20,26,.95),rgba(20,12,15,.95) 60%,rgba(14,9,11,.97));
+    box-shadow:1px 1px 0 #2a1217,2px 2px 0 #26101a,3px 3px 0 #220e14,4px 4px 0 #1e0c12,5px 5px 0 #16090d,10px 14px 22px rgba(0,0,0,.5);}
+  .pin-on .about-stage .as-exp li::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
+    background:linear-gradient(160deg,rgba(255,255,255,.11),transparent 45%);}
+
+  /* the bio card turns toward the photo from the right */
+  .pin-on .about-stage .as-card{transform:perspective(1000px) rotateY(-16deg) rotateX(3deg);transform-origin:100% 50%;
+    border-color:rgba(255,120,130,.26);
+    box-shadow:
+      -1px 1px 0 #2a1217,-2px 2px 0 #26101a,-3px 3px 0 #220e14,-4px 4px 0 #1e0c12,-5px 5px 0 #1a0a10,-6px 6px 0 #16090d,-7px 7px 0 #13080b,-8px 8px 0 #10070a,
+      -20px 26px 40px rgba(0,0,0,.55),0 0 30px rgba(230,40,70,.14);}
+}
+@media (prefers-reduced-motion: reduce){ .pin-on .about-stage .as-fact{transition:none;} }
+
+/* ===== Certificates screen: caption and head up top, like the projects ===== */
+@media (min-width:961px){
+  .pin-on #awardsStage.aw-has-gl .aw-caption{top:calc(9vh + 14px);}
+  .pin-on .awards-stage .aw-head{top:calc(9vh + 22px);}
+}
+/* projects → certificates as a clear change of scene: the project cards lift
+   up and away, then the certificates rise in from below. The certificate
+   heading and caption arrive with the sheets, not after them. */
+@media (min-width:961px){
+  .pin-on .hero-pin .pj-stage,.pin-on .hero-pin .pj-head{translate:0 calc(var(--pjo,0) * -14vh);}
+  .pin-on .hero-pin .awards-stage{translate:0 calc((1 - var(--aw,0)) * 16vh);}
+  .pin-on .awards-stage .aw-head{transform:none;}
+  .pin-on #awardsStage .aw-caption,.pin-on .awards-stage .aw-head{opacity:clamp(0, calc(var(--aw,0) * 1.6), 1);}
+}
+
+/* ===== Get in touch box as a 3D glass card =====
+   A thick sheet of tinted glass: see-through red-black body, bright rim,
+   a glossy band across the top and a stacked edge underneath. On desktop it
+   leans back in perspective and straightens when hovered. No backdrop blur,
+   because the box moves while the page is pinned. */
+#contact-preview .cta-band{
+  background:
+    linear-gradient(160deg,rgba(255,255,255,.10),rgba(255,255,255,.02) 38%,transparent 60%),
+    linear-gradient(145deg,rgba(120,24,40,.42),rgba(30,10,16,.62) 55%,rgba(12,7,10,.72));
+  border:1px solid rgba(255,150,160,.30);
+  box-shadow:
+    inset 0 1px 0 rgba(255,220,225,.35),inset 0 -1px 0 rgba(255,90,110,.18),inset 1px 0 0 rgba(255,200,205,.12),
+    0 1px 0 #3a1820,0 2px 0 #34141c,0 3px 0 #2e1219,0 4px 0 #281016,0 5px 0 #220d13,0 6px 0 #1c0b10,0 7px 0 #170a0d,0 8px 0 #12080b,
+    0 30px 60px -20px rgba(0,0,0,.7),0 0 60px -10px rgba(230,40,70,.25);
+}
+#contact-preview .cta-band::before{
+  background:
+    linear-gradient(115deg,transparent 30%,rgba(255,255,255,.10) 42%,rgba(255,255,255,.03) 50%,transparent 58%),
+    radial-gradient(70% 120% at 100% 0%,rgba(230,40,70,.22),transparent 65%);
+}
+#contact-preview .cta-band::after{content:"";position:absolute;left:8%;right:8%;top:0;height:1px;z-index:-1;
+  background:linear-gradient(90deg,transparent,rgba(255,200,205,.9),transparent);}
+@media (min-width:961px){
+  #contact-preview .wrap{perspective:1400px;}
+  #contact-preview .cta-band{transform:rotateX(9deg) rotateY(-5deg);transform-origin:50% 100%;transition:transform .5s var(--ease-out),box-shadow .5s ease;}
+  #contact-preview .cta-band:hover{transform:rotateX(2deg) rotateY(-1deg) translateY(-4px);}
+}
+@media (prefers-reduced-motion: reduce){ #contact-preview .cta-band{transition:none;} }

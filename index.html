@@ -9,7 +9,7 @@
 <link rel="icon" type="image/png" sizes="16x16" href="icons/favicon-16.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <meta name="description" content="Portfolio of Muhammod Mubin, a Mechatronics Engineering undergraduate building robots, embedded systems and automation projects.">
-<meta name="theme-color" content="#09070a">
+<meta name="theme-color" content="#070608">
 <meta property="og:title" content="Muhammod Mubin | Mechatronics &amp; Robotics Portfolio">
 <meta property="og:description" content="Portfolio of Muhammod Mubin, a Mechatronics Engineering undergraduate building robots, embedded systems and automation projects.">
 <meta property="og:image" content="https://muhammodmubin.netlify.app/og-image.jpg">
@@ -62,6 +62,11 @@
         <div class="aw-caption" id="awCaption" aria-live="polite"></div>
         <div class="aw-rail"><div class="aw-track" id="awTrack"></div></div>
       </div>
+      <div class="pj-head"><span class="aw-eyebrow"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="18" height="13" rx="2"></rect><path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2"></path></svg>Selected projects</span></div>
+      <div class="pj-stage" id="pjStage" aria-label="Selected projects">
+        <div class="aw-gl" id="pjGl"><canvas id="pjCanvas" aria-hidden="true"></canvas><p class="pj-hint">Click a card to see project details</p><div class="aw-ticker" aria-hidden="true"><span id="pjTicker"></span></div></div>
+        <div class="aw-caption" id="pjCaption" aria-live="polite"></div>
+      </div>
       <span class="aw-wipe" aria-hidden="true"></span>
       <div class="orbit-stage"><div class="orbit-ring" id="orbitRing"><div class="orbit-core"><img class="orbit-me" src="profile.webp" alt="Portrait of Muhammod Mubin" width="1200" height="1600" decoding="async" fetchpriority="high"></div></div></div>
       <div class="hero-name">
@@ -91,6 +96,14 @@
   </section>
   </div>
 
+  <!-- phones only: projects as a swipeable row (wide screens have the orbit) -->
+  <section id="mWork" class="m-only m-sec" aria-labelledby="mWorkTitle">
+    <div class="wrap">
+      <div class="m-head"><div><div class="eyebrow">Selected work</div><h2 id="mWorkTitle">Projects</h2></div><a class="m-all" href="projects.html">All projects<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></a></div>
+    </div>
+    <div class="m-rail" id="mWorkRail"></div>
+  </section>
+
   <section id="about" class="section-alt" aria-labelledby="aboutTitle">
     <div class="wrap reveal">
       <div class="section-head"><div><div class="eyebrow">Who I am</div><h2 id="aboutTitle">About</h2></div></div>
@@ -106,6 +119,14 @@
         <div><div class="fact-table" id="factTable"></div><ol class="exp-list" id="expList" aria-label="Education and roles"></ol></div>
       </div>
     </div>
+  </section>
+
+  <!-- phones only: competitions & certificates as a swipeable row -->
+  <section id="mAwards" class="m-only m-sec" aria-labelledby="mAwardsTitle">
+    <div class="wrap">
+      <div class="m-head"><div><div class="eyebrow">Track record</div><h2 id="mAwardsTitle">Competitions &amp; certificates</h2></div><a class="m-all" href="achievements.html">All<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></a></div>
+    </div>
+    <div class="m-rail m-rail-wide" id="mAwardsRail"></div>
   </section>
 
   <section id="contact-preview" aria-labelledby="contactHeading">
