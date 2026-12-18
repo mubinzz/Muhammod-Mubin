@@ -1657,3 +1657,50 @@ html{background:#070608;}
   #contact-preview .cta-band:hover{transform:rotateX(2deg) rotateY(-1deg) translateY(-4px);}
 }
 @media (prefers-reduced-motion: reduce){ #contact-preview .cta-band{transition:none;} }
+
+/* ===== PHONES: 3D cards and flowing rows (html.m-home only; desktop untouched) =====
+   Cheap CSS 3D only: no WebGL, no blur. Cards are thick slabs turned toward
+   the middle of the screen: the left column turns right, the right column
+   turns left. --r3 carries the turn so the scroll-in animation keeps it. */
+.m-home{--slab-l:1px 1px 0 #2a1217,2px 2px 0 #26101a,3px 3px 0 #220e14,4px 4px 0 #1e0c12,5px 5px 0 #16090d,10px 14px 22px rgba(0,0,0,.55);
+  --slab-r:-1px 1px 0 #2a1217,-2px 2px 0 #26101a,-3px 3px 0 #220e14,-4px 4px 0 #1e0c12,-5px 5px 0 #16090d,-10px 14px 22px rgba(0,0,0,.55);
+  --slab-d:0 1px 0 #2a1217,0 2px 0 #26101a,0 3px 0 #220e14,0 4px 0 #1e0c12,0 5px 0 #1a0a10,0 6px 0 #16090d,0 18px 30px -8px rgba(0,0,0,.6);
+  --slab-bg:linear-gradient(145deg,rgba(52,20,27,.97),rgba(22,12,15,.97) 60%,rgba(14,9,11,.98));}
+.m-home .hero-stat,.m-home #about .fact-row,.m-home #about .exp-list li,.m-home #about .bio{position:relative;}
+.m-home .hero-stat::after,.m-home #about .fact-row::after,.m-home #about .exp-list li::after,.m-home #about .bio::after,.m-home .m-card::after,.m-home .m-cert::after{
+  content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:2;
+  background:linear-gradient(160deg,rgba(255,255,255,.13),rgba(255,255,255,.03) 32%,transparent 55%);}
+
+/* stats and fact boxes: two columns of slabs */
+.m-home .hero-stats-below .hero-stat,.m-home #about .fact-row{--r3:perspective(700px) rotateY(16deg) rotateX(4deg);
+  background:var(--slab-bg);border:1px solid rgba(255,120,130,.24);box-shadow:var(--slab-l);}
+.m-home .hero-stats-below .hero-stat:nth-child(even),.m-home #about .fact-row:nth-child(even){--r3:perspective(700px) rotateY(-16deg) rotateX(4deg);box-shadow:var(--slab-r);}
+.m-home .hero-stats-below .hero-stat{transform:var(--r3);}
+.m-home #about .fact-row.m-anim.from-l{transform:translate3d(-28px,14px,0) scale(.94) var(--r3);}
+.m-home #about .fact-row.m-anim.from-r{transform:translate3d(28px,14px,0) scale(.94) var(--r3);}
+.m-home #about .fact-row,.m-home #about .fact-row.m-anim.m-in{transform:var(--r3);}
+
+/* timeline: each role a slab, the list turned like one plane */
+.m-home #about .exp-list li{--r3:perspective(800px) rotateY(12deg) rotateX(3deg);padding:10px 14px;border-radius:12px;
+  background:var(--slab-bg);border:1px solid rgba(255,120,130,.2);box-shadow:var(--slab-l);transform-origin:0 50%;}
+.m-home #about .exp-list li,.m-home #about .exp-list li.m-anim.m-in{transform:var(--r3);}
+.m-home #about .exp-list li.m-anim.from-tl{transform:translate3d(-22px,0,0) var(--r3);}
+.m-home #about .exp-list{gap:12px;}
+
+/* bio and Get in touch: wide cards leaning back */
+.m-home #about .bio{transform:perspective(900px) rotateX(7deg);transform-origin:50% 100%;
+  background:linear-gradient(155deg,rgba(72,16,26,.96),rgba(18,7,11,.96) 55%);border:1px solid rgba(255,120,130,.26);box-shadow:var(--slab-d);}
+.m-home #contact-preview .wrap{perspective:1000px;}
+.m-home #contact-preview .cta-band{transform:rotateX(7deg);transform-origin:50% 100%;}
+
+/* project and certificate cards: slabs that flow right to left */
+.m-home .m-card,.m-home .m-cert{box-shadow:var(--slab-d);border-color:rgba(255,120,130,.3);transform:perspective(800px) rotateY(-10deg);}
+.m-home .m-card:active,.m-home .m-cert:active{transform:perspective(800px) rotateY(0deg) scale(.98);}
+.m-home .m-rail.m-flow{overflow:hidden;scroll-snap-type:none;touch-action:pan-y;padding-bottom:26px;}
+.m-flow .m-off{transform:translate3d(var(--off,0px),0,0);}
+.m-flow .m-track{display:flex;gap:12px;width:max-content;animation:m-marquee var(--dur,40s) linear infinite;animation-play-state:paused;will-change:transform;}
+.m-flow.m-run .m-track{animation-play-state:running;}
+.m-flow.m-hold .m-track{animation-play-state:paused;}
+@keyframes m-marquee{from{transform:translate3d(0,0,0);}to{transform:translate3d(-50%,0,0);}}
+.m-flow .m-card,.m-flow .m-cert{scroll-snap-align:none;}
+@media (prefers-reduced-motion: reduce){ .m-flow .m-track{animation:none;} }
