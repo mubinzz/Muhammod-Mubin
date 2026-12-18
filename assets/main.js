@@ -1476,6 +1476,55 @@ void main(){
 })();
 
 
+/* ---------- home on phones: the rows flow right to left ---------- */
+// Like the desktop strips, the project and certificate cards drift right to
+// left in a loop (a CSS animation on the compositor, so it stays smooth). A
+// finger on the row holds it; dragging sideways moves it, then it flows on.
+// It only runs while the row is on screen. Reduced motion keeps the plain
+// swipeable row.
+(function initPhoneFlow() {
+  if (!PHONE_HOME || reduceMotion()) return;
+  [['mWorkRail', 34], ['mAwardsRail', 38]].forEach(([id, speed]) => {
+    const rail = $(id);
+    if (!rail || rail.children.length < 2) return;
+    const items = [...rail.children];
+    const off = document.createElement('div'), track = document.createElement('div');
+    off.className = 'm-off'; track.className = 'm-track';
+    items.forEach(el => track.appendChild(el));
+    items.forEach(el => {   // a second copy makes the loop seamless
+      const c = el.cloneNode(true);
+      c.setAttribute('aria-hidden', 'true'); c.tabIndex = -1;
+      c.querySelectorAll('a,[tabindex]').forEach(x => x.tabIndex = -1);
+      if (c.matches('a')) c.tabIndex = -1;
+      track.appendChild(c);
+    });
+    track.querySelectorAll('img[loading="lazy"]').forEach(img => img.loading = 'eager');
+    off.appendChild(track); rail.appendChild(off);
+    rail.classList.add('m-flow');
+    let half = 0, offX = 0;
+    const size = () => { half = track.scrollWidth / 2; if (half) track.style.setProperty('--dur', (half / speed).toFixed(1) + 's'); };
+    size(); addEventListener('resize', size);
+    // only while on screen
+    if ('IntersectionObserver' in window) new IntersectionObserver(es => es.forEach(e => rail.classList.toggle('m-run', e.isIntersecting))).observe(rail);
+    else rail.classList.add('m-run');
+    // hold and drag
+    let x0 = 0, y0 = 0, base = 0, drag = false, down = false, t = 0;
+    const wrap = v => { if (!half) return v; v %= half; return v > 0 ? v - half : v; };
+    rail.addEventListener('pointerdown', e => { down = true; drag = false; x0 = e.clientX; y0 = e.clientY; base = offX; clearTimeout(t); rail.classList.add('m-hold'); });
+    rail.addEventListener('pointermove', e => {
+      if (!down) return;
+      const dx = e.clientX - x0;
+      if (!drag && Math.abs(dx) > 8 && Math.abs(dx) > Math.abs(e.clientY - y0)) drag = true;
+      if (drag) { offX = wrap(base + dx); off.style.setProperty('--off', offX + 'px'); }
+    });
+    const up = () => { if (!down) return; down = false; t = setTimeout(() => rail.classList.remove('m-hold'), 900); };
+    rail.addEventListener('pointerup', up); rail.addEventListener('pointercancel', up); rail.addEventListener('pointerleave', up);
+    rail.addEventListener('dragstart', e => e.preventDefault());   // links and photos must not start a native drag
+    rail.addEventListener('click', e => { if (drag) { e.preventDefault(); e.stopPropagation(); drag = false; } }, true);
+  });
+})();
+
+
 /* ---------- home on phones: About facts and timeline arrive as you reach them ---------- */
 // Each fact box and each timeline entry animates in when it scrolls onto the
 // screen (not all at once when the section starts), a few at a time.
