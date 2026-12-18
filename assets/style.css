@@ -1704,3 +1704,18 @@ html{background:#070608;}
 @keyframes m-marquee{from{transform:translate3d(0,0,0);}to{transform:translate3d(-50%,0,0);}}
 .m-flow .m-card,.m-flow .m-cert{scroll-snap-align:none;}
 @media (prefers-reduced-motion: reduce){ .m-flow .m-track{animation:none;} }
+/* phones, fixes: no zoom while scrolling (boxes only slide and fade in), and
+   the timeline badges sit inside their cards so nothing is cut at the edge */
+.m-home .m-anim.from-l,.m-home #about .fact-row.m-anim.from-l{transform:translate3d(-24px,12px,0) var(--r3,translateZ(0));}
+.m-home .m-anim.from-r,.m-home #about .fact-row.m-anim.from-r{transform:translate3d(24px,12px,0) var(--r3,translateZ(0));}
+.m-home #about .exp-list{padding-left:0;}
+.m-home #about .exp-list::before{display:none;}
+.m-home #about .exp-list li{padding:11px 14px 11px 50px;}
+.m-home #about .exp-list li .ei-ic{left:14px;top:12px;}
+/* once in, every phone box rests in its 3D pose (this must come last so the
+   slide-in offsets above can't hold a box off to the side) */
+.m-home .m-anim.m-in.m-in,.m-home #about .m-anim.m-in.m-in.m-in{transform:var(--r3,none);}
+/* the stat cards rise in already turned (the shared rise animation moves
+   `transform`, which flattened them for a moment: it read as a zoom) */
+.m-home .hero-stats-below .hero-stat,.m-home .reveal.in .hero-stats-below .stagger{animation-name:m-rise3;}
+@keyframes m-rise3{from{opacity:0;translate:0 18px;}}
