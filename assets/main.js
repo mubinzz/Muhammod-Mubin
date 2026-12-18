@@ -1297,7 +1297,8 @@ void main(){
 
 /* ---------- home header: View all projects, then Get in touch ---------- */
 // Over the opening screen and the About stage the top-right button offers the
-// projects; from the projects screen onward it becomes Get in touch.
+// projects (also on the projects screen); from the certificates onward it
+// becomes Get in touch.
 (function initHeaderSwap() {
   const box = $('headerCtaSwap'), pin = $('heroPin');
   if (!box) return;
@@ -1314,7 +1315,7 @@ void main(){
   function check() {
     raf = 0;
     if (document.documentElement.classList.contains('pin-on') && pin) {
-      set(pin.classList.contains('pj-in') || scrollY > pin.offsetTop + innerHeight * 1.3);   // from the projects screen on
+      set(pin.classList.contains('aw-in') || scrollY > pin.offsetTop + pin.offsetHeight - innerHeight);   // from the certificates on
     } else {
       const end = about && about.offsetHeight ? about : pin;   // phones: once the About section has scrolled by
       set(!!end && end.getBoundingClientRect().bottom < innerHeight * 0.35);
