@@ -1719,3 +1719,11 @@ html{background:#070608;}
    `transform`, which flattened them for a moment: it read as a zoom) */
 .m-home .hero-stats-below .hero-stat,.m-home .reveal.in .hero-stats-below .stagger{animation-name:m-rise3;}
 @keyframes m-rise3{from{opacity:0;translate:0 18px;}}
+/* phones: nothing may stick out sideways, even for a moment. A box sliding
+   in from the side made the page a few px wider than the screen, so the
+   phone zoomed the whole page out and then back in once the box settled.
+   Boxes now rise in from below, and the page clips any sideways overflow. */
+.m-home .m-anim.from-l,.m-home #about .fact-row.m-anim.from-l,
+.m-home .m-anim.from-r,.m-home #about .fact-row.m-anim.from-r,
+.m-home .m-anim.from-tl,.m-home #about .exp-list li.m-anim.from-tl{transform:translate3d(0,16px,0) var(--r3,translateZ(0));}
+.m-home body{overflow-x:hidden;overflow-x:clip;}
