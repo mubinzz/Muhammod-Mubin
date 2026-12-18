@@ -1619,9 +1619,12 @@ html{background:#070608;}
   .pin-on #awardsStage.aw-has-gl .aw-caption{top:calc(9vh + 14px);}
   .pin-on .awards-stage .aw-head{top:calc(9vh + 22px);}
 }
-/* during the projects → certificates crossfade the two captions don't overlap:
-   each one shows only while its screen is mostly in */
+/* projects → certificates as a clear change of scene: the project cards lift
+   up and away, then the certificates rise in from below. The certificate
+   heading and caption arrive with the sheets, not after them. */
 @media (min-width:961px){
-  .pin-on #awardsStage .aw-caption,.pin-on .awards-stage .aw-head{opacity:clamp(0, calc(var(--aw,0) * 2.5 - 1.5), 1);}
-  .pin-on .hero-pin .pj-head,.pin-on .hero-pin #pjCaption{opacity:clamp(0, calc(var(--pj,0) * 2.5 - 1.5), 1);}
+  .pin-on .hero-pin .pj-stage,.pin-on .hero-pin .pj-head{translate:0 calc(var(--pjo,0) * -14vh);}
+  .pin-on .hero-pin .awards-stage{translate:0 calc((1 - var(--aw,0)) * 16vh);}
+  .pin-on .awards-stage .aw-head{transform:none;}
+  .pin-on #awardsStage .aw-caption,.pin-on .awards-stage .aw-head{opacity:clamp(0, calc(var(--aw,0) * 1.6), 1);}
 }

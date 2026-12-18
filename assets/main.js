@@ -898,20 +898,20 @@ if ($('copyEmail')) {
     //   1. hero: photo (1.3x), name, stats and skills; a short scroll (0-40)
     //      zooms the photo back to 1x while the stats and skills leave
     //   2. About comes in around the photo 18-62, out 100-128 (photo out 100-122)
-    //   3. projects: the cards flow in 112-150, out 184-226
-    //   4. certificates crossfade in over the leaving projects 190-240 (sheets
-    //      ride in from the right), short hold, then hand over to the contact
-    //      box 288-330. The name leaves as the projects come (108-136) and
+    //   3. projects: the cards flow in 112-150, then lift up and away 180-204
+    //   4. a clear change of scene: the certificates rise in from below 204-238
+    //      with their heading and caption, short hold, then hand over to the
+    //      contact box 288-330. The name leaves as the projects come (108-136) and
     //      stays away from then on.
     const v = p * run / Math.max(1, innerHeight) * 100, seg = (a, b) => clamp01((v - a) / (b - a));
     const out = ease(seg(0, 40)), aboutOut = ease(seg(100, 128));
     const inn = ease(seg(18, 62)) * (1 - aboutOut);
-    const pj = ease(seg(112, 150)) * (1 - ease(seg(184, 226)));
+    const pjOut = ease(seg(180, 204)), pj = ease(seg(112, 150)) * (1 - pjOut);
     const photo = ease(seg(100, 122));
-    const aw = seg(190, 240), awE = ease(aw);
+    const aw = seg(204, 238), awE = ease(aw);
     const nm = ease(seg(108, 136));
     const cta = ease(seg(288, 330));
-    pin.style.setProperty('--pj', pj.toFixed(4)); pin._pj = pj;
+    pin.style.setProperty('--pj', pj.toFixed(4)); pin._pj = pj; pin.style.setProperty('--pjo', pjOut.toFixed(4));
     pin.style.setProperty('--nm', nm.toFixed(4));
     pin.style.setProperty('--cta', cta.toFixed(4));
     pin.style.setProperty('--out', out.toFixed(4));
@@ -941,7 +941,7 @@ if ($('copyEmail')) {
     on = want;
     document.documentElement.classList.toggle('pin-on', on);
     if (!on) {
-      pin.style.removeProperty('--out'); pin.style.removeProperty('--in'); pin.style.removeProperty('--aw'); pin.style.removeProperty('--ph'); pin.style.removeProperty('--cta'); pin.style.removeProperty('--nm'); pin.style.removeProperty('--pj'); pin.classList.remove('pj-in', 'pj-on'); pin._aw = 0; pin.style.removeProperty('--ao'); pin.style.removeProperty('--tw'); ps = -1;
+      pin.style.removeProperty('--out'); pin.style.removeProperty('--in'); pin.style.removeProperty('--aw'); pin.style.removeProperty('--ph'); pin.style.removeProperty('--cta'); pin.style.removeProperty('--nm'); pin.style.removeProperty('--pj'); pin.style.removeProperty('--pjo'); pin.classList.remove('pj-in', 'pj-on'); pin._aw = 0; pin.style.removeProperty('--ao'); pin.style.removeProperty('--tw'); ps = -1;
       pin.classList.remove('hero-out', 'about-in', 'aw-in', 'aw-wiping');
       if (header) header.style.transform = '';
       document.dispatchEvent(new CustomEvent('hero:fade', { detail: 0 })); lastFade = 0;
